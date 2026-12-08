@@ -122,8 +122,8 @@
       </div>
       <div class="hl-cell">
         <span class="mono-kicker">L2 Gravity Drag <button type="button" class="info-btn" data-info="L2 Gravity Drag" aria-label="Explain term: L2 Gravity Drag">i</button></span>
-        <span class="hl-val">36.38 <span class="hl-arrow">→</span> 16.78</span>
-        <span class="hl-desc">Avg L2 drops −19.6 pts under ETH/BTC L1 inheritance; jumps to 33.82 on PQ L1</span>
+        <span class="hl-val">36.64 <span class="hl-arrow">→</span> 23.04</span>
+        <span class="hl-desc">Avg L2 drops −13.6 pts under ETH/BTC L1 inheritance; jumps to 36.64 on PQ L1</span>
       </div>
       <div class="hl-cell">
         <span class="mono-kicker">ETH 64-Committee STARK <button type="button" class="info-btn" data-info="Subnet-Collapsed Tree" aria-label="Explain term: Subnet-Collapsed Tree">i</button></span>
@@ -217,26 +217,26 @@
       <div class="summary-tiles">
         <div class="sum-tile">
           <span class="mono-kicker">50 L1 Chains Avg</span>
-          <span class="sum-val">45.78<span class="sum-val-max"> / 100</span></span>
-          <div class="sum-bar-track"><div class="sum-bar-black" style="width:45.78%"></div></div>
-          <span class="sum-note">Leaders: QRL (96), Nervos CKB (87), Algorand (69), Bitcoin/NEAR/Stellar (62)</span>
+          <span class="sum-val">40.54<span class="sum-val-max"> / 100</span></span>
+          <div class="sum-bar-track"><div class="sum-bar-black" style="width:40.54%"></div></div>
+          <span class="sum-note">Leaders: QRL (89), Nervos CKB (78), Algorand (66), NEAR (62)</span>
         </div>
         <div class="sum-tile">
           <span class="mono-kicker">50 L2s Standalone Avg</span>
-          <span class="sum-val">36.38<span class="sum-val-max"> / 100</span></span>
-          <div class="sum-bar-track"><div class="sum-bar-black" style="width:36.38%"></div></div>
-          <span class="sum-note">Native AA + STARK VMs lead (Miden 59, Starknet 53)</span>
+          <span class="sum-val">36.64<span class="sum-val-max"> / 100</span></span>
+          <div class="sum-bar-track"><div class="sum-bar-black" style="width:36.64%"></div></div>
+          <span class="sum-note">Native AA + STARK VMs lead (Miden 64, Starknet 58)</span>
         </div>
         <div class="sum-tile">
           <span class="mono-kicker">50 L2s Effective Avg</span>
-          <span class="sum-val sum-val--orange">16.78<span class="sum-val-max"> / 100</span></span>
-          <div class="sum-bar-track"><div class="sum-bar-black" style="width:16.78%"></div><div class="sum-bar-hatch" style="width:19.6%"></div></div>
-          <span class="sum-note">Avg L1 inheritance penalty: −19.6 pts</span>
+          <span class="sum-val sum-val--orange">23.04<span class="sum-val-max"> / 100</span></span>
+          <div class="sum-bar-track"><div class="sum-bar-black" style="width:23.04%"></div><div class="sum-bar-hatch" style="width:13.6%"></div></div>
+          <span class="sum-note">Avg L1 inheritance penalty: −13.6 pts</span>
         </div>
         <div class="sum-tile">
           <span class="mono-kicker">50 L2s What-If PQ L1 <button type="button" class="info-btn" data-info="What-If PQ L1" aria-label="Explain term: What-If PQ L1">i</button></span>
-          <span class="sum-val">33.82<span class="sum-val-max"> / 100</span></span>
-          <div class="sum-bar-track"><div class="sum-bar-black" style="width:33.82%"></div></div>
+          <span class="sum-val">36.64<span class="sum-val-max"> / 100</span></span>
+          <div class="sum-bar-track"><div class="sum-bar-black" style="width:36.64%"></div></div>
           <span class="sum-note">Immediate lift upon settling on Vault / Lean PQ L1</span>
         </div>
       </div>
@@ -248,105 +248,112 @@
   <div class="sm-cards">
     <div class="sm-card">
       <span class="mono-kicker">A · STANDALONE</span>
-      <div class="sm-bar"><div class="sm-bar-fill" style="width:53%"></div></div>
-      <p>The chain's <strong>own stack</strong>, scored on 7 dimensions out of 100. For an L2 this ignores whatever it settles on: its accounts, hashes, prover, SDKs and roadmap only.</p>
+      <div class="sm-bar"><div class="sm-bar-fill" style="width:58%"></div></div>
+      <p>The chain's <strong>own stack</strong>, scored on 8 dimensions out of 100 (capped at 38/100 if users lack both PQ sigs and programmable AA). For an L2 this excludes parent L1 consensus, blobs, and bridges.</p>
     </div>
     <div class="sm-card">
       <span class="mono-kicker">B · EFFECTIVE (TODAY)</span>
       <div class="sm-bar sm-bar--split">
-        <div class="sm-bar-fill" style="width:36%"></div>
-        <div class="sm-bar-hatch" style="width:17%"></div>
+        <div class="sm-bar-fill" style="width:42%"></div>
+        <div class="sm-bar-hatch" style="width:16%"></div>
       </div>
       <p>Standalone <strong>minus an L1 dependency penalty</strong> for what the L2 inherits: Shor-broken parent consensus, KZG blob DA, ECDSA bridges. Capped at parent L1 effective + 5. For sovereign L1s, Effective = Standalone.</p>
     </div>
     <div class="sm-card">
       <span class="mono-kicker">C · WHAT-IF PQ L1 <button type="button" class="info-btn" data-info="What-If PQ L1" aria-label="Explain term: What-If PQ L1">i</button></span>
       <div class="sm-bar sm-bar--rel">
-        <div class="sm-bar-fill" style="width:53%"></div>
-        <div class="sm-bar-tick" style="left:53%"></div>
+        <div class="sm-bar-fill" style="width:58%"></div>
+        <div class="sm-bar-tick" style="left:58%"></div>
       </div>
-      <p>The score if the parent L1 were <strong>fully post-quantum</strong> (a Vault / Lean-PQ L1): the inheritance penalty drops to zero. In principle this equals Standalone.</p>
+      <p>The score if the parent L1 were <strong>fully post-quantum</strong> (a Vault / Lean-PQ L1): L1 inheritance drag drops to zero so What-If = Standalone across all 50 L2s.</p>
     </div>
   </div>
 
   <div class="sm-grid">
     <div class="sm-rubric">
       <div class="sm-rubric-head">
-        <span>THE 100-POINT RUBRIC</span>
+        <span>THE 100-POINT RUBRIC (v2.0)</span>
         <button type="button" class="sm-rules-toggle" data-toggle-rules>Show exact scoring rules</button>
         <span>MAX PTS</span>
       </div>
-      <div class="rubric-stack"><div class="rubric-seg" style="width:20%;background:#141413" title="User Sigs &amp; Account Abstraction: 20 pts"></div><div class="rubric-seg" style="width:20%;background:#3A3934" title="Consensus / Finality Signatures: 20 pts"></div><div class="rubric-seg" style="width:15%;background:#5C5A52" title="State / Trie Hash Hygiene: 15 pts"></div><div class="rubric-seg" style="width:10%;background:#7D7A70" title="ZK / Verification Proof System: 10 pts"></div><div class="rubric-seg" style="width:10%;background:#9C998E" title="Address Public-Key Exposure: 10 pts"></div><div class="rubric-seg" style="width:10%;background:#B9B6AC" title="SDK, Wallets &amp; Upgrade Governance: 10 pts"></div><div class="rubric-seg" style="width:15%;background:#D3D0C5" title="PQ Roadmap Execution: 15 pts"></div></div>
+      <div class="rubric-stack"><div class="rubric-seg" style="width:25%;background:#141413" title="User Sigs &amp; Account Abstraction: 25 pts"></div><div class="rubric-seg" style="width:12%;background:#2A2925" title="Key Exposure &amp; Mempool Window: 12 pts"></div><div class="rubric-seg" style="width:15%;background:#45433D" title="Consensus &amp; Finality Security: 15 pts"></div><div class="rubric-seg" style="width:10%;background:#615E55" title="State, Trie &amp; DA Hash Hygiene: 10 pts"></div><div class="rubric-seg" style="width:8%;background:#7D7A70" title="Proof System &amp; Aggregation Readiness: 8 pts"></div><div class="rubric-seg" style="width:8%;background:#969388" title="Wire &amp; Block-Space Headroom: 8 pts"></div><div class="rubric-seg" style="width:10%;background:#B3B0A4" title="Upgrade Governance, Wallets &amp; SDKs: 10 pts"></div><div class="rubric-seg" style="width:12%;background:#D1CEC3" title="Verified PQ Execution &amp; Deployment: 12 pts"></div></div>
       <div class="rubric-list"><div class="rubric-row">
               <div class="rubric-row-head">
                 <span class="rubric-swatch" style="background:#141413"></span>
                 <span class="rubric-name">User Sigs &amp; Account Abstraction</span>
-                <span class="rubric-pts">20</span>
+                <span class="rubric-pts">25</span>
               </div>
-              <p class="rubric-rule" data-rule-text>20 if default PQ user sigs (QRL); else AA base (native=10, EIP-7702/4337=6, script/multisig=4, EOA=1) + mainnet opt-in PQ account bonus (+8 full, +5–6 partial) or active PQ AA testnet bonus (+4).</p>
+              <p class="rubric-rule" data-rule-text>25 if default PQ user sigs (QRL); else capped at 22: AA base (native=8, EIP-7702/4337=5, fixed-UTXO=1, other script=2, none=0) + shipped PQ user-sig bonus (live mainnet +11 / Stellar +9 / live testnet +6 / draft spec +2) + in-place rotation (+2/+1).</p>
             </div><div class="rubric-row">
               <div class="rubric-row-head">
-                <span class="rubric-swatch" style="background:#3A3934"></span>
-                <span class="rubric-name">Consensus / Finality Signatures</span>
-                <span class="rubric-pts">20</span>
+                <span class="rubric-swatch" style="background:#2A2925"></span>
+                <span class="rubric-name">Key Exposure &amp; Mempool Window</span>
+                <span class="rubric-pts">12</span>
               </div>
-              <p class="rubric-rule" data-rule-text>20 if hash-based PoW or PQ XMSS consensus; 7 if live mainnet PQ State Proofs alongside classical finality (Algorand); 3 if active PQ consensus devnet/testnet spec; 0 otherwise.</p>
+              <p class="rubric-rule" data-rule-text>12 if PQ-safe address keys; 8 hash-hidden + fast finality (&lt;=15s); 7 Cardano (~20s); 4 slower/mixed (Zcash, Stacks, Babylon); 2 Bitcoin (Taproot P2TR raw PKs + legacy P2PK + ~10-min mempool window); 1 if raw PK always exposed.</p>
             </div><div class="rubric-row">
               <div class="rubric-row-head">
-                <span class="rubric-swatch" style="background:#5C5A52"></span>
-                <span class="rubric-name">State / Trie Hash Hygiene</span>
+                <span class="rubric-swatch" style="background:#45433D"></span>
+                <span class="rubric-name">Consensus &amp; Finality Security</span>
                 <span class="rubric-pts">15</span>
               </div>
-              <p class="rubric-rule" data-rule-text>15 baseline for standard hash trees (SHA-256/Keccak-256/BLAKE2b/3); -6 if Shor-vulnerable EC/Pedersen/Sinsemilla hash or KZG state commitment; -2 if algebraic SNARK hash (Poseidon) in persistent tries without full hash-only migration.</p>
+              <p class="rubric-rule" data-rule-text>15 if PQ consensus + PQ default user sigs (QRL); 9 if hash-based PoW (headers resist Shor, but txs inside blocks stay forgeable); 8 live mainnet PQ State Proofs (Algorand); 6 live multi-client PQ consensus devnet/testnet; 3 formal consensus spec; 0 otherwise.</p>
+            </div><div class="rubric-row">
+              <div class="rubric-row-head">
+                <span class="rubric-swatch" style="background:#615E55"></span>
+                <span class="rubric-name">State, Trie &amp; DA Hash Hygiene</span>
+                <span class="rubric-pts">10</span>
+              </div>
+              <p class="rubric-rule" data-rule-text>10 baseline for pure symmetric hash trees (SHA-256/Keccak-256/BLAKE2b/3); -6 if Shor-vulnerable EC/Pedersen/Sinsemilla hash; -3 if Ethereum L1 EIP-4844 KZG blob DA; -1 if Poseidon algebraic hash in persistent tries.</p>
             </div><div class="rubric-row">
               <div class="rubric-row-head">
                 <span class="rubric-swatch" style="background:#7D7A70"></span>
-                <span class="rubric-name">ZK / Verification Proof System</span>
-                <span class="rubric-pts">10</span>
+                <span class="rubric-name">Proof System &amp; Aggregation Readiness</span>
+                <span class="rubric-pts">8</span>
               </div>
-              <p class="rubric-rule" data-rule-text>10 for pure hash STARK (FRI/WHIR); 6 if none (no pairing trap); 4 for optimistic EVM fault proofs; 3 for discrete-log IPA/Bulletproofs; 1 for pairing SNARK (BN254 Groth16/Plonk/KZG).</p>
+              <p class="rubric-rule" data-rule-text>8 pure hash STARK (FRI/WHIR); 2 programmable VM without pairing trap or optimistic fault proofs; 1 non-programmable UTXO (no verifier layer) or IPA/Bulletproofs; 0 pairing SNARK (BN254/Groth16/Plonk/KZG: Shor-broken + EF Dec 6 classical downgrade).</p>
             </div><div class="rubric-row">
               <div class="rubric-row-head">
-                <span class="rubric-swatch" style="background:#9C998E"></span>
-                <span class="rubric-name">Address Public-Key Exposure</span>
-                <span class="rubric-pts">10</span>
+                <span class="rubric-swatch" style="background:#969388"></span>
+                <span class="rubric-name">Wire &amp; Block-Space Headroom</span>
+                <span class="rubric-pts">8</span>
               </div>
-              <p class="rubric-rule" data-rule-text>10 if PQ-safe address keys; 6 if hash-hidden until first spend; 1 if raw public key is always exposed on-chain.</p>
+              <p class="rubric-rule" data-rule-text>8 high headroom (Starknet, Paradex, Miden, CKB, Sui, Aptos, NEAR); 7 Ethereum L2s; 6 standard L1s; 4 moderate packet/cell limits (Solana MTU, TON BoC, Algorand, QRL); 2 fixed PoW/storage; 1 Bitcoin 4M WU bottleneck &amp; Bitcoin L2s.</p>
             </div><div class="rubric-row">
               <div class="rubric-row-head">
-                <span class="rubric-swatch" style="background:#B9B6AC"></span>
-                <span class="rubric-name">SDK, Wallets &amp; Upgrade Governance</span>
+                <span class="rubric-swatch" style="background:#B3B0A4"></span>
+                <span class="rubric-name">Upgrade Governance, Wallets &amp; SDKs</span>
                 <span class="rubric-pts">10</span>
               </div>
-              <p class="rubric-rule" data-rule-text>10 if high readiness + mainnet PQ shipped; 9 if high; 5 if medium; 2 if low.</p>
+              <p class="rubric-rule" data-rule-text>10 if high readiness + live mainnet PQ; 8 if high readiness or agile multi-client devnet ecosystem; 5 if medium or active L1/L2 tooling; 2 if low or ossified.</p>
             </div><div class="rubric-row">
               <div class="rubric-row-head">
-                <span class="rubric-swatch" style="background:#D3D0C5"></span>
-                <span class="rubric-name">PQ Roadmap Execution</span>
-                <span class="rubric-pts">15</span>
+                <span class="rubric-swatch" style="background:#D1CEC3"></span>
+                <span class="rubric-name">Verified PQ Execution &amp; Deployment</span>
+                <span class="rubric-pts">12</span>
               </div>
-              <p class="rubric-rule" data-rule-text>15 if live mainnet + PQ default; 12 if live mainnet opt-in; 7 if testnet or active spec; 3 if research only; 0 if none.</p>
+              <p class="rubric-rule" data-rule-text>12 if live mainnet PQ default (QRL); 10 if live mainnet opt-in PQ accounts/proofs; 7 if live running PQ devnets/testnets; 4 if formal spec/BIP/roadmap only; 1 if research only; 0 if none.</p>
             </div></div>
     </div>
 
     <div class="sm-worked">
       <span class="mono-kicker">WORKED EXAMPLE · STARKNET</span>
       <div class="dark-card">
-        <div class="dark-kv"><span>Standalone (14+0+7+10+6+9+7)</span><span>53</span></div>
-        <div class="dark-kv is-orange"><span>− Ethereum BLS consensus</span><span>−8</span></div>
+        <div class="dark-kv"><span>Standalone (16+8+0+3+8+8+8+7)</span><span>58</span></div>
+        <div class="dark-kv is-orange"><span>− Ethereum BLS consensus</span><span>−7</span></div>
         <div class="dark-kv is-orange"><span>− EIP-4844 KZG blob DA</span><span>−6</span></div>
         <div class="dark-kv is-orange"><span>− L1 bridge / escape hatch ECDSA</span><span>−3</span></div>
-        <div class="dark-kv dark-kv--total"><span>Effective today</span><span>36</span></div>
-        <div class="dark-kv is-emerald"><span>What-if PQ L1 (penalty → 0)</span><span>53</span></div>
+        <div class="dark-kv dark-kv--total"><span>Effective today</span><span>42</span></div>
+        <div class="dark-kv is-emerald"><span>What-if PQ L1 (penalty → 0)</span><span>58</span></div>
       </div>
       <code class="formula-code">effective = max(0, min(standalone − l1_penalty, round(parent_l1_effective + 5)))</code>
       <div class="sandstone-note">
-        <span class="sand-kicker">OPEN ISSUE · WHAT-IF BELOW STANDALONE</span>
-        <p>46 of 50 L2s score 2–4 points lower in What-If than Standalone (e.g. ZKsync Era 52 → 48, Arbitrum One 39 → 37). Only Starknet, Paradex, Polygon Miden and Immutable X hold steady. The published dataset doesn't document this adjustment yet.</p>
+        <span class="sand-kicker">ANTI-GAMING · WEAKEST-LINK &amp; POW CAP</span>
+        <p>Proof-of-Work headers resist Shor, so PoW consensus scores 9/15 max—not 20/20—because blocks still confirm forgeable ECDSA/Schnorr spends. Chains without PQ user sigs or programmable AA are capped at 38/100, and What-If PQ L1 cleanly equals Standalone for all 50 L2s.</p>
       </div>
       <div class="dark-issue-note">
-        <span class="dark-issue-kicker">⚠ OPEN ISSUE · BN254 IS A TODAY-RISK</span>
-        <p>The rubric gives pairing SNARKs 1/10 as a quantum-only risk. Since Dec 6, 2026 the Ethereum Foundation treats BN254 as insecure classically too, so flagged chains are exposed before Q-day. The rubric hasn’t been reweighted yet.</p>
+        <span class="dark-issue-kicker">⚠ BN254 SCORED 0/8 · CLASSICAL + QUANTUM RISK</span>
+        <p>Pairing SNARKs (BN254 Groth16, Plonk, and KZG wrappers) now score 0/8 directly inside proof_system, reflecting both Shor's algorithm and the Ethereum Foundation's Dec 6, 2026 classical security downgrade.</p>
       </div>
     </div>
   </div>
@@ -622,7 +629,7 @@
       <div class="mono-kicker" style="margin-bottom:8px">MODULES (00–05)</div>
       <div class="tk-jump-list"><a class="tk-jump-link" href="index.html"><span>Overview</span><span class="mono muted">00</span></a><a class="tk-jump-link" href="stark-zk.html"><span>STARKs &amp; ZK/TEE</span><span class="mono muted">01</span></a><a class="tk-jump-link" href="signatures.html"><span>PQ Signatures</span><span class="mono muted">02</span></a><a class="tk-jump-link" href="chains-impact.html"><span>Chain Impact</span><span class="mono muted">03</span></a><a class="tk-jump-link" href="readiness.html"><span>Top-100 Readiness</span><span class="mono muted">04</span></a><a class="tk-jump-link" href="playbook.html"><span>What To Do</span><span class="mono muted">05</span></a></div>
       <div class="mono-kicker" style="margin:20px 0 8px">RAW JSON ARTIFACTS (11)</div>
-      <div class="tk-raw-list"><a class="tk-raw-link" href="data/raw/architecture_models.json" download><span>architecture_models.json</span><span class="tk-raw-size">20.0 KB ↓</span></a><a class="tk-raw-link" href="data/raw/leanvm_bench.json" download><span>leanvm_bench.json</span><span class="tk-raw-size">14.1 KB ↓</span></a><a class="tk-raw-link" href="data/raw/lemur_bench.json" download><span>lemur_bench.json</span><span class="tk-raw-size">10.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/native_chain_resources.json" download><span>native_chain_resources.json</span><span class="tk-raw-size">88.2 KB ↓</span></a><a class="tk-raw-link" href="data/raw/network_implications.json" download><span>network_implications.json</span><span class="tk-raw-size">146.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/pq_signature_encyclopedia.json" download><span>pq_signature_encyclopedia.json</span><span class="tk-raw-size">71.3 KB ↓</span></a><a class="tk-raw-link" href="data/raw/raw_pq_bench.json" download><span>raw_pq_bench.json</span><span class="tk-raw-size">33.3 KB ↓</span></a><a class="tk-raw-link" href="data/raw/resource_domino_model.json" download><span>resource_domino_model.json</span><span class="tk-raw-size">241.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/stark_aggregation_deep_dive.json" download><span>stark_aggregation_deep_dive.json</span><span class="tk-raw-size">50.5 KB ↓</span></a><a class="tk-raw-link" href="data/raw/starknet_paradex_audit.json" download><span>starknet_paradex_audit.json</span><span class="tk-raw-size">34.6 KB ↓</span></a><a class="tk-raw-link" href="data/raw/top100_pq_readiness.json" download><span>top100_pq_readiness.json</span><span class="tk-raw-size">304.6 KB ↓</span></a></div>
+      <div class="tk-raw-list"><a class="tk-raw-link" href="data/raw/architecture_models.json" download><span>architecture_models.json</span><span class="tk-raw-size">20.0 KB ↓</span></a><a class="tk-raw-link" href="data/raw/leanvm_bench.json" download><span>leanvm_bench.json</span><span class="tk-raw-size">14.1 KB ↓</span></a><a class="tk-raw-link" href="data/raw/lemur_bench.json" download><span>lemur_bench.json</span><span class="tk-raw-size">10.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/native_chain_resources.json" download><span>native_chain_resources.json</span><span class="tk-raw-size">88.2 KB ↓</span></a><a class="tk-raw-link" href="data/raw/network_implications.json" download><span>network_implications.json</span><span class="tk-raw-size">146.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/pq_signature_encyclopedia.json" download><span>pq_signature_encyclopedia.json</span><span class="tk-raw-size">71.3 KB ↓</span></a><a class="tk-raw-link" href="data/raw/raw_pq_bench.json" download><span>raw_pq_bench.json</span><span class="tk-raw-size">33.3 KB ↓</span></a><a class="tk-raw-link" href="data/raw/resource_domino_model.json" download><span>resource_domino_model.json</span><span class="tk-raw-size">241.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/stark_aggregation_deep_dive.json" download><span>stark_aggregation_deep_dive.json</span><span class="tk-raw-size">50.5 KB ↓</span></a><a class="tk-raw-link" href="data/raw/starknet_paradex_audit.json" download><span>starknet_paradex_audit.json</span><span class="tk-raw-size">34.6 KB ↓</span></a><a class="tk-raw-link" href="data/raw/top100_pq_readiness.json" download><span>top100_pq_readiness.json</span><span class="tk-raw-size">312.6 KB ↓</span></a></div>
     </section>
   </div>
 </aside>

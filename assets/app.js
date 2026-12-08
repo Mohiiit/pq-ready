@@ -609,7 +609,9 @@
       const cap = c.layer === "L2" && d > 0 && c.S - (c.penalty || d) !== c.E;
       const mathLine =
         c.layer === "L1"
-          ? `Sovereign L1 · effective = standalone = ${c.S}`
+          ? c.capped
+            ? `Sovereign L1 · raw ${c.rawS} capped to ${c.S} (weakest-link user-fund gate)`
+            : `Sovereign L1 · effective = standalone = ${c.S}`
           : `${c.S} standalone − ${c.penalty ?? d} L1 penalty${cap ? " (capped at parent L1 + 5)" : ""} = ${c.E} effective`;
 
       const stackSegs = dims
@@ -635,13 +637,12 @@
           : "";
 
       const bn254Alert = c.pairing
-        ? `<div class="ct-bn254-alert"><span class="ct-bn254-alert-mark">⚠</span><span>Uses a pairing-based SNARK (scored 1/10). On Dec 6, 2026 the Ethereum Foundation flagged BN254 as insecure even against classical attackers — a today-risk, not only a Q-day risk.</span></div>`
+        ? `<div class="ct-bn254-alert"><span class="ct-bn254-alert-mark">⚠</span><span>Uses a pairing-based SNARK (scored 0/8). On Dec 6, 2026 the Ethereum Foundation flagged BN254 as insecure even against classical attackers — a today-risk, not only a Q-day risk.</span></div>`
         : "";
 
-      const whatIfFlag =
-        c.W < c.S
-          ? `<div class="sandstone-note" style="padding:8px 10px"><span style="font-size:12.5px">What-if (${c.W}) is below standalone (${c.S}). The published dataset leaves a −${c.S - c.W} residual gap undocumented.</span></div>`
-          : "";
+      const whatIfFlag = c.capped
+        ? `<div class="sandstone-note" style="padding:8px 10px"><span style="font-size:12.5px">Weakest-Link Cap: raw ${c.rawS}/100 capped to ${c.S}/100 — ${E(c.capReason)}</span></div>`
+        : "";
 
       const gapsHtml = (c.gaps || [])
         .slice(0, 3)

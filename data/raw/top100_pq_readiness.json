@@ -1,93 +1,101 @@
 {
   "metadata": {
-    "generated_at": "2026-12-08T07:16:37.528034+00:00",
+    "generated_at": "2026-12-08T12:28:31.227714+00:00",
     "total_chains": 100,
     "l1_count": 50,
     "l2_count": 50,
     "rubric": {
+      "version": "2.0",
       "total_max": 100,
       "categories": [
         {
           "key": "user_sigs_aa",
           "label": "User Sigs & Account Abstraction",
-          "max": 20,
-          "rule": "20 if default PQ user sigs (QRL); else AA base (native=10, partial_eip7702_4337=6, script_or_multisig=4, none=1) + mainnet opt-in PQ user account bonus (+8 full PQ account, +5-+6 partial host/pallet) or active PQ AA testnet bonus (+4)."
-        },
-        {
-          "key": "consensus_sigs",
-          "label": "Consensus / Finality Signatures",
-          "max": 20,
-          "rule": "20 if hash-based PoW or XMSS consensus_pq_safe=true; 7 if live mainnet PQ State Proofs alongside classical finality (Algorand); 3 if active PQ consensus devnet/testnet spec; 0 otherwise."
-        },
-        {
-          "key": "state_hash_hygiene",
-          "label": "State / Trie Hash Hygiene",
-          "max": 15,
-          "rule": "15 baseline for standard hash trees (SHA-256/Keccak-256/BLAKE2b/3); -6 if Shor-vulnerable EC/Pedersen/Sinsemilla hash or KZG state commitment; -2 if algebraic SNARK hash (Poseidon) in persistent tries without full hash-only migration."
-        },
-        {
-          "key": "proof_system",
-          "label": "ZK / Verification Proof System",
-          "max": 10,
-          "rule": "10 for pure hash STARK (stark_hash); 6 if none (no pairing trap); 4 for optimistic EVM fault proofs; 3 for discrete-log IPA/Bulletproofs; 1 for pairing SNARK (BN254 Groth16/Plonk/KZG)."
+          "max": 25,
+          "rule": "25 if default PQ user sigs (QRL); else capped at 22: AA/VM base (native=8, EIP-7702/4337=5, fixed-UTXO=1, other script/multisig=2, none=0) + shipped PQ user-sig bonus (live mainnet +11 / Stellar +9 / live testnet +6 / draft spec +2) + in-place key rotation (+2 native or ETH/TAO, +1 partial AA)."
         },
         {
           "key": "key_exposure",
-          "label": "Address Public-Key Exposure",
+          "label": "Key Exposure & Mempool Window",
+          "max": 12,
+          "rule": "12 if PQ-safe keys; 8 if hash-hidden until spend + fast finality (<=15s); 7 Cardano (~20s); 4 slower/mixed (Zcash, Stacks, Babylon); 2 Bitcoin (Taproot P2TR raw x-only PKs + legacy P2PK + ~10-min mempool window); 1 if raw PK always exposed."
+        },
+        {
+          "key": "consensus_sigs",
+          "label": "Consensus & Finality Security",
+          "max": 15,
+          "rule": "15 if PQ consensus + PQ default tx auth (QRL); 9 if hash-based PoW (headers resist Shor, but txs inside blocks stay forgeable); 8 live mainnet PQ State Proofs (Algorand); 6 live multi-client PQ consensus devnet/testnet (ETH, Tezos, XRPL); 3 formal PQ consensus spec; 0 otherwise."
+        },
+        {
+          "key": "state_hash_hygiene",
+          "label": "State, Trie & DA Hash Hygiene",
           "max": 10,
-          "rule": "10 if pq_safe; 6 if hash_hidden_until_spend; 1 if raw_pk_always_exposed."
+          "rule": "10 baseline for pure symmetric hash trees (SHA-256/Keccak-256/BLAKE2b/3); -6 if Shor-vulnerable EC/Pedersen/Sinsemilla hash; -3 if Ethereum L1 EIP-4844 KZG blob DA; -1 if Poseidon algebraic hash in persistent tries."
+        },
+        {
+          "key": "proof_system",
+          "label": "Proof System & Aggregation Readiness",
+          "max": 8,
+          "rule": "8 for pure hash STARK (FRI/WHIR); 2 for programmable VM without pairing trap or optimistic fault proofs; 1 for non-programmable UTXO (no verifier layer) or IPA/Bulletproofs; 0 for pairing SNARKs (BN254/Groth16/Plonk/KZG: Shor-broken + EF Dec 6 classical downgrade)."
+        },
+        {
+          "key": "wire_headroom",
+          "label": "Wire & Block-Space Headroom",
+          "max": 8,
+          "rule": "8 high headroom (Starknet, Paradex, Miden, CKB, Sui, Aptos, NEAR); 7 Ethereum L2s; 6 standard L1s; 4 moderate packet/cell limits (Solana 1,232 B MTU, TON BoC, Algorand, QRL); 2 legacy fixed PoW/storage; 1 Bitcoin 4M WU bottleneck & Bitcoin L2s."
         },
         {
           "key": "sdk_governance",
-          "label": "SDK, Wallets & Upgrade Governance",
+          "label": "Upgrade Governance, Wallets & SDKs",
           "max": 10,
-          "rule": "10 if high + mainnet PQ shipped; 9 if high; 5 if medium; 2 if low."
+          "rule": "10 if high readiness + live mainnet PQ; 8 if high readiness or agile multi-client devnet ecosystem; 5 if medium or active L1/L2 tooling; 2 if low or ossified."
         },
         {
-          "key": "pq_roadmap_shipped",
-          "label": "PQ Roadmap Execution",
-          "max": 15,
-          "rule": "15 if live_mainnet + PQ default; 12 if live_mainnet opt-in; 7 if testnet_or_active_spec; 3 if research_only; 0 if none."
+          "key": "pq_execution",
+          "label": "Verified PQ Execution & Deployment",
+          "max": 12,
+          "rule": "12 if live mainnet PQ default (QRL); 10 if live mainnet opt-in PQ accounts/proofs; 7 if live running PQ devnets/testnets; 4 if formal spec/BIP/roadmap only; 1 if research only; 0 if none."
         }
       ],
+      "weakest_link_cap": "If user_tx_pq_safe_default is false, user_sigs_aa <= 5, and account_abstraction in ('none', 'script_or_multisig'), standalone_score is capped at 38/100.",
       "l1_dependency_formula": "effective_score = max(0, min(standalone_score - l1_dependency_penalty, round(parent_l1_effective + 5)))"
     },
     "summary_metrics": {
-      "avg_l1_effective": 45.78,
-      "avg_l2_standalone": 36.38,
-      "avg_l2_effective": 16.78,
-      "avg_l2_what_if_pq_l1": 33.82,
-      "avg_l1_gravity_drag": 19.6,
+      "avg_l1_effective": 40.54,
+      "avg_l2_standalone": 36.64,
+      "avg_l2_effective": 23.04,
+      "avg_l2_what_if_pq_l1": 36.64,
+      "avg_l1_gravity_drag": 13.6,
       "top_5_overall": [
         {
           "name": "QRL",
           "layer": "L1",
-          "effective": 96,
-          "standalone": 96
+          "effective": 89,
+          "standalone": 89
         },
         {
           "name": "Nervos CKB",
           "layer": "L1",
-          "effective": 87,
-          "standalone": 87
+          "effective": 78,
+          "standalone": 78
         },
         {
           "name": "Algorand",
           "layer": "L1",
-          "effective": 69,
-          "standalone": 69
-        },
-        {
-          "name": "Bitcoin",
-          "layer": "L1",
-          "effective": 62,
-          "standalone": 62
+          "effective": 66,
+          "standalone": 66
         },
         {
           "name": "NEAR",
           "layer": "L1",
           "effective": 62,
           "standalone": 62
+        },
+        {
+          "name": "Sui",
+          "layer": "L1",
+          "effective": 59,
+          "standalone": 59
         }
       ],
       "starknet_snapshot": {
@@ -133,29 +141,33 @@
           "https://docs.starknet.io/"
         ],
         "subscores": {
-          "user_sigs_aa": 14,
+          "user_sigs_aa": 16,
+          "key_exposure": 8,
           "consensus_sigs": 0,
-          "state_hash_hygiene": 7,
-          "proof_system": 10,
-          "key_exposure": 6,
-          "sdk_governance": 9,
-          "pq_roadmap_shipped": 7
+          "state_hash_hygiene": 3,
+          "proof_system": 8,
+          "wire_headroom": 8,
+          "sdk_governance": 8,
+          "pq_execution": 7
         },
-        "standalone_score": 53,
-        "l1_dependency_penalty": 17,
-        "l1_parent_effective_ref": 48,
+        "raw_standalone_score": 58,
+        "standalone_score": 58,
+        "weakest_link_capped": false,
+        "weakest_link_reason": null,
+        "l1_dependency_penalty": 16,
+        "l1_parent_effective_ref": 57,
         "l1_cap_applied": false,
         "l1_dependency_reasons": [
-          "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+          "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
           "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-          "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+          "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
         ],
-        "effective_score": 36,
-        "what_if_pq_l1_score": 53,
-        "what_if_pq_l1_delta": 17,
-        "what_if_pq_l1_note": "Zero L1 penalty on Vault/Lean-PQ L1; retains standalone Starknet/SHARP/Miden score (further headroom only by replacing remaining Pedersen EC/SDK defaults).",
-        "full_pq_maturity_potential": 62,
-        "global_effective_rank": 42
+        "effective_score": 42,
+        "what_if_pq_l1_score": 58,
+        "what_if_pq_l1_delta": 16,
+        "what_if_pq_l1_note": "Settling on a PQ L1 eliminates all L1 consensus, DA, and bridge drag; retains full standalone score.",
+        "full_pq_maturity_potential": 68,
+        "global_effective_rank": 16
       },
       "paradex_snapshot": {
         "name": "Paradex",
@@ -198,28 +210,32 @@
         ],
         "subscores": {
           "user_sigs_aa": 10,
+          "key_exposure": 8,
           "consensus_sigs": 0,
-          "state_hash_hygiene": 7,
-          "proof_system": 10,
-          "key_exposure": 6,
+          "state_hash_hygiene": 3,
+          "proof_system": 8,
+          "wire_headroom": 8,
           "sdk_governance": 5,
-          "pq_roadmap_shipped": 3
+          "pq_execution": 1
         },
-        "standalone_score": 41,
-        "l1_dependency_penalty": 17,
-        "l1_parent_effective_ref": 48,
+        "raw_standalone_score": 43,
+        "standalone_score": 43,
+        "weakest_link_capped": false,
+        "weakest_link_reason": null,
+        "l1_dependency_penalty": 16,
+        "l1_parent_effective_ref": 57,
         "l1_cap_applied": false,
         "l1_dependency_reasons": [
-          "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+          "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
           "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-          "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+          "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
         ],
-        "effective_score": 24,
-        "what_if_pq_l1_score": 41,
-        "what_if_pq_l1_delta": 17,
-        "what_if_pq_l1_note": "Zero L1 penalty on Vault/Lean-PQ L1; retains standalone Starknet/SHARP/Miden score (further headroom only by replacing remaining Pedersen EC/SDK defaults).",
-        "full_pq_maturity_potential": 52,
-        "global_effective_rank": 55
+        "effective_score": 27,
+        "what_if_pq_l1_score": 43,
+        "what_if_pq_l1_delta": 16,
+        "what_if_pq_l1_note": "Settling on a PQ L1 eliminates all L1 consensus, DA, and bridge drag; retains full standalone score.",
+        "full_pq_maturity_potential": 56,
+        "global_effective_rank": 51
       },
       "ethereum_snapshot": {
         "name": "Ethereum",
@@ -264,25 +280,29 @@
           "https://pqtracker.xyz"
         ],
         "subscores": {
-          "user_sigs_aa": 8,
-          "consensus_sigs": 3,
-          "state_hash_hygiene": 13,
-          "proof_system": 6,
-          "key_exposure": 6,
-          "sdk_governance": 5,
-          "pq_roadmap_shipped": 7
+          "user_sigs_aa": 13,
+          "key_exposure": 8,
+          "consensus_sigs": 6,
+          "state_hash_hygiene": 7,
+          "proof_system": 2,
+          "wire_headroom": 6,
+          "sdk_governance": 8,
+          "pq_execution": 7
         },
-        "standalone_score": 48,
+        "raw_standalone_score": 57,
+        "standalone_score": 57,
+        "weakest_link_capped": false,
+        "weakest_link_reason": null,
         "l1_dependency_penalty": 0,
         "l1_dependency_reasons": [
           "Layer-1 sovereign chain (no external L1 settlement penalty)"
         ],
-        "effective_score": 48,
-        "what_if_pq_l1_score": 48,
+        "effective_score": 57,
+        "what_if_pq_l1_score": 57,
         "what_if_pq_l1_delta": 0,
         "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-        "full_pq_maturity_potential": 62,
-        "global_effective_rank": 16
+        "full_pq_maturity_potential": 67,
+        "global_effective_rank": 7
       }
     }
   },
@@ -329,25 +349,29 @@
         "https://pqtracker.xyz"
       ],
       "subscores": {
-        "user_sigs_aa": 6,
-        "consensus_sigs": 20,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "user_sigs_aa": 3,
+        "key_exposure": 2,
+        "consensus_sigs": 9,
+        "state_hash_hygiene": 10,
+        "proof_system": 1,
+        "wire_headroom": 1,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 7
+        "pq_execution": 4
       },
-      "standalone_score": 62,
+      "raw_standalone_score": 32,
+      "standalone_score": 32,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 62,
-      "what_if_pq_l1_score": 62,
+      "effective_score": 32,
+      "what_if_pq_l1_score": 32,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 69,
-      "global_effective_rank": 4
+      "full_pq_maturity_potential": 46,
+      "global_effective_rank": 41
     },
     {
       "name": "Ethereum",
@@ -392,25 +416,29 @@
         "https://pqtracker.xyz"
       ],
       "subscores": {
-        "user_sigs_aa": 8,
-        "consensus_sigs": 3,
-        "state_hash_hygiene": 13,
-        "proof_system": 6,
-        "key_exposure": 6,
-        "sdk_governance": 5,
-        "pq_roadmap_shipped": 7
+        "user_sigs_aa": 13,
+        "key_exposure": 8,
+        "consensus_sigs": 6,
+        "state_hash_hygiene": 7,
+        "proof_system": 2,
+        "wire_headroom": 6,
+        "sdk_governance": 8,
+        "pq_execution": 7
       },
-      "standalone_score": 48,
+      "raw_standalone_score": 57,
+      "standalone_score": 57,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 48,
-      "what_if_pq_l1_score": 48,
+      "effective_score": 57,
+      "what_if_pq_l1_score": 57,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 62,
-      "global_effective_rank": 16
+      "full_pq_maturity_potential": 67,
+      "global_effective_rank": 7
     },
     {
       "name": "Solana",
@@ -453,25 +481,29 @@
         "https://pqtracker.xyz"
       ],
       "subscores": {
-        "user_sigs_aa": 3,
-        "consensus_sigs": 3,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
+        "user_sigs_aa": 2,
         "key_exposure": 1,
-        "sdk_governance": 5,
-        "pq_roadmap_shipped": 7
+        "consensus_sigs": 3,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 4,
+        "sdk_governance": 8,
+        "pq_execution": 4
       },
-      "standalone_score": 40,
+      "raw_standalone_score": 34,
+      "standalone_score": 34,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 40,
-      "what_if_pq_l1_score": 40,
+      "effective_score": 34,
+      "what_if_pq_l1_score": 34,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 56,
-      "global_effective_rank": 30
+      "full_pq_maturity_potential": 51,
+      "global_effective_rank": 37
     },
     {
       "name": "BNB Smart Chain",
@@ -512,24 +544,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 38,
+      "raw_standalone_score": 35,
+      "standalone_score": 35,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 38,
-      "what_if_pq_l1_score": 38,
+      "effective_score": 35,
+      "what_if_pq_l1_score": 35,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 55,
-      "global_effective_rank": 33
+      "full_pq_maturity_potential": 51,
+      "global_effective_rank": 28
     },
     {
       "name": "Tron",
@@ -569,25 +605,29 @@
         "https://pqtracker.xyz"
       ],
       "subscores": {
-        "user_sigs_aa": 6,
+        "user_sigs_aa": 8,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 7
+        "pq_execution": 7
       },
-      "standalone_score": 42,
+      "raw_standalone_score": 43,
+      "standalone_score": 43,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 42,
-      "what_if_pq_l1_score": 42,
+      "effective_score": 43,
+      "what_if_pq_l1_score": 43,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 59,
-      "global_effective_rank": 23
+      "full_pq_maturity_potential": 58,
+      "global_effective_rank": 15
     },
     {
       "name": "Sui",
@@ -629,25 +669,29 @@
         "https://pqtracker.xyz"
       ],
       "subscores": {
-        "user_sigs_aa": 14,
+        "user_sigs_aa": 16,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
-        "sdk_governance": 9,
-        "pq_roadmap_shipped": 7
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 8,
+        "sdk_governance": 8,
+        "pq_execution": 7
       },
-      "standalone_score": 57,
+      "raw_standalone_score": 59,
+      "standalone_score": 59,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 57,
-      "what_if_pq_l1_score": 57,
+      "effective_score": 59,
+      "what_if_pq_l1_score": 59,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
       "full_pq_maturity_potential": 70,
-      "global_effective_rank": 7
+      "global_effective_rank": 5
     },
     {
       "name": "Aptos",
@@ -687,25 +731,29 @@
         "https://pqtracker.xyz"
       ],
       "subscores": {
-        "user_sigs_aa": 14,
+        "user_sigs_aa": 16,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 8,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 7
+        "pq_execution": 7
       },
-      "standalone_score": 53,
+      "raw_standalone_score": 56,
+      "standalone_score": 56,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 53,
-      "what_if_pq_l1_score": 53,
+      "effective_score": 56,
+      "what_if_pq_l1_score": 56,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 66,
-      "global_effective_rank": 11
+      "full_pq_maturity_potential": 67,
+      "global_effective_rank": 8
     },
     {
       "name": "Cardano",
@@ -747,25 +795,29 @@
         "https://qrindex.org"
       ],
       "subscores": {
-        "user_sigs_aa": 6,
+        "user_sigs_aa": 4,
+        "key_exposure": 7,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 7
+        "pq_execution": 4
       },
-      "standalone_score": 42,
+      "raw_standalone_score": 35,
+      "standalone_score": 35,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 42,
-      "what_if_pq_l1_score": 42,
+      "effective_score": 35,
+      "what_if_pq_l1_score": 35,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 59,
-      "global_effective_rank": 24
+      "full_pq_maturity_potential": 52,
+      "global_effective_rank": 29
     },
     {
       "name": "Polkadot",
@@ -806,25 +858,29 @@
         "https://qrindex.org"
       ],
       "subscores": {
-        "user_sigs_aa": 4,
-        "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
+        "user_sigs_aa": 2,
         "key_exposure": 1,
+        "consensus_sigs": 0,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 34,
+      "raw_standalone_score": 27,
+      "standalone_score": 27,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 34,
-      "what_if_pq_l1_score": 34,
+      "effective_score": 27,
+      "what_if_pq_l1_score": 27,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 52,
-      "global_effective_rank": 47
+      "full_pq_maturity_potential": 45,
+      "global_effective_rank": 53
     },
     {
       "name": "Avalanche C/P-Chain",
@@ -866,24 +922,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 38,
+      "raw_standalone_score": 35,
+      "standalone_score": 35,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 38,
-      "what_if_pq_l1_score": 38,
+      "effective_score": 35,
+      "what_if_pq_l1_score": 35,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 55,
-      "global_effective_rank": 34
+      "full_pq_maturity_potential": 51,
+      "global_effective_rank": 30
     },
     {
       "name": "TON",
@@ -923,24 +983,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 10,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 4,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 42,
+      "raw_standalone_score": 37,
+      "standalone_score": 37,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 42,
-      "what_if_pq_l1_score": 42,
+      "effective_score": 37,
+      "what_if_pq_l1_score": 37,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 57,
-      "global_effective_rank": 25
+      "full_pq_maturity_potential": 51,
+      "global_effective_rank": 26
     },
     {
       "name": "NEAR",
@@ -981,15 +1045,19 @@
         "https://pqtracker.xyz"
       ],
       "subscores": {
-        "user_sigs_aa": 18,
-        "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
+        "user_sigs_aa": 21,
         "key_exposure": 1,
+        "consensus_sigs": 0,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 8,
         "sdk_governance": 10,
-        "pq_roadmap_shipped": 12
+        "pq_execution": 10
       },
+      "raw_standalone_score": 62,
       "standalone_score": 62,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
@@ -998,8 +1066,8 @@
       "what_if_pq_l1_score": 62,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 73,
-      "global_effective_rank": 5
+      "full_pq_maturity_potential": 71,
+      "global_effective_rank": 4
     },
     {
       "name": "Filecoin",
@@ -1041,25 +1109,29 @@
         "https://qrindex.org"
       ],
       "subscores": {
-        "user_sigs_aa": 4,
+        "user_sigs_aa": 2,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 13,
-        "proof_system": 1,
-        "key_exposure": 6,
+        "state_hash_hygiene": 9,
+        "proof_system": 0,
+        "wire_headroom": 2,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 29,
+      "raw_standalone_score": 24,
+      "standalone_score": 24,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 29,
-      "what_if_pq_l1_score": 29,
+      "effective_score": 24,
+      "what_if_pq_l1_score": 24,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 47,
-      "global_effective_rank": 53
+      "full_pq_maturity_potential": 42,
+      "global_effective_rank": 63
     },
     {
       "name": "Cosmos Hub",
@@ -1100,25 +1172,29 @@
         "https://qrindex.org"
       ],
       "subscores": {
-        "user_sigs_aa": 6,
+        "user_sigs_aa": 4,
+        "key_exposure": 8,
         "consensus_sigs": 3,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 7
+        "pq_execution": 4
       },
-      "standalone_score": 48,
+      "raw_standalone_score": 42,
+      "standalone_score": 38,
+      "weakest_link_capped": true,
+      "weakest_link_reason": "Capped at 38/100: user funds lack both live/testnet PQ signatures and programmable account abstraction.",
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 48,
-      "what_if_pq_l1_score": 48,
+      "effective_score": 38,
+      "what_if_pq_l1_score": 38,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 63,
-      "global_effective_rank": 17
+      "full_pq_maturity_potential": 54,
+      "global_effective_rank": 22
     },
     {
       "name": "Celestia",
@@ -1158,25 +1234,29 @@
         "https://docs.celestia.org"
       ],
       "subscores": {
-        "user_sigs_aa": 6,
-        "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "user_sigs_aa": 4,
+        "key_exposure": 8,
+        "consensus_sigs": 3,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 7
+        "pq_execution": 4
       },
-      "standalone_score": 45,
+      "raw_standalone_score": 42,
+      "standalone_score": 38,
+      "weakest_link_capped": true,
+      "weakest_link_reason": "Capped at 38/100: user funds lack both live/testnet PQ signatures and programmable account abstraction.",
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 45,
-      "what_if_pq_l1_score": 45,
+      "effective_score": 38,
+      "what_if_pq_l1_score": 38,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 62,
-      "global_effective_rank": 21
+      "full_pq_maturity_potential": 54,
+      "global_effective_rank": 23
     },
     {
       "name": "Osmosis",
@@ -1216,24 +1296,28 @@
         "https://osmosis.zone"
       ],
       "subscores": {
-        "user_sigs_aa": 4,
+        "user_sigs_aa": 2,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 36,
+      "raw_standalone_score": 31,
+      "standalone_score": 31,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 36,
-      "what_if_pq_l1_score": 36,
+      "effective_score": 31,
+      "what_if_pq_l1_score": 31,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 54,
+      "full_pq_maturity_potential": 49,
       "global_effective_rank": 43
     },
     {
@@ -1273,25 +1357,29 @@
         "https://github.com/dydxprotocol/v4-chain"
       ],
       "subscores": {
-        "user_sigs_aa": 4,
+        "user_sigs_aa": 2,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 33,
+      "raw_standalone_score": 30,
+      "standalone_score": 30,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 33,
-      "what_if_pq_l1_score": 33,
+      "effective_score": 30,
+      "what_if_pq_l1_score": 30,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 51,
-      "global_effective_rank": 49
+      "full_pq_maturity_potential": 48,
+      "global_effective_rank": 48
     },
     {
       "name": "Algorand",
@@ -1334,24 +1422,28 @@
         "https://pqtracker.xyz"
       ],
       "subscores": {
-        "user_sigs_aa": 18,
-        "consensus_sigs": 7,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
+        "user_sigs_aa": 21,
         "key_exposure": 1,
+        "consensus_sigs": 8,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 4,
         "sdk_governance": 10,
-        "pq_roadmap_shipped": 12
+        "pq_execution": 10
       },
-      "standalone_score": 69,
+      "raw_standalone_score": 66,
+      "standalone_score": 66,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 69,
-      "what_if_pq_l1_score": 69,
+      "effective_score": 66,
+      "what_if_pq_l1_score": 66,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 76,
+      "full_pq_maturity_potential": 71,
       "global_effective_rank": 3
     },
     {
@@ -1392,24 +1484,28 @@
         "https://qrindex.org"
       ],
       "subscores": {
-        "user_sigs_aa": 14,
-        "consensus_sigs": 3,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
+        "user_sigs_aa": 12,
         "key_exposure": 1,
+        "consensus_sigs": 3,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 7
+        "pq_execution": 4
       },
-      "standalone_score": 48,
+      "raw_standalone_score": 40,
+      "standalone_score": 40,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 48,
-      "what_if_pq_l1_score": 48,
+      "effective_score": 40,
+      "what_if_pq_l1_score": 40,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 59,
+      "full_pq_maturity_potential": 52,
       "global_effective_rank": 18
     },
     {
@@ -1449,25 +1545,29 @@
         "https://xrpl.foundation"
       ],
       "subscores": {
-        "user_sigs_aa": 6,
-        "consensus_sigs": 3,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "user_sigs_aa": 8,
+        "key_exposure": 8,
+        "consensus_sigs": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 7
+        "pq_execution": 7
       },
-      "standalone_score": 48,
+      "raw_standalone_score": 52,
+      "standalone_score": 52,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 48,
-      "what_if_pq_l1_score": 48,
+      "effective_score": 52,
+      "what_if_pq_l1_score": 52,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 63,
-      "global_effective_rank": 19
+      "full_pq_maturity_potential": 64,
+      "global_effective_rank": 11
     },
     {
       "name": "Stellar",
@@ -1509,24 +1609,28 @@
         "https://pqtracker.xyz"
       ],
       "subscores": {
-        "user_sigs_aa": 18,
-        "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
+        "user_sigs_aa": 19,
         "key_exposure": 1,
+        "consensus_sigs": 0,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 10,
-        "pq_roadmap_shipped": 12
+        "pq_execution": 10
       },
-      "standalone_score": 62,
+      "raw_standalone_score": 58,
+      "standalone_score": 58,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 62,
-      "what_if_pq_l1_score": 62,
+      "effective_score": 58,
+      "what_if_pq_l1_score": 58,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 73,
+      "full_pq_maturity_potential": 68,
       "global_effective_rank": 6
     },
     {
@@ -1569,24 +1673,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 10,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 42,
+      "raw_standalone_score": 39,
+      "standalone_score": 39,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 42,
-      "what_if_pq_l1_score": 42,
+      "effective_score": 39,
+      "what_if_pq_l1_score": 39,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 57,
-      "global_effective_rank": 26
+      "full_pq_maturity_potential": 53,
+      "global_effective_rank": 19
     },
     {
       "name": "Tezos",
@@ -1627,25 +1735,29 @@
         "https://research-development.nomadic-labs.com"
       ],
       "subscores": {
-        "user_sigs_aa": 6,
-        "consensus_sigs": 3,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
-        "sdk_governance": 9,
-        "pq_roadmap_shipped": 7
+        "user_sigs_aa": 8,
+        "key_exposure": 8,
+        "consensus_sigs": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
+        "sdk_governance": 8,
+        "pq_execution": 7
       },
-      "standalone_score": 50,
+      "raw_standalone_score": 55,
+      "standalone_score": 55,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 50,
-      "what_if_pq_l1_score": 50,
+      "effective_score": 55,
+      "what_if_pq_l1_score": 55,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 65,
-      "global_effective_rank": 13
+      "full_pq_maturity_potential": 67,
+      "global_effective_rank": 9
     },
     {
       "name": "Flow",
@@ -1686,24 +1798,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 10,
-        "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
         "key_exposure": 1,
+        "consensus_sigs": 0,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 32,
+      "raw_standalone_score": 31,
+      "standalone_score": 31,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 32,
-      "what_if_pq_l1_score": 32,
+      "effective_score": 31,
+      "what_if_pq_l1_score": 31,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 47,
-      "global_effective_rank": 51
+      "full_pq_maturity_potential": 45,
+      "global_effective_rank": 44
     },
     {
       "name": "MultiversX",
@@ -1744,24 +1860,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 10,
-        "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
         "key_exposure": 1,
+        "consensus_sigs": 0,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 37,
+      "raw_standalone_score": 32,
+      "standalone_score": 32,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 37,
-      "what_if_pq_l1_score": 37,
+      "effective_score": 32,
+      "what_if_pq_l1_score": 32,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 52,
-      "global_effective_rank": 41
+      "full_pq_maturity_potential": 46,
+      "global_effective_rank": 42
     },
     {
       "name": "Kaspa",
@@ -1802,25 +1922,29 @@
         "https://qrindex.org"
       ],
       "subscores": {
-        "user_sigs_aa": 1,
-        "consensus_sigs": 20,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
+        "user_sigs_aa": 0,
         "key_exposure": 1,
+        "consensus_sigs": 9,
+        "state_hash_hygiene": 10,
+        "proof_system": 1,
+        "wire_headroom": 2,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 48,
+      "raw_standalone_score": 26,
+      "standalone_score": 26,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 48,
-      "what_if_pq_l1_score": 48,
+      "effective_score": 26,
+      "what_if_pq_l1_score": 26,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 57,
-      "global_effective_rank": 20
+      "full_pq_maturity_potential": 41,
+      "global_effective_rank": 57
     },
     {
       "name": "Zcash",
@@ -1866,25 +1990,29 @@
         "https://pqtracker.xyz"
       ],
       "subscores": {
-        "user_sigs_aa": 6,
-        "consensus_sigs": 20,
-        "state_hash_hygiene": 7,
-        "proof_system": 1,
-        "key_exposure": 6,
+        "user_sigs_aa": 3,
+        "key_exposure": 4,
+        "consensus_sigs": 9,
+        "state_hash_hygiene": 3,
+        "proof_system": 0,
+        "wire_headroom": 2,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 7
+        "pq_execution": 4
       },
-      "standalone_score": 49,
+      "raw_standalone_score": 27,
+      "standalone_score": 27,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 49,
-      "what_if_pq_l1_score": 49,
+      "effective_score": 27,
+      "what_if_pq_l1_score": 27,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 56,
-      "global_effective_rank": 15
+      "full_pq_maturity_potential": 41,
+      "global_effective_rank": 54
     },
     {
       "name": "Monero",
@@ -1924,25 +2052,29 @@
         "https://github.com/monero-project/research-lab"
       ],
       "subscores": {
-        "user_sigs_aa": 1,
-        "consensus_sigs": 20,
-        "state_hash_hygiene": 9,
-        "proof_system": 3,
+        "user_sigs_aa": 0,
         "key_exposure": 1,
+        "consensus_sigs": 9,
+        "state_hash_hygiene": 4,
+        "proof_system": 1,
+        "wire_headroom": 2,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 39,
+      "raw_standalone_score": 20,
+      "standalone_score": 20,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 39,
-      "what_if_pq_l1_score": 39,
+      "effective_score": 20,
+      "what_if_pq_l1_score": 20,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 48,
-      "global_effective_rank": 31
+      "full_pq_maturity_potential": 35,
+      "global_effective_rank": 91
     },
     {
       "name": "Nervos CKB",
@@ -1982,24 +2114,28 @@
         "https://www.nervos.org"
       ],
       "subscores": {
-        "user_sigs_aa": 18,
-        "consensus_sigs": 20,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "user_sigs_aa": 21,
+        "key_exposure": 8,
+        "consensus_sigs": 9,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 8,
         "sdk_governance": 10,
-        "pq_roadmap_shipped": 12
+        "pq_execution": 10
       },
-      "standalone_score": 87,
+      "raw_standalone_score": 78,
+      "standalone_score": 78,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 87,
-      "what_if_pq_l1_score": 87,
+      "effective_score": 78,
+      "what_if_pq_l1_score": 78,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 88,
+      "full_pq_maturity_potential": 83,
       "global_effective_rank": 2
     },
     {
@@ -2042,24 +2178,28 @@
         "https://docs.theqrl.org"
       ],
       "subscores": {
-        "user_sigs_aa": 20,
-        "consensus_sigs": 20,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 10,
+        "user_sigs_aa": 25,
+        "key_exposure": 12,
+        "consensus_sigs": 15,
+        "state_hash_hygiene": 10,
+        "proof_system": 1,
+        "wire_headroom": 4,
         "sdk_governance": 10,
-        "pq_roadmap_shipped": 15
+        "pq_execution": 12
       },
-      "standalone_score": 96,
+      "raw_standalone_score": 89,
+      "standalone_score": 89,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 96,
-      "what_if_pq_l1_score": 96,
+      "effective_score": 89,
+      "what_if_pq_l1_score": 89,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 96,
+      "full_pq_maturity_potential": 89,
       "global_effective_rank": 1
     },
     {
@@ -2103,24 +2243,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 38,
+      "raw_standalone_score": 35,
+      "standalone_score": 35,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 38,
-      "what_if_pq_l1_score": 38,
+      "effective_score": 35,
+      "what_if_pq_l1_score": 35,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 55,
-      "global_effective_rank": 35
+      "full_pq_maturity_potential": 51,
+      "global_effective_rank": 31
     },
     {
       "name": "Berachain",
@@ -2161,24 +2305,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 35,
+      "raw_standalone_score": 34,
+      "standalone_score": 34,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 35,
-      "what_if_pq_l1_score": 35,
+      "effective_score": 34,
+      "what_if_pq_l1_score": 34,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 52,
-      "global_effective_rank": 44
+      "full_pq_maturity_potential": 50,
+      "global_effective_rank": 38
     },
     {
       "name": "Monad",
@@ -2220,24 +2368,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 38,
+      "raw_standalone_score": 35,
+      "standalone_score": 35,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 38,
-      "what_if_pq_l1_score": 38,
+      "effective_score": 35,
+      "what_if_pq_l1_score": 35,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 55,
-      "global_effective_rank": 36
+      "full_pq_maturity_potential": 51,
+      "global_effective_rank": 32
     },
     {
       "name": "Sei",
@@ -2278,24 +2430,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 38,
+      "raw_standalone_score": 35,
+      "standalone_score": 35,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 38,
-      "what_if_pq_l1_score": 38,
+      "effective_score": 35,
+      "what_if_pq_l1_score": 35,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 55,
-      "global_effective_rank": 37
+      "full_pq_maturity_potential": 51,
+      "global_effective_rank": 33
     },
     {
       "name": "Injective",
@@ -2336,24 +2492,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 35,
+      "raw_standalone_score": 34,
+      "standalone_score": 34,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 35,
-      "what_if_pq_l1_score": 35,
+      "effective_score": 34,
+      "what_if_pq_l1_score": 34,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 52,
-      "global_effective_rank": 45
+      "full_pq_maturity_potential": 50,
+      "global_effective_rank": 39
     },
     {
       "name": "Sonic",
@@ -2393,24 +2553,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 38,
+      "raw_standalone_score": 35,
+      "standalone_score": 35,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 38,
-      "what_if_pq_l1_score": 38,
+      "effective_score": 35,
+      "what_if_pq_l1_score": 35,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 55,
-      "global_effective_rank": 38
+      "full_pq_maturity_potential": 51,
+      "global_effective_rank": 34
     },
     {
       "name": "Cronos",
@@ -2452,23 +2616,27 @@
       ],
       "subscores": {
         "user_sigs_aa": 8,
+        "key_exposure": 8,
         "consensus_sigs": 3,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 7
+        "pq_execution": 4
       },
-      "standalone_score": 50,
+      "raw_standalone_score": 46,
+      "standalone_score": 46,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 50,
-      "what_if_pq_l1_score": 50,
+      "effective_score": 46,
+      "what_if_pq_l1_score": 46,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 64,
+      "full_pq_maturity_potential": 60,
       "global_effective_rank": 14
     },
     {
@@ -2510,24 +2678,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 35,
+      "raw_standalone_score": 34,
+      "standalone_score": 34,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 35,
-      "what_if_pq_l1_score": 35,
+      "effective_score": 34,
+      "what_if_pq_l1_score": 34,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 52,
-      "global_effective_rank": 46
+      "full_pq_maturity_potential": 50,
+      "global_effective_rank": 40
     },
     {
       "name": "Gnosis Chain",
@@ -2568,24 +2740,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 38,
+      "raw_standalone_score": 35,
+      "standalone_score": 35,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 38,
-      "what_if_pq_l1_score": 38,
+      "effective_score": 35,
+      "what_if_pq_l1_score": 35,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 55,
-      "global_effective_rank": 39
+      "full_pq_maturity_potential": 51,
+      "global_effective_rank": 35
     },
     {
       "name": "VeChain",
@@ -2626,24 +2802,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 10,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 39,
+      "raw_standalone_score": 38,
+      "standalone_score": 38,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 39,
-      "what_if_pq_l1_score": 39,
+      "effective_score": 38,
+      "what_if_pq_l1_score": 38,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 54,
-      "global_effective_rank": 32
+      "full_pq_maturity_potential": 52,
+      "global_effective_rank": 24
     },
     {
       "name": "Kaia",
@@ -2684,24 +2864,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 10,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 42,
+      "raw_standalone_score": 39,
+      "standalone_score": 39,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 42,
-      "what_if_pq_l1_score": 42,
+      "effective_score": 39,
+      "what_if_pq_l1_score": 39,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 57,
-      "global_effective_rank": 27
+      "full_pq_maturity_potential": 53,
+      "global_effective_rank": 20
     },
     {
       "name": "IOTA",
@@ -2742,24 +2926,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 10,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 42,
+      "raw_standalone_score": 39,
+      "standalone_score": 39,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 42,
-      "what_if_pq_l1_score": 42,
+      "effective_score": 39,
+      "what_if_pq_l1_score": 39,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 57,
-      "global_effective_rank": 28
+      "full_pq_maturity_potential": 53,
+      "global_effective_rank": 21
     },
     {
       "name": "Vaulta/EOS",
@@ -2800,24 +2988,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 10,
-        "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
         "key_exposure": 1,
+        "consensus_sigs": 0,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 34,
+      "raw_standalone_score": 31,
+      "standalone_score": 31,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 34,
-      "what_if_pq_l1_score": 34,
+      "effective_score": 31,
+      "what_if_pq_l1_score": 31,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 49,
-      "global_effective_rank": 48
+      "full_pq_maturity_potential": 45,
+      "global_effective_rank": 45
     },
     {
       "name": "Ergo",
@@ -2856,25 +3048,29 @@
         "https://ergoplatform.org"
       ],
       "subscores": {
-        "user_sigs_aa": 4,
-        "consensus_sigs": 20,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
+        "user_sigs_aa": 1,
         "key_exposure": 1,
+        "consensus_sigs": 9,
+        "state_hash_hygiene": 10,
+        "proof_system": 1,
+        "wire_headroom": 2,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 51,
+      "raw_standalone_score": 27,
+      "standalone_score": 27,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 51,
-      "what_if_pq_l1_score": 51,
+      "effective_score": 27,
+      "what_if_pq_l1_score": 27,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 59,
-      "global_effective_rank": 12
+      "full_pq_maturity_potential": 42,
+      "global_effective_rank": 55
     },
     {
       "name": "Conflux",
@@ -2914,24 +3110,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 38,
+      "raw_standalone_score": 35,
+      "standalone_score": 35,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 38,
-      "what_if_pq_l1_score": 38,
+      "effective_score": 35,
+      "what_if_pq_l1_score": 35,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 55,
-      "global_effective_rank": 40
+      "full_pq_maturity_potential": 51,
+      "global_effective_rank": 36
     },
     {
       "name": "Kadena",
@@ -2972,24 +3172,28 @@
       ],
       "subscores": {
         "user_sigs_aa": 10,
-        "consensus_sigs": 20,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
         "key_exposure": 1,
+        "consensus_sigs": 9,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 2,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 57,
+      "raw_standalone_score": 37,
+      "standalone_score": 37,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 57,
-      "what_if_pq_l1_score": 57,
+      "effective_score": 37,
+      "what_if_pq_l1_score": 37,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 62,
-      "global_effective_rank": 8
+      "full_pq_maturity_potential": 47,
+      "global_effective_rank": 27
     },
     {
       "name": "Bittensor",
@@ -3029,15 +3233,19 @@
         "https://qrindex.org"
       ],
       "subscores": {
-        "user_sigs_aa": 10,
-        "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
+        "user_sigs_aa": 15,
         "key_exposure": 1,
+        "consensus_sigs": 0,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 10,
-        "pq_roadmap_shipped": 12
+        "pq_execution": 10
       },
+      "raw_standalone_score": 54,
       "standalone_score": 54,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
@@ -3046,7 +3254,7 @@
       "what_if_pq_l1_score": 54,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 69,
+      "full_pq_maturity_potential": 66,
       "global_effective_rank": 10
     },
     {
@@ -3086,25 +3294,29 @@
         "https://github.com/akash-network/AEP"
       ],
       "subscores": {
-        "user_sigs_aa": 6,
-        "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "user_sigs_aa": 4,
+        "key_exposure": 8,
+        "consensus_sigs": 3,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 7
+        "pq_execution": 4
       },
-      "standalone_score": 42,
+      "raw_standalone_score": 39,
+      "standalone_score": 38,
+      "weakest_link_capped": true,
+      "weakest_link_reason": "Capped at 38/100: user funds lack both live/testnet PQ signatures and programmable account abstraction.",
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 42,
-      "what_if_pq_l1_score": 42,
+      "effective_score": 38,
+      "what_if_pq_l1_score": 38,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 59,
-      "global_effective_rank": 29
+      "full_pq_maturity_potential": 54,
+      "global_effective_rank": 25
     },
     {
       "name": "Secret Network",
@@ -3143,25 +3355,29 @@
         "https://scrt.network"
       ],
       "subscores": {
-        "user_sigs_aa": 4,
+        "user_sigs_aa": 2,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 33,
+      "raw_standalone_score": 30,
+      "standalone_score": 30,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 33,
-      "what_if_pq_l1_score": 33,
+      "effective_score": 30,
+      "what_if_pq_l1_score": 30,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 51,
-      "global_effective_rank": 50
+      "full_pq_maturity_potential": 48,
+      "global_effective_rank": 49
     },
     {
       "name": "Tempo",
@@ -3204,25 +3420,29 @@
         "https://pqtracker.xyz"
       ],
       "subscores": {
-        "user_sigs_aa": 14,
+        "user_sigs_aa": 12,
+        "key_exposure": 8,
         "consensus_sigs": 3,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 7
+        "pq_execution": 4
       },
-      "standalone_score": 56,
+      "raw_standalone_score": 50,
+      "standalone_score": 50,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
       "l1_dependency_penalty": 0,
       "l1_dependency_reasons": [
         "Layer-1 sovereign chain (no external L1 settlement penalty)"
       ],
-      "effective_score": 56,
-      "what_if_pq_l1_score": 56,
+      "effective_score": 50,
+      "what_if_pq_l1_score": 50,
       "what_if_pq_l1_delta": 0,
       "what_if_pq_l1_note": "Sovereign L1: score changes only via native protocol upgrades.",
-      "full_pq_maturity_potential": 67,
-      "global_effective_rank": 9
+      "full_pq_maturity_potential": 62,
+      "global_effective_rank": 12
     },
     {
       "name": "Starknet",
@@ -3267,29 +3487,33 @@
         "https://docs.starknet.io/"
       ],
       "subscores": {
-        "user_sigs_aa": 14,
+        "user_sigs_aa": 16,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 7,
-        "proof_system": 10,
-        "key_exposure": 6,
-        "sdk_governance": 9,
-        "pq_roadmap_shipped": 7
+        "state_hash_hygiene": 3,
+        "proof_system": 8,
+        "wire_headroom": 8,
+        "sdk_governance": 8,
+        "pq_execution": 7
       },
-      "standalone_score": 53,
-      "l1_dependency_penalty": 17,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 58,
+      "standalone_score": 58,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 36,
-      "what_if_pq_l1_score": 53,
-      "what_if_pq_l1_delta": 17,
-      "what_if_pq_l1_note": "Zero L1 penalty on Vault/Lean-PQ L1; retains standalone Starknet/SHARP/Miden score (further headroom only by replacing remaining Pedersen EC/SDK defaults).",
-      "full_pq_maturity_potential": 62,
-      "global_effective_rank": 42
+      "effective_score": 42,
+      "what_if_pq_l1_score": 58,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Settling on a PQ L1 eliminates all L1 consensus, DA, and bridge drag; retains full standalone score.",
+      "full_pq_maturity_potential": 68,
+      "global_effective_rank": 16
     },
     {
       "name": "Paradex",
@@ -3332,28 +3556,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 10,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 7,
-        "proof_system": 10,
-        "key_exposure": 6,
+        "state_hash_hygiene": 3,
+        "proof_system": 8,
+        "wire_headroom": 8,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 41,
-      "l1_dependency_penalty": 17,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 43,
+      "standalone_score": 43,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 24,
-      "what_if_pq_l1_score": 41,
-      "what_if_pq_l1_delta": 17,
-      "what_if_pq_l1_note": "Zero L1 penalty on Vault/Lean-PQ L1; retains standalone Starknet/SHARP/Miden score (further headroom only by replacing remaining Pedersen EC/SDK defaults).",
-      "full_pq_maturity_potential": 52,
-      "global_effective_rank": 55
+      "effective_score": 27,
+      "what_if_pq_l1_score": 43,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Settling on a PQ L1 eliminates all L1 consensus, DA, and bridge drag; retains full standalone score.",
+      "full_pq_maturity_potential": 56,
+      "global_effective_rank": 51
     },
     {
       "name": "Arbitrum One",
@@ -3395,29 +3623,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
+      "raw_standalone_score": 39,
       "standalone_score": 39,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses Optimistic Fraud Proof via BoLD Bisection (ECDSA/EVM) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 16,
-      "what_if_pq_l1_score": 37,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 44,
-      "global_effective_rank": 68
+      "effective_score": 23,
+      "what_if_pq_l1_score": 39,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 48,
+      "global_effective_rank": 64
     },
     {
       "name": "Arbitrum Nova",
@@ -3458,29 +3689,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
+      "raw_standalone_score": 39,
       "standalone_score": 39,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses Optimistic Fraud Proof + AnyTrust DACert (ECDSA multisig / BLS-style DAC) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 16,
-      "what_if_pq_l1_score": 37,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 44,
-      "global_effective_rank": 69
+      "effective_score": 23,
+      "what_if_pq_l1_score": 39,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 48,
+      "global_effective_rank": 65
     },
     {
       "name": "Base",
@@ -3521,29 +3755,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
+      "raw_standalone_score": 39,
       "standalone_score": 39,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof System / Cannon MIPS (ECDSA/EVM) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 16,
-      "what_if_pq_l1_score": 37,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 44,
-      "global_effective_rank": 70
+      "effective_score": 23,
+      "what_if_pq_l1_score": 39,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 48,
+      "global_effective_rank": 66
     },
     {
       "name": "OP Mainnet",
@@ -3584,29 +3821,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
+      "raw_standalone_score": 39,
       "standalone_score": 39,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof System / Cannon MIPS + Kailua/OP-Succinct path (ECDSA/EVM) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 16,
-      "what_if_pq_l1_score": 37,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 44,
-      "global_effective_rank": 71
+      "effective_score": 23,
+      "what_if_pq_l1_score": 39,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 48,
+      "global_effective_rank": 67
     },
     {
       "name": "Unichain",
@@ -3647,29 +3887,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
+      "raw_standalone_score": 39,
       "standalone_score": 39,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof System (ECDSA/EVM) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 16,
-      "what_if_pq_l1_score": 37,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 44,
-      "global_effective_rank": 72
+      "effective_score": 23,
+      "what_if_pq_l1_score": 39,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 48,
+      "global_effective_rank": 68
     },
     {
       "name": "World Chain",
@@ -3711,29 +3954,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 13,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 9,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 37,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 38,
+      "standalone_score": 38,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof System (ECDSA/EVM) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 14,
-      "what_if_pq_l1_score": 35,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 42,
-      "global_effective_rank": 76
+      "effective_score": 22,
+      "what_if_pq_l1_score": 38,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 47,
+      "global_effective_rank": 70
     },
     {
       "name": "Ink",
@@ -3774,29 +4020,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 36,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 38,
+      "standalone_score": 38,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof System (ECDSA/EVM) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 13,
-      "what_if_pq_l1_score": 34,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 41,
-      "global_effective_rank": 79
+      "effective_score": 22,
+      "what_if_pq_l1_score": 38,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 47,
+      "global_effective_rank": 71
     },
     {
       "name": "Soneium",
@@ -3837,29 +4086,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 36,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 38,
+      "standalone_score": 38,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof System (ECDSA/EVM) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 13,
-      "what_if_pq_l1_score": 34,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 41,
-      "global_effective_rank": 80
+      "effective_score": 22,
+      "what_if_pq_l1_score": 38,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 47,
+      "global_effective_rank": 72
     },
     {
       "name": "Blast",
@@ -3900,29 +4152,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 33,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 35,
+      "standalone_score": 35,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses Optimistic / Multisig Administered State Proposals (ECDSA/EVM) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 10,
-      "what_if_pq_l1_score": 31,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 38,
-      "global_effective_rank": 96
+      "effective_score": 19,
+      "what_if_pq_l1_score": 35,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 44,
+      "global_effective_rank": 92
     },
     {
       "name": "Mantle",
@@ -3964,28 +4219,31 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 1,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 0,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 36,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 37,
+      "standalone_score": 37,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses SP1 zkVM wrapped in BN254 Groth16 / Plonk SNARK (Shor-broken) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 13,
-      "what_if_pq_l1_score": 32,
-      "what_if_pq_l1_delta": 19,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 39,
+      "effective_score": 21,
+      "what_if_pq_l1_score": 37,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 inheritance drag to reach full standalone score (BN254 pairing trap is already scored 0/8 inside standalone proof_system).",
+      "full_pq_maturity_potential": 46,
       "global_effective_rank": 81
     },
     {
@@ -4027,29 +4285,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 36,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 38,
+      "standalone_score": 38,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof System (ECDSA/EVM) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 13,
-      "what_if_pq_l1_score": 34,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 41,
-      "global_effective_rank": 82
+      "effective_score": 22,
+      "what_if_pq_l1_score": 38,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 47,
+      "global_effective_rank": 73
     },
     {
       "name": "Linea",
@@ -4091,29 +4352,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 1,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 0,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 36,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 37,
+      "standalone_score": 37,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses gnark Plonk KZG Verifier on BN254 (Shor-broken) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 13,
-      "what_if_pq_l1_score": 32,
-      "what_if_pq_l1_delta": 19,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 39,
-      "global_effective_rank": 83
+      "effective_score": 21,
+      "what_if_pq_l1_score": 37,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 inheritance drag to reach full standalone score (BN254 pairing trap is already scored 0/8 inside standalone proof_system).",
+      "full_pq_maturity_potential": 46,
+      "global_effective_rank": 82
     },
     {
       "name": "Scroll",
@@ -4155,29 +4419,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 13,
-        "proof_system": 1,
-        "key_exposure": 6,
+        "state_hash_hygiene": 9,
+        "proof_system": 0,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 34,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 36,
+      "standalone_score": 36,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses Halo2 Plonk KZG Verifier on BN254 (Shor-broken) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 11,
-      "what_if_pq_l1_score": 30,
-      "what_if_pq_l1_delta": 19,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 37,
-      "global_effective_rank": 93
+      "effective_score": 20,
+      "what_if_pq_l1_score": 36,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 inheritance drag to reach full standalone score (BN254 pairing trap is already scored 0/8 inside standalone proof_system).",
+      "full_pq_maturity_potential": 45,
+      "global_effective_rank": 89
     },
     {
       "name": "ZKsync Era",
@@ -4218,30 +4485,33 @@
         "https://l2beat.com/scaling/projects/zksync-era"
       ],
       "subscores": {
-        "user_sigs_aa": 14,
+        "user_sigs_aa": 16,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 1,
-        "key_exposure": 6,
-        "sdk_governance": 9,
-        "pq_roadmap_shipped": 7
+        "state_hash_hygiene": 10,
+        "proof_system": 0,
+        "wire_headroom": 7,
+        "sdk_governance": 8,
+        "pq_execution": 7
       },
-      "standalone_score": 52,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 56,
+      "standalone_score": 56,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses Boojum FRI STARK wrapped in Fflonk / Plonk BN254 SNARK (Shor-broken) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 29,
-      "what_if_pq_l1_score": 48,
-      "what_if_pq_l1_delta": 19,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 51,
-      "global_effective_rank": 52
+      "effective_score": 40,
+      "what_if_pq_l1_score": 56,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 inheritance drag to reach full standalone score (BN254 pairing trap is already scored 0/8 inside standalone proof_system).",
+      "full_pq_maturity_potential": 60,
+      "global_effective_rank": 17
     },
     {
       "name": "Abstract",
@@ -4283,29 +4553,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 10,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 1,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 0,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 40,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 41,
+      "standalone_score": 41,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses Boojum FRI STARK wrapped in Fflonk / Plonk BN254 SNARK (Shor-broken) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 17,
-      "what_if_pq_l1_score": 36,
-      "what_if_pq_l1_delta": 19,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 41,
-      "global_effective_rank": 66
+      "effective_score": 25,
+      "what_if_pq_l1_score": 41,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 inheritance drag to reach full standalone score (BN254 pairing trap is already scored 0/8 inside standalone proof_system).",
+      "full_pq_maturity_potential": 48,
+      "global_effective_rank": 58
     },
     {
       "name": "Polygon PoS",
@@ -4346,28 +4619,31 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 38,
-      "l1_dependency_penalty": 17,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 36,
+      "standalone_score": 36,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 10,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
-        "L1 verifier uses Heimdall Validator Checkpoint BLS / ECDSA Signatures on Ethereum (Shor-broken) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 21,
-      "what_if_pq_l1_score": 34,
-      "what_if_pq_l1_delta": 13,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 41,
-      "global_effective_rank": 61
+      "effective_score": 26,
+      "what_if_pq_l1_score": 36,
+      "what_if_pq_l1_delta": 10,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 45,
+      "global_effective_rank": 56
     },
     {
       "name": "Polygon zkEVM",
@@ -4409,29 +4685,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 13,
-        "proof_system": 1,
-        "key_exposure": 6,
+        "state_hash_hygiene": 9,
+        "proof_system": 0,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 34,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 36,
+      "standalone_score": 36,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses eSTARK wrapped in Fflonk BN254 SNARK Verifier (Shor-broken) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 11,
-      "what_if_pq_l1_score": 30,
-      "what_if_pq_l1_delta": 19,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 37,
-      "global_effective_rank": 94
+      "effective_score": 20,
+      "what_if_pq_l1_score": 36,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 inheritance drag to reach full standalone score (BN254 pairing trap is already scored 0/8 inside standalone proof_system).",
+      "full_pq_maturity_potential": 45,
+      "global_effective_rank": 90
     },
     {
       "name": "Polygon Miden",
@@ -4472,29 +4751,33 @@
         "https://github.com/0xPolygonMiden/miden-vm"
       ],
       "subscores": {
-        "user_sigs_aa": 14,
+        "user_sigs_aa": 16,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 13,
-        "proof_system": 10,
-        "key_exposure": 6,
-        "sdk_governance": 9,
-        "pq_roadmap_shipped": 7
+        "state_hash_hygiene": 9,
+        "proof_system": 8,
+        "wire_headroom": 8,
+        "sdk_governance": 8,
+        "pq_execution": 7
       },
-      "standalone_score": 59,
-      "l1_dependency_penalty": 17,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 64,
+      "standalone_score": 64,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 42,
-      "what_if_pq_l1_score": 59,
-      "what_if_pq_l1_delta": 17,
-      "what_if_pq_l1_note": "Zero L1 penalty on Vault/Lean-PQ L1; retains standalone Starknet/SHARP/Miden score (further headroom only by replacing remaining Pedersen EC/SDK defaults).",
-      "full_pq_maturity_potential": 62,
-      "global_effective_rank": 22
+      "effective_score": 48,
+      "what_if_pq_l1_score": 64,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Settling on a PQ L1 eliminates all L1 consensus, DA, and bridge drag; retains full standalone score.",
+      "full_pq_maturity_potential": 68,
+      "global_effective_rank": 13
     },
     {
       "name": "Taiko",
@@ -4535,29 +4818,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 1,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 0,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 36,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 37,
+      "standalone_score": 37,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses SP1 / RISC0 wrapped in BN254 Groth16 / Plonk SNARK + SGX ECDSA (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 13,
-      "what_if_pq_l1_score": 32,
-      "what_if_pq_l1_delta": 19,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 39,
-      "global_effective_rank": 84
+      "effective_score": 21,
+      "what_if_pq_l1_score": 37,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 inheritance drag to reach full standalone score (BN254 pairing trap is already scored 0/8 inside standalone proof_system).",
+      "full_pq_maturity_potential": 46,
+      "global_effective_rank": 83
     },
     {
       "name": "Immutable X (StarkEx)",
@@ -4597,28 +4883,32 @@
         "https://l2beat.com/scaling/projects/immutablex"
       ],
       "subscores": {
-        "user_sigs_aa": 4,
+        "user_sigs_aa": 2,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 9,
-        "proof_system": 10,
-        "key_exposure": 6,
+        "state_hash_hygiene": 4,
+        "proof_system": 8,
+        "wire_headroom": 4,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 31,
-      "l1_dependency_penalty": 11,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 28,
+      "standalone_score": 28,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 10,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 20,
-      "what_if_pq_l1_score": 31,
-      "what_if_pq_l1_delta": 11,
-      "what_if_pq_l1_note": "Zero L1 penalty on Vault/Lean-PQ L1; retains standalone Starknet/SHARP/Miden score (further headroom only by replacing remaining Pedersen EC/SDK defaults).",
+      "effective_score": 18,
+      "what_if_pq_l1_score": 28,
+      "what_if_pq_l1_delta": 10,
+      "what_if_pq_l1_note": "Settling on a PQ L1 eliminates all L1 consensus, DA, and bridge drag; retains full standalone score.",
       "full_pq_maturity_potential": 45,
-      "global_effective_rank": 63
+      "global_effective_rank": 96
     },
     {
       "name": "Immutable zkEVM",
@@ -4660,28 +4950,31 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 13,
-        "proof_system": 1,
-        "key_exposure": 6,
+        "state_hash_hygiene": 9,
+        "proof_system": 0,
+        "wire_headroom": 7,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 28,
-      "l1_dependency_penalty": 17,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 32,
+      "standalone_score": 32,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 10,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
-        "L1 verifier uses Polygon CDK SNARK Verifier on BN254 (Fflonk / Groth16, Shor-broken) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 11,
-      "what_if_pq_l1_score": 24,
-      "what_if_pq_l1_delta": 13,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 31,
-      "global_effective_rank": 95
+      "effective_score": 22,
+      "what_if_pq_l1_score": 32,
+      "what_if_pq_l1_delta": 10,
+      "what_if_pq_l1_note": "Eliminates L1 inheritance drag to reach full standalone score (BN254 pairing trap is already scored 0/8 inside standalone proof_system).",
+      "full_pq_maturity_potential": 41,
+      "global_effective_rank": 80
     },
     {
       "name": "Celo L2",
@@ -4722,29 +5015,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 36,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 38,
+      "standalone_score": 38,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof System (ECDSA/EVM) + EigenDA KZG Certs (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 13,
-      "what_if_pq_l1_score": 34,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 41,
-      "global_effective_rank": 85
+      "effective_score": 22,
+      "what_if_pq_l1_score": 38,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 47,
+      "global_effective_rank": 74
     },
     {
       "name": "Metis",
@@ -4785,28 +5081,31 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 33,
-      "l1_dependency_penalty": 17,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 35,
+      "standalone_score": 35,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 10,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
-        "L1 verifier uses Optimistic Fraud Proof / zkMIPS BN254 Groth16 Hybrid (Shor-broken) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 16,
-      "what_if_pq_l1_score": 31,
-      "what_if_pq_l1_delta": 15,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 38,
-      "global_effective_rank": 74
+      "effective_score": 25,
+      "what_if_pq_l1_score": 35,
+      "what_if_pq_l1_delta": 10,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 44,
+      "global_effective_rank": 59
     },
     {
       "name": "Boba Network",
@@ -4846,29 +5145,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 33,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 35,
+      "standalone_score": 35,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof / Optimistic State Root Proposals (ECDSA/EVM) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 10,
-      "what_if_pq_l1_score": 31,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 38,
-      "global_effective_rank": 97
+      "effective_score": 19,
+      "what_if_pq_l1_score": 35,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 44,
+      "global_effective_rank": 93
     },
     {
       "name": "Lisk",
@@ -4908,29 +5210,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 36,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 38,
+      "standalone_score": 38,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof System (ECDSA/EVM) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 13,
-      "what_if_pq_l1_score": 34,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 41,
-      "global_effective_rank": 86
+      "effective_score": 22,
+      "what_if_pq_l1_score": 38,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 47,
+      "global_effective_rank": 75
     },
     {
       "name": "Swellchain",
@@ -4971,29 +5276,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 36,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 38,
+      "standalone_score": 38,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof System + EigenLayer AVS BLS/ECDSA Attestations (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 13,
-      "what_if_pq_l1_score": 34,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 41,
-      "global_effective_rank": 87
+      "effective_score": 22,
+      "what_if_pq_l1_score": 38,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 47,
+      "global_effective_rank": 76
     },
     {
       "name": "Fraxtal",
@@ -5033,29 +5341,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 36,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 38,
+      "standalone_score": 38,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof / Optimistic Proposers (ECDSA/EVM) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 13,
-      "what_if_pq_l1_score": 34,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 41,
-      "global_effective_rank": 88
+      "effective_score": 22,
+      "what_if_pq_l1_score": 38,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 47,
+      "global_effective_rank": 77
     },
     {
       "name": "Zora",
@@ -5095,29 +5406,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 36,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 38,
+      "standalone_score": 38,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof System (ECDSA/EVM) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 13,
-      "what_if_pq_l1_score": 34,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 41,
-      "global_effective_rank": 89
+      "effective_score": 22,
+      "what_if_pq_l1_score": 38,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 47,
+      "global_effective_rank": 78
     },
     {
       "name": "Mint",
@@ -5157,29 +5471,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 33,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 35,
+      "standalone_score": 35,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof / Optimistic Proposers (ECDSA/EVM) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 10,
-      "what_if_pq_l1_score": 31,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 38,
-      "global_effective_rank": 98
+      "effective_score": 19,
+      "what_if_pq_l1_score": 35,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 44,
+      "global_effective_rank": 94
     },
     {
       "name": "Katana",
@@ -5220,29 +5537,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 1,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 0,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 36,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 37,
+      "standalone_score": 37,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses SP1 zkVM + AggLayer Pessimistic Proof wrapped in BN254 Groth16 / Plonk (Shor-broken) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 13,
-      "what_if_pq_l1_score": 32,
-      "what_if_pq_l1_delta": 19,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 39,
-      "global_effective_rank": 90
+      "effective_score": 21,
+      "what_if_pq_l1_score": 37,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 inheritance drag to reach full standalone score (BN254 pairing trap is already scored 0/8 inside standalone proof_system).",
+      "full_pq_maturity_potential": 46,
+      "global_effective_rank": 84
     },
     {
       "name": "Fuel Ignition",
@@ -5283,29 +5603,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 10,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
+      "raw_standalone_score": 43,
       "standalone_score": 43,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses Fuel UTXO Interactive Verification Game Fraud Proof (ECDSA/EVM) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 20,
-      "what_if_pq_l1_score": 41,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 46,
-      "global_effective_rank": 62
+      "effective_score": 27,
+      "what_if_pq_l1_score": 43,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 50,
+      "global_effective_rank": 52
     },
     {
       "name": "Aztec",
@@ -5347,29 +5670,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 10,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 7,
-        "proof_system": 1,
-        "key_exposure": 6,
-        "sdk_governance": 9,
-        "pq_roadmap_shipped": 3
+        "state_hash_hygiene": 3,
+        "proof_system": 0,
+        "wire_headroom": 7,
+        "sdk_governance": 8,
+        "pq_execution": 1
       },
-      "standalone_score": 36,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 37,
+      "standalone_score": 37,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses UltraHonk / Plonk KZG Verifier over BN254 (Shor-broken) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 13,
-      "what_if_pq_l1_score": 32,
-      "what_if_pq_l1_delta": 19,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 43,
-      "global_effective_rank": 91
+      "effective_score": 21,
+      "what_if_pq_l1_score": 37,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 inheritance drag to reach full standalone score (BN254 pairing trap is already scored 0/8 inside standalone proof_system).",
+      "full_pq_maturity_potential": 50,
+      "global_effective_rank": 85
     },
     {
       "name": "Eclipse",
@@ -5410,29 +5736,32 @@
         "https://l2beat.com/scaling/projects/eclipse"
       ],
       "subscores": {
-        "user_sigs_aa": 4,
-        "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
+        "user_sigs_aa": 2,
         "key_exposure": 1,
+        "consensus_sigs": 0,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 4,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 26,
-      "l1_dependency_penalty": 17,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 21,
+      "standalone_score": 21,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 10,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
-        "L1 verifier uses RISC Zero ZK Fraud / DA Proofs wrapped in BN254 Groth16 (Shor-broken) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 9,
-      "what_if_pq_l1_score": 24,
-      "what_if_pq_l1_delta": 15,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
+      "effective_score": 11,
+      "what_if_pq_l1_score": 21,
+      "what_if_pq_l1_delta": 10,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
       "full_pq_maturity_potential": 32,
-      "global_effective_rank": 100
+      "global_effective_rank": 98
     },
     {
       "name": "Movement",
@@ -5474,28 +5803,31 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 33,
-      "l1_dependency_penalty": 17,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 35,
+      "standalone_score": 35,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 10,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
-        "L1 verifier uses Fast Finality Validator Consensus (BLS/Ed25519) + Optimistic/ZK L1 Settlement (Shor-broken) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 16,
-      "what_if_pq_l1_score": 31,
-      "what_if_pq_l1_delta": 15,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 38,
-      "global_effective_rank": 75
+      "effective_score": 25,
+      "what_if_pq_l1_score": 35,
+      "what_if_pq_l1_delta": 10,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 44,
+      "global_effective_rank": 60
     },
     {
       "name": "MegaETH",
@@ -5536,29 +5868,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 36,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 38,
+      "standalone_score": 38,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof System (ECDSA/EVM) + EigenDA KZG Certs (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 13,
-      "what_if_pq_l1_score": 34,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 41,
-      "global_effective_rank": 92
+      "effective_score": 22,
+      "what_if_pq_l1_score": 38,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 47,
+      "global_effective_rank": 79
     },
     {
       "name": "Plume",
@@ -5599,28 +5934,31 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 36,
-      "l1_dependency_penalty": 17,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 38,
+      "standalone_score": 38,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 10,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
-        "L1 verifier uses Arbitrum Nitro Fraud Proofs + Celestia Blobstream Attestations (ECDSA/Ed25519) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 19,
-      "what_if_pq_l1_score": 34,
-      "what_if_pq_l1_delta": 15,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 41,
-      "global_effective_rank": 65
+      "effective_score": 28,
+      "what_if_pq_l1_score": 38,
+      "what_if_pq_l1_delta": 10,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 47,
+      "global_effective_rank": 50
     },
     {
       "name": "Initia",
@@ -5663,27 +6001,30 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 33,
-      "l1_dependency_penalty": 10,
+      "raw_standalone_score": 34,
+      "standalone_score": 34,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 4,
       "l1_parent_effective_ref": 28,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Sovereign PoS consensus + Ethereum ECDSA bridge (-4)",
-        "L1 verifier uses OPinit Optimistic Fraud Proofs verified on Initia L1 (Ed25519/secp256k1) (-6)"
+        "Sovereign PoS consensus + L1 ECDSA bridge (-4)"
       ],
-      "effective_score": 23,
-      "what_if_pq_l1_score": 31,
-      "what_if_pq_l1_delta": 8,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 38,
-      "global_effective_rank": 58
+      "effective_score": 30,
+      "what_if_pq_l1_score": 34,
+      "what_if_pq_l1_delta": 4,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 43,
+      "global_effective_rank": 46
     },
     {
       "name": "Story",
@@ -5725,27 +6066,30 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 6,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 35,
-      "l1_dependency_penalty": 10,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 34,
+      "standalone_score": 34,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 4,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Sovereign PoS consensus + Ethereum ECDSA bridge (-4)",
-        "L1 verifier uses None (Sovereign CometBFT Validator Consensus; ECDSA/Ed25519 Bridge) (-6)"
+        "Sovereign PoS consensus + L1 ECDSA bridge (-4)"
       ],
-      "effective_score": 25,
-      "what_if_pq_l1_score": 31,
-      "what_if_pq_l1_delta": 6,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 38,
-      "global_effective_rank": 54
+      "effective_score": 30,
+      "what_if_pq_l1_score": 34,
+      "what_if_pq_l1_delta": 4,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 43,
+      "global_effective_rank": 47
     },
     {
       "name": "Ronin",
@@ -5786,29 +6130,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 33,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 35,
+      "standalone_score": 35,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof / Kailua ZK Fraud Proof (ECDSA/EVM & BN254) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 10,
-      "what_if_pq_l1_score": 31,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 38,
-      "global_effective_rank": 99
+      "effective_score": 19,
+      "what_if_pq_l1_score": 35,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 44,
+      "global_effective_rank": 95
     },
     {
       "name": "Manta Pacific",
@@ -5850,28 +6197,31 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 13,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 9,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 31,
-      "l1_dependency_penalty": 17,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 34,
+      "standalone_score": 34,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 10,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
-        "L1 verifier uses OP Optimistic / Celestia Blobstream Attestations (ECDSA/Ed25519; Universal Circuits BN254) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 14,
-      "what_if_pq_l1_score": 29,
-      "what_if_pq_l1_delta": 15,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 36,
-      "global_effective_rank": 78
+      "effective_score": 24,
+      "what_if_pq_l1_score": 34,
+      "what_if_pq_l1_delta": 10,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 43,
+      "global_effective_rank": 62
     },
     {
       "name": "zkLink Nova",
@@ -5913,29 +6263,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 10,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 1,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 0,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 37,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "raw_standalone_score": 40,
+      "standalone_score": 40,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses Boojum FRI STARK wrapped in Fflonk / Plonk BN254 SNARK (Shor-broken) (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 14,
-      "what_if_pq_l1_score": 33,
-      "what_if_pq_l1_delta": 19,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 38,
-      "global_effective_rank": 77
+      "effective_score": 24,
+      "what_if_pq_l1_score": 40,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 inheritance drag to reach full standalone score (BN254 pairing trap is already scored 0/8 inside standalone proof_system).",
+      "full_pq_maturity_potential": 47,
+      "global_effective_rank": 61
     },
     {
       "name": "Stacks",
@@ -5976,29 +6329,32 @@
         "https://www.stacks.co/"
       ],
       "subscores": {
-        "user_sigs_aa": 4,
+        "user_sigs_aa": 1,
+        "key_exposure": 4,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 1,
+        "wire_headroom": 1,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 33,
-      "l1_dependency_penalty": 11,
-      "l1_parent_effective_ref": 62,
+      "raw_standalone_score": 19,
+      "standalone_score": 19,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 8,
+      "l1_parent_effective_ref": 32,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Bitcoin L1 user/UTXO/bridge keys are not PQ-safe (-2)",
-        "L1 verifier uses Bitcoin L1 PoX Burn/Commitments + sBTC Signer Threshold ECDSA/Schnorr (Shor-broken) (-6)",
+        "Bitcoin L1 UTXO/4M WU settlement bottleneck & non-PQ spends (-5)",
         "L1 canonical bridge & escape hatch settle under Bitcoin ECDSA/Taproot (-3)"
       ],
-      "effective_score": 22,
-      "what_if_pq_l1_score": 29,
-      "what_if_pq_l1_delta": 7,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 37,
-      "global_effective_rank": 59
+      "effective_score": 11,
+      "what_if_pq_l1_score": 19,
+      "what_if_pq_l1_delta": 8,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 31,
+      "global_effective_rank": 99
     },
     {
       "name": "Rootstock (RSK)",
@@ -6039,28 +6395,31 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 1,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 35,
-      "l1_dependency_penalty": 11,
-      "l1_parent_effective_ref": 62,
+      "raw_standalone_score": 29,
+      "standalone_score": 29,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 8,
+      "l1_parent_effective_ref": 32,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Bitcoin L1 user/UTXO/bridge keys are not PQ-safe (-2)",
-        "L1 verifier uses BTC Merged Mining + Powpeg HSM Federated ECDSA Multisig (BitVMX R&D) (-6)",
+        "Bitcoin L1 UTXO/4M WU settlement bottleneck & non-PQ spends (-5)",
         "L1 canonical bridge & escape hatch settle under Bitcoin ECDSA/Taproot (-3)"
       ],
-      "effective_score": 24,
-      "what_if_pq_l1_score": 31,
-      "what_if_pq_l1_delta": 7,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
+      "effective_score": 21,
+      "what_if_pq_l1_score": 29,
+      "what_if_pq_l1_delta": 8,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
       "full_pq_maturity_potential": 38,
-      "global_effective_rank": 56
+      "global_effective_rank": 86
     },
     {
       "name": "Core",
@@ -6102,28 +6461,31 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 1,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 35,
-      "l1_dependency_penalty": 11,
-      "l1_parent_effective_ref": 62,
+      "raw_standalone_score": 29,
+      "standalone_score": 29,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 8,
+      "l1_parent_effective_ref": 32,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Bitcoin L1 user/UTXO/bridge keys are not PQ-safe (-2)",
-        "L1 verifier uses BTC Timelock Script + Validator DPoS/BLS/ECDSA Consensus (Shor-broken) (-6)",
+        "Bitcoin L1 UTXO/4M WU settlement bottleneck & non-PQ spends (-5)",
         "L1 canonical bridge & escape hatch settle under Bitcoin ECDSA/Taproot (-3)"
       ],
-      "effective_score": 24,
-      "what_if_pq_l1_score": 31,
-      "what_if_pq_l1_delta": 7,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
+      "effective_score": 21,
+      "what_if_pq_l1_score": 29,
+      "what_if_pq_l1_delta": 8,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
       "full_pq_maturity_potential": 38,
-      "global_effective_rank": 57
+      "global_effective_rank": 87
     },
     {
       "name": "Bitlayer",
@@ -6165,28 +6527,31 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 1,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 33,
-      "l1_dependency_penalty": 11,
-      "l1_parent_effective_ref": 62,
+      "raw_standalone_score": 29,
+      "standalone_score": 29,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 8,
+      "l1_parent_effective_ref": 32,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Bitcoin L1 user/UTXO/bridge keys are not PQ-safe (-2)",
-        "L1 verifier uses BitVM2 Chunker + Groth16/SNARK Disprove Scripts in Taproot (Schnorr/Lamport + BN254) (-6)",
+        "Bitcoin L1 UTXO/4M WU settlement bottleneck & non-PQ spends (-5)",
         "L1 canonical bridge & escape hatch settle under Bitcoin ECDSA/Taproot (-3)"
       ],
-      "effective_score": 22,
-      "what_if_pq_l1_score": 31,
-      "what_if_pq_l1_delta": 9,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
+      "effective_score": 21,
+      "what_if_pq_l1_score": 29,
+      "what_if_pq_l1_delta": 8,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
       "full_pq_maturity_potential": 38,
-      "global_effective_rank": 60
+      "global_effective_rank": 88
     },
     {
       "name": "Merlin Chain",
@@ -6229,28 +6594,31 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 13,
-        "proof_system": 1,
-        "key_exposure": 6,
+        "state_hash_hygiene": 9,
+        "proof_system": 0,
+        "wire_headroom": 1,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 0
+        "pq_execution": 0
       },
-      "standalone_score": 28,
-      "l1_dependency_penalty": 11,
-      "l1_parent_effective_ref": 62,
+      "raw_standalone_score": 26,
+      "standalone_score": 26,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 8,
+      "l1_parent_effective_ref": 32,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Bitcoin L1 user/UTXO/bridge keys are not PQ-safe (-2)",
-        "L1 verifier uses Polygon CDK ZK Proofs + Taproot Multisig / BitSNARK Bridge (BN254 + Schnorr, Shor-broken) (-6)",
+        "Bitcoin L1 UTXO/4M WU settlement bottleneck & non-PQ spends (-5)",
         "L1 canonical bridge & escape hatch settle under Bitcoin ECDSA/Taproot (-3)"
       ],
-      "effective_score": 17,
-      "what_if_pq_l1_score": 24,
-      "what_if_pq_l1_delta": 7,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 31,
-      "global_effective_rank": 67
+      "effective_score": 18,
+      "what_if_pq_l1_score": 26,
+      "what_if_pq_l1_delta": 8,
+      "what_if_pq_l1_note": "Eliminates L1 inheritance drag to reach full standalone score (BN254 pairing trap is already scored 0/8 inside standalone proof_system).",
+      "full_pq_maturity_potential": 35,
+      "global_effective_rank": 97
     },
     {
       "name": "BOB",
@@ -6292,29 +6660,32 @@
       ],
       "subscores": {
         "user_sigs_aa": 6,
+        "key_exposure": 8,
         "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 4,
-        "key_exposure": 6,
+        "state_hash_hygiene": 10,
+        "proof_system": 2,
+        "wire_headroom": 7,
         "sdk_governance": 5,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
+      "raw_standalone_score": 39,
       "standalone_score": 39,
-      "l1_dependency_penalty": 23,
-      "l1_parent_effective_ref": 48,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 16,
+      "l1_parent_effective_ref": 57,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Ethereum consensus (BLS/PoS) is Shor-broken (-8)",
+        "Ethereum consensus (BLS/PoS) is Shor-broken (-7)",
         "DA relies on EIP-4844 / EigenDA KZG polynomial commitments (Shor-broken, -6)",
-        "L1 verifier uses OP Fault Proof (ECDSA/EVM) + BitVM2 Taproot/Groth16 Bridge & Babylon EOTS (-6)",
-        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA/Taproot (-3)"
+        "L1 canonical bridge & escape hatch settle under Ethereum ECDSA (-3)"
       ],
-      "effective_score": 16,
-      "what_if_pq_l1_score": 37,
-      "what_if_pq_l1_delta": 21,
-      "what_if_pq_l1_note": "Eliminates EIP-4844 KZG & L1 consensus penalty; fault proofs still require PQ signer upgrade (-2 residual).",
-      "full_pq_maturity_potential": 44,
-      "global_effective_rank": 73
+      "effective_score": 23,
+      "what_if_pq_l1_score": 39,
+      "what_if_pq_l1_delta": 16,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 48,
+      "global_effective_rank": 69
     },
     {
       "name": "Babylon",
@@ -6354,29 +6725,32 @@
         "https://babylonlabs.io/"
       ],
       "subscores": {
-        "user_sigs_aa": 4,
-        "consensus_sigs": 0,
-        "state_hash_hygiene": 15,
-        "proof_system": 6,
+        "user_sigs_aa": 1,
         "key_exposure": 1,
+        "consensus_sigs": 0,
+        "state_hash_hygiene": 10,
+        "proof_system": 1,
+        "wire_headroom": 1,
         "sdk_governance": 2,
-        "pq_roadmap_shipped": 3
+        "pq_execution": 1
       },
-      "standalone_score": 31,
-      "l1_dependency_penalty": 11,
-      "l1_parent_effective_ref": 62,
+      "raw_standalone_score": 17,
+      "standalone_score": 17,
+      "weakest_link_capped": false,
+      "weakest_link_reason": null,
+      "l1_dependency_penalty": 8,
+      "l1_parent_effective_ref": 32,
       "l1_cap_applied": false,
       "l1_dependency_reasons": [
-        "Bitcoin L1 user/UTXO/bridge keys are not PQ-safe (-2)",
-        "L1 verifier uses Bitcoin Taproot Timelock Scripts + Extractable One-Time Signatures (BIP-340 Schnorr EOTS, Shor-broken) (-6)",
+        "Bitcoin L1 UTXO/4M WU settlement bottleneck & non-PQ spends (-5)",
         "L1 canonical bridge & escape hatch settle under Bitcoin ECDSA/Taproot (-3)"
       ],
-      "effective_score": 20,
-      "what_if_pq_l1_score": 27,
-      "what_if_pq_l1_delta": 7,
-      "what_if_pq_l1_note": "Eliminates L1 KZG/consensus penalty, but L2 still wraps proofs in Shor-broken BN254 Groth16/Plonk unless migrated to STARK/FRI (-4 residual).",
-      "full_pq_maturity_potential": 35,
-      "global_effective_rank": 64
+      "effective_score": 9,
+      "what_if_pq_l1_score": 17,
+      "what_if_pq_l1_delta": 8,
+      "what_if_pq_l1_note": "Eliminates L1 consensus, DA, and bridge drag to reach full standalone score.",
+      "full_pq_maturity_potential": 29,
+      "global_effective_rank": 100
     }
   ],
   "starknet_paradex_deep_audit": {

@@ -48,57 +48,65 @@ RUBRIC = [
         "key": "user_sigs_aa",
         "label": "User Sigs & Account Abstraction",
         "short": "User sigs & AA",
-        "max": 20,
+        "max": 25,
         "color": "#141413",
-        "rule": "20 if default PQ user sigs (QRL); else AA base (native=10, EIP-7702/4337=6, script/multisig=4, EOA=1) + mainnet opt-in PQ account bonus (+8 full, +5–6 partial) or active PQ AA testnet bonus (+4).",
-    },
-    {
-        "key": "consensus_sigs",
-        "label": "Consensus / Finality Signatures",
-        "short": "Consensus sigs",
-        "max": 20,
-        "color": "#3A3934",
-        "rule": "20 if hash-based PoW or PQ XMSS consensus; 7 if live mainnet PQ State Proofs alongside classical finality (Algorand); 3 if active PQ consensus devnet/testnet spec; 0 otherwise.",
-    },
-    {
-        "key": "state_hash_hygiene",
-        "label": "State / Trie Hash Hygiene",
-        "short": "Hash hygiene",
-        "max": 15,
-        "color": "#5C5A52",
-        "rule": "15 baseline for standard hash trees (SHA-256/Keccak-256/BLAKE2b/3); -6 if Shor-vulnerable EC/Pedersen/Sinsemilla hash or KZG state commitment; -2 if algebraic SNARK hash (Poseidon) in persistent tries without full hash-only migration.",
-    },
-    {
-        "key": "proof_system",
-        "label": "ZK / Verification Proof System",
-        "short": "Proof system",
-        "max": 10,
-        "color": "#7D7A70",
-        "rule": "10 for pure hash STARK (FRI/WHIR); 6 if none (no pairing trap); 4 for optimistic EVM fault proofs; 3 for discrete-log IPA/Bulletproofs; 1 for pairing SNARK (BN254 Groth16/Plonk/KZG).",
+        "rule": "25 if default PQ user sigs (QRL); else capped at 22: AA base (native=8, EIP-7702/4337=5, fixed-UTXO=1, other script=2, none=0) + shipped PQ user-sig bonus (live mainnet +11 / Stellar +9 / live testnet +6 / draft spec +2) + in-place rotation (+2/+1).",
     },
     {
         "key": "key_exposure",
-        "label": "Address Public-Key Exposure",
-        "short": "PK exposure",
+        "label": "Key Exposure & Mempool Window",
+        "short": "PK & mempool",
+        "max": 12,
+        "color": "#2A2925",
+        "rule": "12 if PQ-safe address keys; 8 hash-hidden + fast finality (<=15s); 7 Cardano (~20s); 4 slower/mixed (Zcash, Stacks, Babylon); 2 Bitcoin (Taproot P2TR raw PKs + legacy P2PK + ~10-min mempool window); 1 if raw PK always exposed.",
+    },
+    {
+        "key": "consensus_sigs",
+        "label": "Consensus & Finality Security",
+        "short": "Consensus sigs",
+        "max": 15,
+        "color": "#45433D",
+        "rule": "15 if PQ consensus + PQ default user sigs (QRL); 9 if hash-based PoW (headers resist Shor, but txs inside blocks stay forgeable); 8 live mainnet PQ State Proofs (Algorand); 6 live multi-client PQ consensus devnet/testnet; 3 formal consensus spec; 0 otherwise.",
+    },
+    {
+        "key": "state_hash_hygiene",
+        "label": "State, Trie & DA Hash Hygiene",
+        "short": "Hash hygiene",
         "max": 10,
-        "color": "#9C998E",
-        "rule": "10 if PQ-safe address keys; 6 if hash-hidden until first spend; 1 if raw public key is always exposed on-chain.",
+        "color": "#615E55",
+        "rule": "10 baseline for pure symmetric hash trees (SHA-256/Keccak-256/BLAKE2b/3); -6 if Shor-vulnerable EC/Pedersen/Sinsemilla hash; -3 if Ethereum L1 EIP-4844 KZG blob DA; -1 if Poseidon algebraic hash in persistent tries.",
+    },
+    {
+        "key": "proof_system",
+        "label": "Proof System & Aggregation Readiness",
+        "short": "Proof system",
+        "max": 8,
+        "color": "#7D7A70",
+        "rule": "8 pure hash STARK (FRI/WHIR); 2 programmable VM without pairing trap or optimistic fault proofs; 1 non-programmable UTXO (no verifier layer) or IPA/Bulletproofs; 0 pairing SNARK (BN254/Groth16/Plonk/KZG: Shor-broken + EF Dec 6 classical downgrade).",
+    },
+    {
+        "key": "wire_headroom",
+        "label": "Wire & Block-Space Headroom",
+        "short": "Wire headroom",
+        "max": 8,
+        "color": "#969388",
+        "rule": "8 high headroom (Starknet, Paradex, Miden, CKB, Sui, Aptos, NEAR); 7 Ethereum L2s; 6 standard L1s; 4 moderate packet/cell limits (Solana MTU, TON BoC, Algorand, QRL); 2 fixed PoW/storage; 1 Bitcoin 4M WU bottleneck & Bitcoin L2s.",
     },
     {
         "key": "sdk_governance",
-        "label": "SDK, Wallets & Upgrade Governance",
+        "label": "Upgrade Governance, Wallets & SDKs",
         "short": "SDK & governance",
         "max": 10,
-        "color": "#B9B6AC",
-        "rule": "10 if high readiness + mainnet PQ shipped; 9 if high; 5 if medium; 2 if low.",
+        "color": "#B3B0A4",
+        "rule": "10 if high readiness + live mainnet PQ; 8 if high readiness or agile multi-client devnet ecosystem; 5 if medium or active L1/L2 tooling; 2 if low or ossified.",
     },
     {
-        "key": "pq_roadmap_shipped",
-        "label": "PQ Roadmap Execution",
-        "short": "Roadmap shipped",
-        "max": 15,
-        "color": "#D3D0C5",
-        "rule": "15 if live mainnet + PQ default; 12 if live mainnet opt-in; 7 if testnet or active spec; 3 if research only; 0 if none.",
+        "key": "pq_execution",
+        "label": "Verified PQ Execution & Deployment",
+        "short": "PQ execution",
+        "max": 12,
+        "color": "#D1CEC3",
+        "rule": "12 if live mainnet PQ default (QRL); 10 if live mainnet opt-in PQ accounts/proofs; 7 if live running PQ devnets/testnets; 4 if formal spec/BIP/roadmap only; 1 if research only; 0 if none.",
     },
 ]
 
@@ -504,7 +512,17 @@ def shell_html(
 """
 
 
-def render_score_method_html(show_rules_open: bool = False, suffix: str = "") -> str:
+def render_score_method_html(
+    show_rules_open: bool = False,
+    suffix: str = "",
+    starknet_snap: dict[str, Any] | None = None,
+) -> str:
+    st_std = int(starknet_snap["standalone_score"]) if starknet_snap else 58
+    st_eff = int(starknet_snap["effective_score"]) if starknet_snap else 42
+    st_wif = int(starknet_snap["what_if_pq_l1_score"]) if starknet_snap else st_std
+    st_drag = st_std - st_eff
+    st_sub = starknet_snap.get("subscores", {}) if starknet_snap else {}
+    sub_expr = "+".join(str(st_sub.get(r["key"], 0)) for r in RUBRIC) if st_sub else "16+8+0+3+8+8+8+7"
     segs = "".join(
         f'<div class="rubric-seg" style="width:{r["max"]}%;background:{r["color"]}" title="{E(r["label"])}: {r["max"]} pts"></div>'
         for r in RUBRIC
@@ -527,31 +545,31 @@ def render_score_method_html(show_rules_open: bool = False, suffix: str = "") ->
   <div class="sm-cards">
     <div class="sm-card">
       <span class="mono-kicker">A · STANDALONE</span>
-      <div class="sm-bar"><div class="sm-bar-fill" style="width:53%"></div></div>
-      <p>The chain's <strong>own stack</strong>, scored on 7 dimensions out of 100. For an L2 this ignores whatever it settles on: its accounts, hashes, prover, SDKs and roadmap only.</p>
+      <div class="sm-bar"><div class="sm-bar-fill" style="width:{st_std}%"></div></div>
+      <p>The chain's <strong>own stack</strong>, scored on 8 dimensions out of 100 (capped at 38/100 if users lack both PQ sigs and programmable AA). For an L2 this excludes parent L1 consensus, blobs, and bridges.</p>
     </div>
     <div class="sm-card">
       <span class="mono-kicker">B · EFFECTIVE (TODAY)</span>
       <div class="sm-bar sm-bar--split">
-        <div class="sm-bar-fill" style="width:36%"></div>
-        <div class="sm-bar-hatch" style="width:17%"></div>
+        <div class="sm-bar-fill" style="width:{st_eff}%"></div>
+        <div class="sm-bar-hatch" style="width:{st_drag}%"></div>
       </div>
       <p>Standalone <strong>minus an L1 dependency penalty</strong> for what the L2 inherits: Shor-broken parent consensus, KZG blob DA, ECDSA bridges. Capped at parent L1 effective + 5. For sovereign L1s, Effective = Standalone.</p>
     </div>
     <div class="sm-card">
       <span class="mono-kicker">C · WHAT-IF PQ L1 {info_btn('What-If PQ L1')}</span>
       <div class="sm-bar sm-bar--rel">
-        <div class="sm-bar-fill" style="width:53%"></div>
-        <div class="sm-bar-tick" style="left:53%"></div>
+        <div class="sm-bar-fill" style="width:{st_wif}%"></div>
+        <div class="sm-bar-tick" style="left:{st_wif}%"></div>
       </div>
-      <p>The score if the parent L1 were <strong>fully post-quantum</strong> (a Vault / Lean-PQ L1): the inheritance penalty drops to zero. In principle this equals Standalone.</p>
+      <p>The score if the parent L1 were <strong>fully post-quantum</strong> (a Vault / Lean-PQ L1): L1 inheritance drag drops to zero so What-If = Standalone across all 50 L2s.</p>
     </div>
   </div>
 
   <div class="sm-grid">
     <div class="sm-rubric">
       <div class="sm-rubric-head">
-        <span>THE 100-POINT RUBRIC</span>
+        <span>THE 100-POINT RUBRIC (v2.0)</span>
         <button type="button" class="sm-rules-toggle" data-toggle-rules>{btn_txt}</button>
         <span>MAX PTS</span>
       </div>
@@ -562,21 +580,21 @@ def render_score_method_html(show_rules_open: bool = False, suffix: str = "") ->
     <div class="sm-worked">
       <span class="mono-kicker">WORKED EXAMPLE · STARKNET</span>
       <div class="dark-card">
-        <div class="dark-kv"><span>Standalone (14+0+7+10+6+9+7)</span><span>53</span></div>
-        <div class="dark-kv is-orange"><span>− Ethereum BLS consensus</span><span>−8</span></div>
+        <div class="dark-kv"><span>Standalone ({sub_expr})</span><span>{st_std}</span></div>
+        <div class="dark-kv is-orange"><span>− Ethereum BLS consensus</span><span>−7</span></div>
         <div class="dark-kv is-orange"><span>− EIP-4844 KZG blob DA</span><span>−6</span></div>
         <div class="dark-kv is-orange"><span>− L1 bridge / escape hatch ECDSA</span><span>−3</span></div>
-        <div class="dark-kv dark-kv--total"><span>Effective today</span><span>36</span></div>
-        <div class="dark-kv is-emerald"><span>What-if PQ L1 (penalty → 0)</span><span>53</span></div>
+        <div class="dark-kv dark-kv--total"><span>Effective today</span><span>{st_eff}</span></div>
+        <div class="dark-kv is-emerald"><span>What-if PQ L1 (penalty → 0)</span><span>{st_wif}</span></div>
       </div>
       <code class="formula-code">effective = max(0, min(standalone − l1_penalty, round(parent_l1_effective + 5)))</code>
       <div class="sandstone-note">
-        <span class="sand-kicker">OPEN ISSUE · WHAT-IF BELOW STANDALONE</span>
-        <p>46 of 50 L2s score 2–4 points lower in What-If than Standalone (e.g. ZKsync Era 52 → 48, Arbitrum One 39 → 37). Only Starknet, Paradex, Polygon Miden and Immutable X hold steady. The published dataset doesn't document this adjustment yet.</p>
+        <span class="sand-kicker">ANTI-GAMING · WEAKEST-LINK &amp; POW CAP</span>
+        <p>Proof-of-Work headers resist Shor, so PoW consensus scores 9/15 max—not 20/20—because blocks still confirm forgeable ECDSA/Schnorr spends. Chains without PQ user sigs or programmable AA are capped at 38/100, and What-If PQ L1 cleanly equals Standalone for all 50 L2s.</p>
       </div>
       <div class="dark-issue-note">
-        <span class="dark-issue-kicker">⚠ OPEN ISSUE · BN254 IS A TODAY-RISK</span>
-        <p>The rubric gives pairing SNARKs 1/10 as a quantum-only risk. Since Dec 6, 2026 the Ethereum Foundation treats BN254 as insecure classically too, so flagged chains are exposed before Q-day. The rubric hasn’t been reweighted yet.</p>
+        <span class="dark-issue-kicker">⚠ BN254 SCORED 0/8 · CLASSICAL + QUANTUM RISK</span>
+        <p>Pairing SNARKs (BN254 Groth16, Plonk, and KZG wrappers) now score 0/8 directly inside proof_system, reflecting both Shor's algorithm and the Ethereum Foundation's Dec 6, 2026 classical security downgrade.</p>
       </div>
     </div>
   </div>
@@ -3515,7 +3533,9 @@ def write_app_js() -> None:
       const cap = c.layer === "L2" && d > 0 && c.S - (c.penalty || d) !== c.E;
       const mathLine =
         c.layer === "L1"
-          ? `Sovereign L1 · effective = standalone = ${c.S}`
+          ? c.capped
+            ? `Sovereign L1 · raw ${c.rawS} capped to ${c.S} (weakest-link user-fund gate)`
+            : `Sovereign L1 · effective = standalone = ${c.S}`
           : `${c.S} standalone − ${c.penalty ?? d} L1 penalty${cap ? " (capped at parent L1 + 5)" : ""} = ${c.E} effective`;
 
       const stackSegs = dims
@@ -3541,13 +3561,12 @@ def write_app_js() -> None:
           : "";
 
       const bn254Alert = c.pairing
-        ? `<div class="ct-bn254-alert"><span class="ct-bn254-alert-mark">⚠</span><span>Uses a pairing-based SNARK (scored 1/10). On Dec 6, 2026 the Ethereum Foundation flagged BN254 as insecure even against classical attackers — a today-risk, not only a Q-day risk.</span></div>`
+        ? `<div class="ct-bn254-alert"><span class="ct-bn254-alert-mark">⚠</span><span>Uses a pairing-based SNARK (scored 0/8). On Dec 6, 2026 the Ethereum Foundation flagged BN254 as insecure even against classical attackers — a today-risk, not only a Q-day risk.</span></div>`
         : "";
 
-      const whatIfFlag =
-        c.W < c.S
-          ? `<div class="sandstone-note" style="padding:8px 10px"><span style="font-size:12.5px">What-if (${c.W}) is below standalone (${c.S}). The published dataset leaves a −${c.S - c.W} residual gap undocumented.</span></div>`
-          : "";
+      const whatIfFlag = c.capped
+        ? `<div class="sandstone-note" style="padding:8px 10px"><span style="font-size:12.5px">Weakest-Link Cap: raw ${c.rawS}/100 capped to ${c.S}/100 — ${E(c.capReason)}</span></div>`
+        : "";
 
       const gapsHtml = (c.gaps || [])
         .slice(0, 3)
@@ -4613,6 +4632,9 @@ def write_all() -> None:
             "layer": c["layer"],
             "cat": cat,
             "S": c["standalone_score"],
+            "rawS": c.get("raw_standalone_score", c["standalone_score"]),
+            "capped": bool(c.get("weakest_link_capped")),
+            "capReason": c.get("weakest_link_reason") or "",
             "E": c["effective_score"],
             "W": c["what_if_pq_l1_score"],
             "penalty": c.get("l1_dependency_penalty", 0),
@@ -4811,7 +4833,7 @@ def write_all() -> None:
                         "id": "l2_3",
                         "priority": "NEXT",
                         "title": "Upgrade sequencer BFT keys and prepare PQ L1 / Vault dual-settlement",
-                        "detail": f"Settling on a hash-based PQ L1 lifts average L2 effective readiness immediately from {sm['avg_l2_effective']} to {sm['avg_l2_what_if_pq_l1']}/100 (Miden 42→59, Starknet 36→53, Paradex 24→41).",
+                        "detail": f"Settling on a hash-based PQ L1 lifts average L2 effective readiness immediately from {sm['avg_l2_effective']} to {sm['avg_l2_what_if_pq_l1']}/100 (Miden {by_name['Polygon Miden']['effective_score']}→{by_name['Polygon Miden']['what_if_pq_l1_score']}, Starknet {by_name['Starknet']['effective_score']}→{by_name['Starknet']['what_if_pq_l1_score']}, Paradex {by_name['Paradex']['effective_score']}→{by_name['Paradex']['what_if_pq_l1_score']}).",
                         "src": "top-100 audit",
                     },
                 ],
@@ -5056,13 +5078,13 @@ def write_all() -> None:
           <span class="mono-kicker">50 L1 Chains Avg</span>
           <span class="sum-val">{sm['avg_l1_effective']}<span class="sum-val-max"> / 100</span></span>
           <div class="sum-bar-track"><div class="sum-bar-black" style="width:{sm['avg_l1_effective']}%"></div></div>
-          <span class="sum-note">Leaders: QRL (96), Nervos CKB (87), Algorand (69), Bitcoin/NEAR/Stellar (62)</span>
+          <span class="sum-note">Leaders: {', '.join(f"{x['name']} ({x['effective']})" for x in sm['top_5_overall'][:4])}</span>
         </div>
         <div class="sum-tile">
           <span class="mono-kicker">50 L2s Standalone Avg</span>
           <span class="sum-val">{sm['avg_l2_standalone']}<span class="sum-val-max"> / 100</span></span>
           <div class="sum-bar-track"><div class="sum-bar-black" style="width:{sm['avg_l2_standalone']}%"></div></div>
-          <span class="sum-note">Native AA + STARK VMs lead (Miden 59, Starknet 53)</span>
+          <span class="sum-note">Native AA + STARK VMs lead (Miden {by_name['Polygon Miden']['standalone_score']}, Starknet {by_name['Starknet']['standalone_score']})</span>
         </div>
         <div class="sum-tile">
           <span class="mono-kicker">50 L2s Effective Avg</span>
@@ -5081,7 +5103,7 @@ def write_all() -> None:
       <details class="arch-details">
         <summary><span>How a score is built: Standalone vs Effective vs What-If</span><span class="mono" style="font-size:12px;color:var(--orange-dark)">OPEN ▾</span></summary>
         <div class="arch-details-body">
-          {render_score_method_html(show_rules_open=False, suffix="-home")}
+          {render_score_method_html(show_rules_open=False, suffix="-home", starknet_snap=by_name['Starknet'])}
         </div>
       </details>
 
@@ -5563,6 +5585,10 @@ def write_all() -> None:
             </div>"""
         )
 
+    sn_c = by_name["Starknet"]
+    px_c = by_name["Paradex"]
+    md_c = by_name["Polygon Miden"]
+
     readiness_body = f"""
     <section class="page-hero">
       <span class="section-kicker">MODULE 04 · 100-CHAIN POST-QUANTUM READINESS INDEX (50 L1s + 50 L2s)</span>
@@ -5571,8 +5597,8 @@ def write_all() -> None:
     </section>
 
     <section class="summary-tiles summary-tiles--shadow" style="margin-bottom:36px">
-      <div class="sum-tile"><span class="mono-kicker">50 L1 CHAINS AVG</span><span class="sum-val">{sm['avg_l1_effective']}</span><span class="sum-note">Leaders: QRL (96), Nervos CKB (87), Algorand (69), Bitcoin/NEAR/Stellar (62)</span></div>
-      <div class="sum-tile"><span class="mono-kicker">50 L2s STANDALONE AVG</span><span class="sum-val">{sm['avg_l2_standalone']}</span><span class="sum-note">Native AA + STARK VMs lead (Miden 59, Starknet 53)</span></div>
+      <div class="sum-tile"><span class="mono-kicker">50 L1 CHAINS AVG</span><span class="sum-val">{sm['avg_l1_effective']}</span><span class="sum-note">Leaders: {', '.join(f"{x['name']} ({x['effective']})" for x in sm['top_5_overall'][:4])}</span></div>
+      <div class="sum-tile"><span class="mono-kicker">50 L2s STANDALONE AVG</span><span class="sum-val">{sm['avg_l2_standalone']}</span><span class="sum-note">Native AA + STARK VMs lead (Miden {md_c['standalone_score']}, Starknet {sn_c['standalone_score']})</span></div>
       <div class="sum-tile"><span class="mono-kicker">50 L2s EFFECTIVE AVG {info_btn('L2 Gravity Drag')}</span><span class="sum-val sum-val--orange">{sm['avg_l2_effective']}</span><span class="sum-note">Avg L1 inheritance penalty: −{sm['avg_l1_gravity_drag']} pts</span></div>
       <div class="sum-tile"><span class="mono-kicker">50 L2s WHAT-IF PQ L1 {info_btn('What-If PQ L1')}</span><span class="sum-val">{sm['avg_l2_what_if_pq_l1']}</span><span class="sum-note">Immediate lift upon settling on Vault / Lean PQ L1</span></div>
     </section>
@@ -5583,7 +5609,7 @@ def write_all() -> None:
           {sec_tab('4A', 'INTERACTIVE TOP-100 LEADERBOARD')}
           <h2>Search, filter &amp; sort all 100 audited chains</h2>
         </div>
-        <p>Open any row for its 7-dimension breakdown, the L1 penalties it inherits, and its key gaps.</p>
+        <p>Open any row for its 8-dimension breakdown, the L1 penalties it inherits, and its key gaps.</p>
       </div>
       {render_chain_table_shell(limit=0, show_export=True)}
     </section>
@@ -5593,28 +5619,28 @@ def write_all() -> None:
         {sec_tab('4B', 'METHODOLOGY')}
         <h2 style="margin:0;font:500 clamp(26px,3.2vw,40px)/1.05 var(--font-sans);letter-spacing:-0.03em">How every point is awarded</h2>
       </div>
-      {render_score_method_html(show_rules_open=True, suffix="-main")}
+      {render_score_method_html(show_rules_open=True, suffix="-main", starknet_snap=sn_c)}
     </section>
 
     <section class="band">
       <div class="band-head-title" style="margin-bottom:28px;max-width:880px">
         {sec_tab('4C', 'L2 STACK TRANSITION NOTES · STARKNET, PARADEX (MADARA) & MIDEN')}
         <h2 style="margin:0;font:500 clamp(26px,3.2vw,40px)/1.05 var(--font-sans);letter-spacing:-0.03em;text-wrap:balance">Constructive migration path for STARK-native L2s</h2>
-        <p style="margin:0;font:400 15px/1.55 var(--font-sans);color:var(--ink-soft)">STARK-native rollups (Polygon Miden 59 standalone / 42 effective, Starknet 53 / 36, Paradex 41 / 24) hold the highest L2 stack scores thanks to hash-based FRI verifiers and native Account Abstraction. Reaching full PQ maturity requires completing trie migrations from Pedersen to BLAKE2s, rotating wallet defaults to Falcon-512, upgrading sequencer keys, and resolving Ethereum L1 KZG/BLS settlement inheritance.</p>
+        <p style="margin:0;font:400 15px/1.55 var(--font-sans);color:var(--ink-soft)">STARK-native rollups (Polygon Miden {md_c['standalone_score']} standalone / {md_c['effective_score']} effective, Starknet {sn_c['standalone_score']} / {sn_c['effective_score']}, Paradex {px_c['standalone_score']} / {px_c['effective_score']}) hold the highest L2 stack scores thanks to hash-based FRI verifiers and native Account Abstraction. Reaching full PQ maturity requires completing trie migrations from Pedersen to BLAKE2s, rotating wallet defaults to Falcon-512, upgrading sequencer keys, and resolving Ethereum L1 KZG/BLS settlement inheritance.</p>
       </div>
       <div class="audit-layers">{''.join(st_layers_html)}</div>
       <div class="split-2">
         <div class="dark-card">
-          <span class="mono-kicker" style="color:#B9B6AC">STARKNET · 53 → 36 → 53 → 62</span>
-          <div class="dark-kv"><span>Effective today (ETH L1)</span><span>36 (−17)</span></div>
-          <div class="dark-kv is-emerald"><span>What-if Starknet Vault L1</span><span>53 (+17)</span></div>
-          <div class="dark-kv"><span>Full PQ maturity (drop EC tries + default AA)</span><span>62</span></div>
+          <span class="mono-kicker" style="color:#B9B6AC">STARKNET · {sn_c['standalone_score']} → {sn_c['effective_score']} → {sn_c['what_if_pq_l1_score']} → {sn_c['full_pq_maturity_potential']}</span>
+          <div class="dark-kv"><span>Effective today (ETH L1)</span><span>{sn_c['effective_score']} (−{sn_c['standalone_score'] - sn_c['effective_score']})</span></div>
+          <div class="dark-kv is-emerald"><span>What-if Starknet Vault L1</span><span>{sn_c['what_if_pq_l1_score']} (+{sn_c['what_if_pq_l1_delta']})</span></div>
+          <div class="dark-kv"><span>Full PQ maturity (drop EC tries + default AA)</span><span>{sn_c['full_pq_maturity_potential']}</span></div>
         </div>
         <div class="dark-card">
-          <span class="mono-kicker" style="color:#B9B6AC">PARADEX / MADARA · 41 → 24 → 41 → 52</span>
-          <div class="dark-kv"><span>Effective today (ETH + SIWE)</span><span>24 (−17)</span></div>
-          <div class="dark-kv is-emerald"><span>What-if PQ L1 settlement</span><span>41 (+17)</span></div>
-          <div class="dark-kv"><span>Full PQ maturity (drop SIWE + EC)</span><span>52</span></div>
+          <span class="mono-kicker" style="color:#B9B6AC">PARADEX / MADARA · {px_c['standalone_score']} → {px_c['effective_score']} → {px_c['what_if_pq_l1_score']} → {px_c['full_pq_maturity_potential']}</span>
+          <div class="dark-kv"><span>Effective today (ETH + SIWE)</span><span>{px_c['effective_score']} (−{px_c['standalone_score'] - px_c['effective_score']})</span></div>
+          <div class="dark-kv is-emerald"><span>What-if PQ L1 settlement</span><span>{px_c['what_if_pq_l1_score']} (+{px_c['what_if_pq_l1_delta']})</span></div>
+          <div class="dark-kv"><span>Full PQ maturity (drop SIWE + EC)</span><span>{px_c['full_pq_maturity_potential']}</span></div>
         </div>
       </div>
     </section>
