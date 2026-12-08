@@ -9,9 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body data-page="signatures">
+<body data-page="signatures" data-backdrop="avalanche">
+  <canvas id="pq-backdrop" aria-hidden="true"></canvas>
   <div class="page-shell">
-    
     <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="index.html">
@@ -44,18 +44,24 @@
         <a class="mob-nav-row" href="readiness.html"><span>Top-100 Readiness</span><span class="mob-idx">04</span></a>
         <a class="mob-nav-row" href="playbook.html"><span>What To Do</span><span class="mob-idx">05</span></a>
   </nav>
+  <div class="ticker-wrap" aria-label="Post-quantum cryptographic status ticker">
+  <div class="ticker-track">
+    <div class="ticker-run"><span class="tk-hd">VS. SHOR’S ALGORITHM →</span><span class="tk-item"><span class="tk-mark tk-mark--alert">!</span><span class="tk-alert-txt">BN254 · broken classically (EF, Dec 6)</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>ECDSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Ed25519</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>BLS12-381</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>KZG</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Pedersen</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SHA-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>Keccak-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>BLAKE2s</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>FRI / WHIR</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SLH-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>XMSS</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>ML-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>FN-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>Poseidon</span></span></div>
+    <div class="ticker-run" aria-hidden="true"><span class="tk-hd">VS. SHOR’S ALGORITHM →</span><span class="tk-item"><span class="tk-mark tk-mark--alert">!</span><span class="tk-alert-txt">BN254 · broken classically (EF, Dec 6)</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>ECDSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Ed25519</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>BLS12-381</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>KZG</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Pedersen</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SHA-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>Keccak-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>BLAKE2s</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>FRI / WHIR</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SLH-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>XMSS</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>ML-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>FN-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>Poseidon</span></span></div>
+  </div>
+</div>
 </header>
     <main class="main-wrap">
       
     <section class="page-hero">
       <span class="section-kicker">MODULE 02 · COMPLETE 6-FAMILY POST-QUANTUM SIGNATURE ENCYCLOPEDIA</span>
-      <h1>40 PQ Signature Schemes + Apple M3 Pro Measured Sweeps</h1>
+      <h1>Smaller, faster, or <span class="hero-hl hero-hl--sm">safer</span>?</h1>
       <p>Every major hash-based, lattice (FIPS 204/206 + multi-sig/threshold), multivariate MQ, code-based, MPC-in-the-Head, and isogeny signature compared by public key size, signature bytes, signing/verification latency, stateful traps, and why schemes like MAYO or SQIsign stall on chains.</p>
     </section>
 
     <section class="band" style="border-top:0;padding-top:16px">
       <div class="band-head-title" style="margin-bottom:20px">
-        <span class="section-kicker">2A · LOCAL MEASURED BASELINES (APPLE M3 PRO, 11 CORES, RELEASE+NATIVE) <button type="button" class="info-btn" data-info="M3 Pro Provenance" aria-label="Explain term: M3 Pro Provenance">i</button> <button type="button" class="info-btn" data-info="BDS08 State" aria-label="Explain term: BDS08 State">i</button></span>
+        <span class="section-kicker-v2"><span class="sec-tab">2A</span><span>LOCAL MEASURED BASELINES (APPLE M3 PRO, 11 CORES, RELEASE+NATIVE)</span><button type="button" class="info-btn" data-info="M3 Pro Provenance" aria-label="Explain term: M3 Pro Provenance">i</button> <button type="button" class="info-btn" data-info="BDS08 State" aria-label="Explain term: BDS08 State">i</button></span>
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Measured single &amp; N=1,000 batch timings</h2>
       </div>
       <div class="sig-measured-wrap">
@@ -160,12 +166,12 @@
     <section class="band">
       <div class="band-head">
         <div class="band-head-title">
-          <span class="section-kicker">2B · SIZE VS. LATENCY LANDSCAPE <button type="button" class="info-btn" data-info="Solana 1,232 B MTU" aria-label="Explain term: Solana 1,232 B MTU">i</button></span>
+          <span class="section-kicker-v2"><span class="sec-tab">2B</span><span>SIZE VS. LATENCY LANDSCAPE</span><button type="button" class="info-btn" data-info="Solana 1,232 B MTU" aria-label="Explain term: Solana 1,232 B MTU">i</button></span>
           <h2>PK + signature footprint vs. single verification latency</h2>
         </div>
-        <p>Shaded band marks Solana's legacy 1,232 B UDP packet limit; only BLS and SQIsign fit natively without Tx v1 (4,096 B). Ringed dots are M3 Pro measurements.</p>
+        <p>Shaded band marks Solana's legacy 1,232 B UDP packet limit; only BLS and SQIsign fit natively without Tx v1 (4,096 B). Ringed dots are M3 Pro measurements (36 schemes with single-verify timings plotted; all 40 in table below).</p>
       </div>
-      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;font:400 12px var(--font-mono);color:var(--ink-soft)"><span style="display:flex;gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#FF5A1F"></span>Lattice</span><span style="display:flex;gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#1E7A4F"></span>Hash-based</span><span style="display:flex;gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#C99A1A"></span>Multivariate</span><span style="display:flex;gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#6B5BD6"></span>Code / MPCitH / Isogeny</span><span style="display:flex;gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#141413"></span>Classical</span></div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;font:400 12px var(--font-mono);color:var(--ink-soft)"><span style="display:flex;gap:6px;align-items:center"><span class="legend-dot" style="background:#FF5A1F"></span>Lattice</span><span style="display:flex;gap:6px;align-items:center"><span class="legend-dot" style="background:#1E7A4F"></span>Hash-based</span><span style="display:flex;gap:6px;align-items:center"><span class="legend-dot" style="background:#C99A1A"></span>Multivariate</span><span style="display:flex;gap:6px;align-items:center"><span class="legend-dot" style="background:#6B5BD6"></span>Code / MPCitH / Isogeny</span><span style="display:flex;gap:6px;align-items:center"><span class="legend-dot" style="background:#141413"></span>Classical</span></div>
       <div class="scatter-layout">
         <div class="scatter-svg-box"><svg id="sig-scatter-svg" viewBox="0 0 760 440" role="img" aria-label="Log-log scatter plot of PQ signature PK plus signature bytes versus single verify latency">
   <rect x="62" y="24" width="211.4" height="368" fill="rgba(30,122,79,0.08)"/>
@@ -188,7 +194,7 @@
 
     <section class="band band--last">
       <div class="band-head-title" style="margin-bottom:24px">
-        <span class="section-kicker">2C · FILTERABLE SCHEME DATABASE</span>
+        <span class="section-kicker-v2"><span class="sec-tab">2C</span><span>FILTERABLE SCHEME DATABASE</span></span>
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Complete 6-family comparison (40 schemes)</h2>
       </div>
       <div class="sig-table-wrap" id="sig-table" data-featured="0">
@@ -205,7 +211,7 @@
     <span class="r">Source <button type="button" class="info-btn" data-info="M3 Pro Provenance" aria-label="Explain term: M3 Pro Provenance">i</button></span>
   </div>
   <div id="st-rows" class="st-rows"></div>
-  <div class="st-footnote">┃ 1,232 B = Solana legacy UDP packet limit · orange = over the limit · M3 PRO = measured on Apple M3 Pro, LIT = literature · click any row for adoption &amp; rationale</div>
+  <div class="st-footnote">┃ 1,232 B = Solana legacy UDP packet limit · orange = over the limit · <span class="sig-q-badge sig-q-badge--inline">?</span> lattice under scrutiny · hover for verdict, click for rationale</div>
 </div>
     </section>
     
@@ -225,6 +231,13 @@
       <h2 id="tk-title" class="tk-title">Field Guide &amp; Visual Key</h2>
     </div>
     <button type="button" id="tk-close" class="tk-close" aria-label="Close Toolkit">×</button>
+  </div>
+  <div class="tk-pref-bar">
+    <div class="tk-pref-meta">
+      <span class="mono-kicker">CANVAS LAYER</span>
+      <span class="tk-pref-sub">Lattice · Interference · Avalanche</span>
+    </div>
+    <button type="button" id="tk-backdrop-toggle" class="tk-toggle-btn" aria-pressed="true">Math Backdrop: ON</button>
   </div>
   <div class="tk-tabs" role="tablist">
     <button type="button" class="tk-tab is-active" data-tk-tab="visuals" role="tab" aria-selected="true">Visual Key</button>
@@ -281,7 +294,7 @@
     </section>
 
     <section class="tk-pane" data-tk-pane="glossary" hidden>
-      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 14 terms (Shor, XMSS, MTU, FRI…)">
+      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 16 terms (Shor, XMSS, MTU, FRI…)">
       <div id="tk-glossary-list" class="tk-glossary-list"></div>
     </section>
 

@@ -9,9 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body data-page="impact">
+<body data-page="impact" data-backdrop="lattice-static">
+  <canvas id="pq-backdrop" aria-hidden="true"></canvas>
   <div class="page-shell">
-    
     <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="index.html">
@@ -44,18 +44,24 @@
         <a class="mob-nav-row" href="readiness.html"><span>Top-100 Readiness</span><span class="mob-idx">04</span></a>
         <a class="mob-nav-row" href="playbook.html"><span>What To Do</span><span class="mob-idx">05</span></a>
   </nav>
+  <div class="ticker-wrap" aria-label="Post-quantum cryptographic status ticker">
+  <div class="ticker-track">
+    <div class="ticker-run"><span class="tk-hd">VS. SHOR’S ALGORITHM →</span><span class="tk-item"><span class="tk-mark tk-mark--alert">!</span><span class="tk-alert-txt">BN254 · broken classically (EF, Dec 6)</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>ECDSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Ed25519</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>BLS12-381</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>KZG</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Pedersen</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SHA-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>Keccak-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>BLAKE2s</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>FRI / WHIR</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SLH-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>XMSS</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>ML-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>FN-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>Poseidon</span></span></div>
+    <div class="ticker-run" aria-hidden="true"><span class="tk-hd">VS. SHOR’S ALGORITHM →</span><span class="tk-item"><span class="tk-mark tk-mark--alert">!</span><span class="tk-alert-txt">BN254 · broken classically (EF, Dec 6)</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>ECDSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Ed25519</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>BLS12-381</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>KZG</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Pedersen</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SHA-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>Keccak-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>BLAKE2s</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>FRI / WHIR</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SLH-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>XMSS</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>ML-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>FN-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>Poseidon</span></span></div>
+  </div>
+</div>
 </header>
     <main class="main-wrap">
       
     <section class="page-hero">
       <span class="section-kicker">MODULE 03 · CROSS-CHAIN NATIVE RESOURCE DOMINO &amp; CONSENSUS IMPACT</span>
-      <h1>How PQ Signatures Domino Through 17 Chains' Native Resources &amp; Network Budgets</h1>
+      <h1>Where every chain <span class="hero-hl hero-hl--sm">breaks</span></h1>
       <p>Replacing 65-byte ECDSA/BLS with kilobyte-scale PQ keys and signatures hits every VM's unique bottleneck: EVM gas &amp; EIP-7623 calldata, Solana CUs &amp; 1,232→4,096 B UDP MTU, Cairo L2 steps, Bitcoin WU, TON 1,023-bit BoC cells, L1 EIP-4844 blob fees, and Cosmos 10 gas/byte.</p>
     </section>
 
     <section class="band" style="border-top:0;padding-top:16px">
       <div class="band-head-title" style="margin-bottom:24px">
-        <span class="section-kicker">3A · END-TO-END FAILURE CASCADE <button type="button" class="info-btn" data-info="Solana 1,232 B MTU" aria-label="Explain term: Solana 1,232 B MTU">i</button> <button type="button" class="info-btn" data-info="TON BoC Cells" aria-label="Explain term: TON BoC Cells">i</button> <button type="button" class="info-btn" data-info="EIP-4844 KZG Blobs" aria-label="Explain term: EIP-4844 KZG Blobs">i</button></span>
+        <span class="section-kicker-v2"><span class="sec-tab">3A</span><span>END-TO-END FAILURE CASCADE</span><button type="button" class="info-btn" data-info="Solana 1,232 B MTU" aria-label="Explain term: Solana 1,232 B MTU">i</button> <button type="button" class="info-btn" data-info="TON BoC Cells" aria-label="Explain term: TON BoC Cells">i</button> <button type="button" class="info-btn" data-info="EIP-4844 KZG Blobs" aria-label="Explain term: EIP-4844 KZG Blobs">i</button></span>
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Wallet → Wire → VM → Blob DA → Gossip → Disk</h2>
       </div>
       <div class="cascade-spine"><div class="cascade-step">
@@ -123,7 +129,7 @@
 
     <section class="band">
       <div class="band-head-title" style="margin-bottom:20px">
-        <span class="section-kicker">3B · INTERACTIVE 17-CHAIN NATIVE RESOURCE WORKBENCH</span>
+        <span class="section-kicker-v2"><span class="sec-tab">3B</span><span>INTERACTIVE 17-CHAIN NATIVE RESOURCE WORKBENCH</span></span>
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Each chain breaks on a different native unit</h2>
       </div>
       <div id="res-chain-btns" class="chip-row"><button type="button" class="chip-btn is-active" data-cid="ethereum_l1">Ethereum</button><button type="button" class="chip-btn" data-cid="solana">Solana</button><button type="button" class="chip-btn" data-cid="starknet">Starknet</button><button type="button" class="chip-btn" data-cid="paradex">Paradex</button><button type="button" class="chip-btn" data-cid="bitcoin">Bitcoin</button><button type="button" class="chip-btn" data-cid="sui">Sui</button><button type="button" class="chip-btn" data-cid="aptos">Aptos</button><button type="button" class="chip-btn" data-cid="bnb_smart_chain">BNB</button><button type="button" class="chip-btn" data-cid="ton">TON</button><button type="button" class="chip-btn" data-cid="filecoin">Filecoin</button><button type="button" class="chip-btn" data-cid="arbitrum_one">Arbitrum One</button><button type="button" class="chip-btn" data-cid="op_mainnet">OP Mainnet</button><button type="button" class="chip-btn" data-cid="base">Base</button><button type="button" class="chip-btn" data-cid="cosmos_hub">Cosmos Hub</button><button type="button" class="chip-btn" data-cid="celestia">Celestia</button><button type="button" class="chip-btn" data-cid="algorand">Algorand</button><button type="button" class="chip-btn" data-cid="near">NEAR</button></div>
@@ -132,7 +138,7 @@
 
     <section class="band band--last">
       <div class="band-head-title" style="margin-bottom:20px">
-        <span class="section-kicker">3C · CONSENSUS BANDWIDTH, STORAGE &amp; FINALITY (10 CHAINS)</span>
+        <span class="section-kicker-v2"><span class="sec-tab">3C</span><span>CONSENSUS BANDWIDTH, STORAGE &amp; FINALITY (10 CHAINS)</span></span>
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Validator certificates, TB/yr growth &amp; slot fit</h2>
       </div>
       <div id="net-chain-btns" class="chip-row"><button type="button" class="chip-btn is-active" data-nid="ethereum">Ethereum (26,414)</button><button type="button" class="chip-btn" data-nid="bnb">BNB Smart Chain (21)</button><button type="button" class="chip-btn" data-nid="aptos">Aptos (84)</button><button type="button" class="chip-btn" data-nid="sui">Sui (126)</button><button type="button" class="chip-btn" data-nid="filecoin_f3">Filecoin F3 (851)</button><button type="button" class="chip-btn" data-nid="celo">Celo L1 (pre-2025) (110)</button><button type="button" class="chip-btn" data-nid="cosmoshub">Cosmos Hub (180)</button><button type="button" class="chip-btn" data-nid="celestia">Celestia (95)</button><button type="button" class="chip-btn" data-nid="osmosis">Osmosis (66)</button><button type="button" class="chip-btn" data-nid="dydx">dYdX v4 (21)</button></div>
@@ -155,6 +161,13 @@
       <h2 id="tk-title" class="tk-title">Field Guide &amp; Visual Key</h2>
     </div>
     <button type="button" id="tk-close" class="tk-close" aria-label="Close Toolkit">×</button>
+  </div>
+  <div class="tk-pref-bar">
+    <div class="tk-pref-meta">
+      <span class="mono-kicker">CANVAS LAYER</span>
+      <span class="tk-pref-sub">Lattice · Interference · Avalanche</span>
+    </div>
+    <button type="button" id="tk-backdrop-toggle" class="tk-toggle-btn" aria-pressed="true">Math Backdrop: ON</button>
   </div>
   <div class="tk-tabs" role="tablist">
     <button type="button" class="tk-tab is-active" data-tk-tab="visuals" role="tab" aria-selected="true">Visual Key</button>
@@ -211,7 +224,7 @@
     </section>
 
     <section class="tk-pane" data-tk-pane="glossary" hidden>
-      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 14 terms (Shor, XMSS, MTU, FRI…)">
+      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 16 terms (Shor, XMSS, MTU, FRI…)">
       <div id="tk-glossary-list" class="tk-glossary-list"></div>
     </section>
 

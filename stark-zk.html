@@ -9,9 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body data-page="starks">
+<body data-page="starks" data-backdrop="interference">
+  <canvas id="pq-backdrop" aria-hidden="true"></canvas>
   <div class="page-shell">
-    
     <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="index.html">
@@ -44,29 +44,35 @@
         <a class="mob-nav-row" href="readiness.html"><span>Top-100 Readiness</span><span class="mob-idx">04</span></a>
         <a class="mob-nav-row" href="playbook.html"><span>What To Do</span><span class="mob-idx">05</span></a>
   </nav>
+  <div class="ticker-wrap" aria-label="Post-quantum cryptographic status ticker">
+  <div class="ticker-track">
+    <div class="ticker-run"><span class="tk-hd">VS. SHOR’S ALGORITHM →</span><span class="tk-item"><span class="tk-mark tk-mark--alert">!</span><span class="tk-alert-txt">BN254 · broken classically (EF, Dec 6)</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>ECDSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Ed25519</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>BLS12-381</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>KZG</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Pedersen</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SHA-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>Keccak-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>BLAKE2s</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>FRI / WHIR</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SLH-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>XMSS</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>ML-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>FN-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>Poseidon</span></span></div>
+    <div class="ticker-run" aria-hidden="true"><span class="tk-hd">VS. SHOR’S ALGORITHM →</span><span class="tk-item"><span class="tk-mark tk-mark--alert">!</span><span class="tk-alert-txt">BN254 · broken classically (EF, Dec 6)</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>ECDSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Ed25519</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>BLS12-381</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>KZG</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Pedersen</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SHA-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>Keccak-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>BLAKE2s</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>FRI / WHIR</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SLH-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>XMSS</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>ML-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>FN-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>Poseidon</span></span></div>
+  </div>
+</div>
 </header>
     <main class="main-wrap">
       
     <section class="page-hero">
       <span class="section-kicker">MODULE 01 · PROVER ARITHMETIZATION, COMMITTEE TOPOLOGY &amp; ZK/TEE HYBRIDS</span>
-      <h1>Cairo STARK vs. Plonkish STARK vs. leanVM vs. ZK/TEE Aggregation</h1>
+      <h1>Do STARKs actually <span class="hero-hl hero-hl--sm">help</span>?</h1>
       <p>Replacing BLS aggregators with STARK proofs only beats raw PQ signatures when two conditions hold simultaneously: committee size exceeds ~300 signers AND the network collapses multiple aggregators per subnet into a recursive tree.</p>
     </section>
 
     <section class="band" style="border-top:0;padding-top:16px">
       <div class="band-head-title" style="margin-bottom:24px">
-        <span class="section-kicker">1A · PROVER ARCHITECTURE HEAD-TO-HEAD <button type="button" class="info-btn" data-info="FRI vs. Groth16" aria-label="Explain term: FRI vs. Groth16">i</button></span>
+        <span class="section-kicker-v2"><span class="sec-tab">1A</span><span>PROVER ARCHITECTURE HEAD-TO-HEAD</span><button type="button" class="info-btn" data-info="FRI vs. Groth16" aria-label="Explain term: FRI vs. Groth16">i</button></span>
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Five provers, one question: does it survive Shor?</h2>
       </div>
       <div class="prover-grid-5"><div class="prover-card is-dark">
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
             <span style="font:600 16px/1.2 var(--font-sans)">Classic PLONK (KZG)</span>
-            <span class="st-badge" style="background:#FF5A1F;color:#141413">NOT PQ-SAFE</span>
+            <span class="st-badge" style="background:#FF5A1F;color:#141413">COOKED</span>
           </div>
           <div style="display:flex;flex-direction:column;gap:7px">
-            <div class="prover-kv"><span style="opacity:.65">Curve</span><span>BN254 / BLS12-381</span></div><div class="prover-kv"><span style="opacity:.65">PCS</span><span>KZG + trusted setup</span></div><div class="prover-kv"><span style="opacity:.65">Proof</span><span>0.4–1.5 KB</span></div><div class="prover-kv"><span style="opacity:.65">EVM</span><span>~300k gas</span></div><div class="prover-kv"><span style="opacity:.65">Trap</span><span>Shor breaks pairings</span></div>
+            <div class="prover-kv"><span style="opacity:.65">Curve</span><span>BN254 / BLS12-381</span></div><div class="prover-kv"><span style="opacity:.65">PCS</span><span>KZG + trusted setup</span></div><div class="prover-kv"><span style="opacity:.65">Proof</span><span>0.4–1.5 KB</span></div><div class="prover-kv"><span style="opacity:.65">EVM</span><span>~300k gas</span></div><div class="prover-kv"><span style="opacity:.65">Trap</span><span>Shor breaks pairings; EF says BN254 is classically unsafe (Dec 6)</span></div>
           </div>
-          <span style="font:500 12px var(--font-sans);margin-top:auto;opacity:.85">Best for: nothing post-quantum</span>
+          <span style="font:500 12px var(--font-sans);margin-top:auto;opacity:.85">Best for: migrating away from</span>
         </div><div class="prover-card">
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
             <span style="font:600 16px/1.2 var(--font-sans)">Cairo STARK (Stwo)</span>
@@ -109,7 +115,7 @@
     <section class="band">
       <div class="band-head">
         <div class="band-head-title">
-          <span class="section-kicker">1B · ETHEREUM (64 COMMITTEES, ~819–1,024 AGGS, 4 s DEADLINE) <button type="button" class="info-btn" data-info="Subnet-Collapsed Tree" aria-label="Explain term: Subnet-Collapsed Tree">i</button></span>
+          <span class="section-kicker-v2"><span class="sec-tab">1B</span><span>ETHEREUM (64 COMMITTEES, ~819–1,024 AGGS, 4 S DEADLINE)</span><button type="button" class="info-btn" data-info="Subnet-Collapsed Tree" aria-label="Explain term: Subnet-Collapsed Tree">i</button></span>
           <h2>Only a subnet-collapsed tree fits the slot</h2>
         </div>
         <p>Gossip bytes per slot on a log scale. The BLS baseline is 817.7 KB.</p>
@@ -189,7 +195,7 @@
 
     <section class="band">
       <div class="band-head-title" style="margin-bottom:24px">
-        <span class="section-kicker">1C · BNB SMART CHAIN (21 VALIDATORS, 0.45 s BLOCK) &amp; CROSSOVER SIMULATOR</span>
+        <span class="section-kicker-v2"><span class="sec-tab">1C</span><span>BNB SMART CHAIN (21 VALIDATORS, 0.45 S BLOCK) &amp; CROSSOVER SIMULATOR</span></span>
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">At n=21, STARKs cost more than they save</h2>
       </div>
       <div class="bnb-list"><div class="bnb-row">
@@ -278,7 +284,7 @@
 
     <section class="band">
       <div class="band-head-title" style="margin-bottom:24px">
-        <span class="section-kicker">1D · HASH INSIDE STARK CIRCUITS <button type="button" class="info-btn" data-info="Poseidon2 vs. Blake2s" aria-label="Explain term: Poseidon2 vs. Blake2s">i</button></span>
+        <span class="section-kicker-v2"><span class="sec-tab">1D</span><span>HASH INSIDE STARK CIRCUITS</span><button type="button" class="info-btn" data-info="Poseidon2 vs. Blake2s" aria-label="Explain term: Poseidon2 vs. Blake2s">i</button></span>
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Poseidon2 vs. BLAKE2s vs. Keccak-256 vs. SHA-256</h2>
       </div>
       <div class="hash-4-grid"><div class="hash-4-card">
@@ -306,7 +312,7 @@
 
     <section class="band band--last">
       <div class="band-head-title" style="margin-bottom:20px">
-        <span class="section-kicker">1E · WHERE ZK PROOFS &amp; TEEs FIT IN CONSENSUS AGGREGATION <button type="button" class="info-btn" data-info="M3 Pro Provenance" aria-label="Explain term: M3 Pro Provenance">i</button></span>
+        <span class="section-kicker-v2"><span class="sec-tab">1E</span><span>WHERE ZK PROOFS &amp; TEES FIT IN CONSENSUS AGGREGATION</span><button type="button" class="info-btn" data-info="M3 Pro Provenance" aria-label="Explain term: M3 Pro Provenance">i</button></span>
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">ZK / TEE / Hybrid Placement Explorer</h2>
       </div>
       <div id="arch-btns" class="chip-row"><button type="button" class="chip-btn is-active" data-aid="ethereum">Ethereum Mainnet</button><button type="button" class="chip-btn" data-aid="sui">Fast BFT L1 (Sui Checkpoints)</button><button type="button" class="chip-btn" data-aid="filecoin_f3">Mid-Scale Finality (Filecoin F3)</button></div>
@@ -329,6 +335,13 @@
       <h2 id="tk-title" class="tk-title">Field Guide &amp; Visual Key</h2>
     </div>
     <button type="button" id="tk-close" class="tk-close" aria-label="Close Toolkit">×</button>
+  </div>
+  <div class="tk-pref-bar">
+    <div class="tk-pref-meta">
+      <span class="mono-kicker">CANVAS LAYER</span>
+      <span class="tk-pref-sub">Lattice · Interference · Avalanche</span>
+    </div>
+    <button type="button" id="tk-backdrop-toggle" class="tk-toggle-btn" aria-pressed="true">Math Backdrop: ON</button>
   </div>
   <div class="tk-tabs" role="tablist">
     <button type="button" class="tk-tab is-active" data-tk-tab="visuals" role="tab" aria-selected="true">Visual Key</button>
@@ -385,7 +398,7 @@
     </section>
 
     <section class="tk-pane" data-tk-pane="glossary" hidden>
-      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 14 terms (Shor, XMSS, MTU, FRI…)">
+      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 16 terms (Shor, XMSS, MTU, FRI…)">
       <div id="tk-glossary-list" class="tk-glossary-list"></div>
     </section>
 

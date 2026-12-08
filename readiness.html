@@ -9,9 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body data-page="readiness">
+<body data-page="readiness" data-backdrop="lattice">
+  <canvas id="pq-backdrop" aria-hidden="true"></canvas>
   <div class="page-shell">
-    
     <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="index.html">
@@ -44,16 +44,22 @@
         <a class="mob-nav-row is-active" href="readiness.html"><span>Top-100 Readiness</span><span class="mob-idx">04</span></a>
         <a class="mob-nav-row" href="playbook.html"><span>What To Do</span><span class="mob-idx">05</span></a>
   </nav>
+  <div class="ticker-wrap" aria-label="Post-quantum cryptographic status ticker">
+  <div class="ticker-track">
+    <div class="ticker-run"><span class="tk-hd">VS. SHOR’S ALGORITHM →</span><span class="tk-item"><span class="tk-mark tk-mark--alert">!</span><span class="tk-alert-txt">BN254 · broken classically (EF, Dec 6)</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>ECDSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Ed25519</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>BLS12-381</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>KZG</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Pedersen</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SHA-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>Keccak-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>BLAKE2s</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>FRI / WHIR</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SLH-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>XMSS</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>ML-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>FN-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>Poseidon</span></span></div>
+    <div class="ticker-run" aria-hidden="true"><span class="tk-hd">VS. SHOR’S ALGORITHM →</span><span class="tk-item"><span class="tk-mark tk-mark--alert">!</span><span class="tk-alert-txt">BN254 · broken classically (EF, Dec 6)</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>ECDSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Ed25519</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>BLS12-381</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>KZG</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Pedersen</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SHA-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>Keccak-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>BLAKE2s</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>FRI / WHIR</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SLH-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>XMSS</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>ML-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>FN-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>Poseidon</span></span></div>
+  </div>
+</div>
 </header>
     <main class="main-wrap">
       
     <section class="page-hero">
       <span class="section-kicker">MODULE 04 · 100-CHAIN POST-QUANTUM READINESS INDEX (50 L1s + 50 L2s)</span>
-      <h1>Top-100 Blockchain Post-Quantum Readiness Index</h1>
+      <h1>Who’s actually <span class="hero-hl hero-hl--sm">ready</span>?</h1>
       <p>Separates each chain's <strong style="font-weight:600">Standalone Stack Score</strong> from its <strong style="font-weight:600">Current Effective Score</strong> (dragged down by parent L1 BLS consensus, canonical ECDSA bridges, BN254 proof wrappers, and EIP-4844 KZG blobs) and <strong style="font-weight:600">What-If PQ L1 Score</strong>.</p>
     </section>
 
-    <section class="summary-tiles" style="margin-bottom:36px">
+    <section class="summary-tiles summary-tiles--shadow" style="margin-bottom:36px">
       <div class="sum-tile"><span class="mono-kicker">50 L1 CHAINS AVG</span><span class="sum-val">45.78</span><span class="sum-note">Leaders: QRL (96), Nervos CKB (87), Algorand (69), Bitcoin/NEAR/Stellar (62)</span></div>
       <div class="sum-tile"><span class="mono-kicker">50 L2s STANDALONE AVG</span><span class="sum-val">36.38</span><span class="sum-note">Native AA + STARK VMs lead (Miden 59, Starknet 53)</span></div>
       <div class="sum-tile"><span class="mono-kicker">50 L2s EFFECTIVE AVG <button type="button" class="info-btn" data-info="L2 Gravity Drag" aria-label="Explain term: L2 Gravity Drag">i</button></span><span class="sum-val sum-val--orange">16.78</span><span class="sum-note">Avg L1 inheritance penalty: −19.6 pts</span></div>
@@ -63,7 +69,7 @@
     <section class="band" style="border-top:0;padding-top:16px">
       <div class="band-head">
         <div class="band-head-title">
-          <span class="section-kicker">4A · INTERACTIVE TOP-100 LEADERBOARD</span>
+          <span class="section-kicker-v2"><span class="sec-tab">4A</span><span>INTERACTIVE TOP-100 LEADERBOARD</span></span>
           <h2>Search, filter &amp; sort all 100 audited chains</h2>
         </div>
         <p>Open any row for its 7-dimension breakdown, the L1 penalties it inherits, and its key gaps.</p>
@@ -76,6 +82,7 @@
         <button type="button" class="seg-btn is-active" data-layer="all">All</button>
         <button type="button" class="seg-btn" data-layer="L1">L1s</button>
         <button type="button" class="seg-btn" data-layer="L2">L2s</button>
+        <button type="button" class="seg-btn" data-layer="risk">⚠ Pairing</button>
       </div>
     </div>
     <div class="ct-controls-right">
@@ -111,7 +118,7 @@
 
     <section class="band">
       <div class="band-head-title" style="margin-bottom:28px">
-        <span class="section-kicker">4B · METHODOLOGY</span>
+        <span class="section-kicker-v2"><span class="sec-tab">4B</span><span>METHODOLOGY</span></span>
         <h2 style="margin:0;font:500 clamp(26px,3.2vw,40px)/1.05 var(--font-sans);letter-spacing:-0.03em">How every point is awarded</h2>
       </div>
       <div class="score-method is-rules-open" id="score-method-main">
@@ -214,6 +221,10 @@
         <span class="sand-kicker">OPEN ISSUE · WHAT-IF BELOW STANDALONE</span>
         <p>46 of 50 L2s score 2–4 points lower in What-If than Standalone (e.g. ZKsync Era 52 → 48, Arbitrum One 39 → 37). Only Starknet, Paradex, Polygon Miden and Immutable X hold steady. The published dataset doesn't document this adjustment yet.</p>
       </div>
+      <div class="dark-issue-note">
+        <span class="dark-issue-kicker">⚠ OPEN ISSUE · BN254 IS A TODAY-RISK</span>
+        <p>The rubric gives pairing SNARKs 1/10 as a quantum-only risk. Since Dec 6, 2026 the Ethereum Foundation treats BN254 as insecure classically too, so flagged chains are exposed before Q-day. The rubric hasn’t been reweighted yet.</p>
+      </div>
     </div>
   </div>
 </div>
@@ -221,7 +232,7 @@
 
     <section class="band">
       <div class="band-head-title" style="margin-bottom:28px;max-width:880px">
-        <span class="section-kicker">4C · L2 STACK TRANSITION NOTES · STARKNET, PARADEX (MADARA) &amp; MIDEN</span>
+        <span class="section-kicker-v2"><span class="sec-tab">4C</span><span>L2 STACK TRANSITION NOTES · STARKNET, PARADEX (MADARA) &amp; MIDEN</span></span>
         <h2 style="margin:0;font:500 clamp(26px,3.2vw,40px)/1.05 var(--font-sans);letter-spacing:-0.03em;text-wrap:balance">Constructive migration path for STARK-native L2s</h2>
         <p style="margin:0;font:400 15px/1.55 var(--font-sans);color:var(--ink-soft)">STARK-native rollups (Polygon Miden 59 standalone / 42 effective, Starknet 53 / 36, Paradex 41 / 24) hold the highest L2 stack scores thanks to hash-based FRI verifiers and native Account Abstraction. Reaching full PQ maturity requires completing trie migrations from Pedersen to BLAKE2s, rotating wallet defaults to Falcon-512, upgrading sequencer keys, and resolving Ethereum L1 KZG/BLS settlement inheritance.</p>
       </div>
@@ -323,7 +334,7 @@
     </section>
 
     <section class="band band--last" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
-      <span class="section-kicker">4D · EXPORT DATASET</span>
+      <span class="section-kicker-v2"><span class="sec-tab">4D</span><span>EXPORT DATASET</span></span>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <a class="btn-outline" href="data/raw/top100_pq_readiness.json" download>top100_pq_readiness.json ↓</a>
         <a class="btn-outline" href="data/raw/starknet_paradex_audit.json" download>starknet_paradex_audit.json ↓</a>
@@ -346,6 +357,13 @@
       <h2 id="tk-title" class="tk-title">Field Guide &amp; Visual Key</h2>
     </div>
     <button type="button" id="tk-close" class="tk-close" aria-label="Close Toolkit">×</button>
+  </div>
+  <div class="tk-pref-bar">
+    <div class="tk-pref-meta">
+      <span class="mono-kicker">CANVAS LAYER</span>
+      <span class="tk-pref-sub">Lattice · Interference · Avalanche</span>
+    </div>
+    <button type="button" id="tk-backdrop-toggle" class="tk-toggle-btn" aria-pressed="true">Math Backdrop: ON</button>
   </div>
   <div class="tk-tabs" role="tablist">
     <button type="button" class="tk-tab is-active" data-tk-tab="visuals" role="tab" aria-selected="true">Visual Key</button>
@@ -402,7 +420,7 @@
     </section>
 
     <section class="tk-pane" data-tk-pane="glossary" hidden>
-      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 14 terms (Shor, XMSS, MTU, FRI…)">
+      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 16 terms (Shor, XMSS, MTU, FRI…)">
       <div id="tk-glossary-list" class="tk-glossary-list"></div>
     </section>
 

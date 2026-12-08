@@ -257,6 +257,54 @@ def info_btn(topic: str, label: str = "Explain term") -> str:
     )
 
 
+def sec_tab(num: str, text: str, extra_html: str = "") -> str:
+    return (
+        f'<span class="section-kicker-v2">'
+        f'<span class="sec-tab">{E(num)}</span>'
+        f'<span>{E(text)}</span>'
+        f'{extra_html}</span>'
+    )
+
+
+def build_ticker() -> str:
+    items = [
+        ("!", "BN254 · broken classically (EF, Dec 6)", "alert"),
+        ("✕", "ECDSA", "bad"),
+        ("✕", "Ed25519", "bad"),
+        ("✕", "BLS12-381", "bad"),
+        ("✕", "KZG", "bad"),
+        ("✕", "Pedersen", "bad"),
+        ("✓", "SHA-256", "ok"),
+        ("✓", "Keccak-256", "ok"),
+        ("✓", "BLAKE2s", "ok"),
+        ("✓", "FRI / WHIR", "ok"),
+        ("✓", "SLH-DSA", "ok"),
+        ("✓", "XMSS", "ok"),
+        ("?", "ML-DSA", "warn"),
+        ("?", "FN-DSA", "warn"),
+        ("?", "Poseidon", "warn"),
+    ]
+    run_parts = ['<span class="tk-hd">VS. SHOR’S ALGORITHM →</span>']
+    for glyph, text, kind in items:
+        if kind == "alert":
+            run_parts.append(
+                f'<span class="tk-item"><span class="tk-mark tk-mark--alert">{E(glyph)}</span>'
+                f'<span class="tk-alert-txt">{E(text)}</span></span>'
+            )
+        else:
+            run_parts.append(
+                f'<span class="tk-item"><span class="tk-mark tk-mark--{kind}">{E(glyph)}</span>'
+                f'<span>{E(text)}</span></span>'
+            )
+    run_html = "".join(run_parts)
+    return f"""<div class="ticker-wrap" aria-label="Post-quantum cryptographic status ticker">
+  <div class="ticker-track">
+    <div class="ticker-run">{run_html}</div>
+    <div class="ticker-run" aria-hidden="true">{run_html}</div>
+  </div>
+</div>"""
+
+
 def build_header(active_key: str) -> str:
     active_label = next((lbl for k, lbl, _, _ in NAV if k == active_key), "Overview")
     desktop_links = "\n        ".join(
@@ -290,6 +338,7 @@ def build_header(active_key: str) -> str:
   <nav id="mob-drawer" class="mob-drawer" hidden aria-label="Mobile navigation">
     {drawer_links}
   </nav>
+  {build_ticker()}
 </header>"""
 
 
@@ -326,6 +375,13 @@ def build_toolkit_shell() -> str:
       <h2 id="tk-title" class="tk-title">Field Guide &amp; Visual Key</h2>
     </div>
     <button type="button" id="tk-close" class="tk-close" aria-label="Close Toolkit">×</button>
+  </div>
+  <div class="tk-pref-bar">
+    <div class="tk-pref-meta">
+      <span class="mono-kicker">CANVAS LAYER</span>
+      <span class="tk-pref-sub">Lattice · Interference · Avalanche</span>
+    </div>
+    <button type="button" id="tk-backdrop-toggle" class="tk-toggle-btn" aria-pressed="true">Math Backdrop: ON</button>
   </div>
   <div class="tk-tabs" role="tablist">
     <button type="button" class="tk-tab is-active" data-tk-tab="visuals" role="tab" aria-selected="true">Visual Key</button>
@@ -382,7 +438,7 @@ def build_toolkit_shell() -> str:
     </section>
 
     <section class="tk-pane" data-tk-pane="glossary" hidden>
-      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 14 terms (Shor, XMSS, MTU, FRI…)">
+      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 16 terms (Shor, XMSS, MTU, FRI…)">
       <div id="tk-glossary-list" class="tk-glossary-list"></div>
     </section>
 
@@ -409,11 +465,10 @@ def shell_html(
     title: str,
     body_html: str,
     data_scripts: list[str],
-    has_lattice: bool = False,
+    backdrop_mode: str = "lattice-static",
     footer_extra: str = "",
 ) -> str:
     scripts = "\n  ".join(f'<script src="{E(s)}"></script>' for s in data_scripts)
-    lattice_div = '<div class="dot-lattice" aria-hidden="true"></div>' if has_lattice else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -425,9 +480,9 @@ def shell_html(
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body data-page="{E(active_key)}">
+<body data-page="{E(active_key)}" data-backdrop="{E(backdrop_mode)}">
+  <canvas id="pq-backdrop" aria-hidden="true"></canvas>
   <div class="page-shell">
-    {lattice_div}
     {build_header(active_key)}
     <main class="main-wrap">
       {body_html}
@@ -512,6 +567,10 @@ def render_score_method_html(show_rules_open: bool = False, suffix: str = "") ->
         <span class="sand-kicker">OPEN ISSUE · WHAT-IF BELOW STANDALONE</span>
         <p>46 of 50 L2s score 2–4 points lower in What-If than Standalone (e.g. ZKsync Era 52 → 48, Arbitrum One 39 → 37). Only Starknet, Paradex, Polygon Miden and Immutable X hold steady. The published dataset doesn't document this adjustment yet.</p>
       </div>
+      <div class="dark-issue-note">
+        <span class="dark-issue-kicker">⚠ OPEN ISSUE · BN254 IS A TODAY-RISK</span>
+        <p>The rubric gives pairing SNARKs 1/10 as a quantum-only risk. Since Dec 6, 2026 the Ethereum Foundation treats BN254 as insecure classically too, so flagged chains are exposed before Q-day. The rubric hasn’t been reweighted yet.</p>
+      </div>
     </div>
   </div>
 </div>"""
@@ -534,6 +593,7 @@ def render_chain_table_shell(limit: int = 12, show_export: bool = False) -> str:
         <button type="button" class="seg-btn is-active" data-layer="all">All</button>
         <button type="button" class="seg-btn" data-layer="L1">L1s</button>
         <button type="button" class="seg-btn" data-layer="L2">L2s</button>
+        <button type="button" class="seg-btn" data-layer="risk">⚠ Pairing</button>
       </div>
     </div>
     <div class="ct-controls-right">
@@ -584,7 +644,7 @@ def render_sig_table_shell(featured: bool = False, show_search: bool = False) ->
     <span class="r">Source {info_btn('M3 Pro Provenance')}</span>
   </div>
   <div id="st-rows" class="st-rows"></div>
-  <div class="st-footnote">┃ 1,232 B = Solana legacy UDP packet limit · orange = over the limit · M3 PRO = measured on Apple M3 Pro, LIT = literature · click any row for adoption &amp; rationale</div>
+  <div class="st-footnote">┃ 1,232 B = Solana legacy UDP packet limit · orange = over the limit · <span class="sig-q-badge sig-q-badge--inline">?</span> lattice under scrutiny · hover for verdict, click for rationale</div>
 </div>"""
 
 
@@ -607,10 +667,12 @@ def write_styles_css() -> None:
   --orange: #FF5A1F;
   --orange-dark: #C2410C;
   --orange-light: #FF8A5C;
+  --orange-wash: #FFE3D6;
   --emerald: #1E7A4F;
   --emerald-light: #6FCF97;
   --sand: #F6E7C8;
   --amber: #E9C46A;
+  --shaky: #F29E4C;
   --amber-bar: #C99A1A;
   --amber-text: #8A5A00;
   --purple: #6B5BD6;
@@ -653,23 +715,23 @@ button { font-family: inherit; }
 .muted { color: var(--muted); }
 .r { text-align: right; }
 
+#pq-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+#pq-backdrop[hidden] { display: none; }
+
 .page-shell {
   position: relative;
+  z-index: 1;
   min-height: 100vh;
   overflow-x: clip;
 }
 
-.dot-lattice {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(circle, rgba(20, 20, 19, 0.16) 1px, transparent 1.2px);
-  background-size: 24px 24px;
-  mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.5) 700px, rgba(0, 0, 0, 0.15) 100%);
-  -webkit-mask-image: linear-gradient(180deg, #000 0, rgba(0, 0, 0, 0.5) 700px, rgba(0, 0, 0, 0.15) 100%);
-}
-
-/* Sticky Blurred Header (SiteHeader.dc.html) */
+/* Sticky Blurred Header + 32px Marquee Ticker (SiteHeader.dc.html v2) */
 .site-header {
   position: sticky;
   top: 0;
@@ -828,6 +890,60 @@ button { font-family: inherit; }
 }
 .mob-nav-row.is-active .mob-idx { color: var(--orange-dark); }
 
+/* 32px Crypto-Status Marquee Ticker */
+.ticker-wrap {
+  background: var(--ink);
+  color: var(--bg);
+  overflow: hidden;
+  height: 32px;
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: tickerScroll 45s linear infinite;
+  will-change: transform;
+}
+.ticker-wrap:hover .ticker-track {
+  animation-play-state: paused;
+}
+.ticker-run {
+  display: flex;
+  align-items: center;
+}
+.tk-hd {
+  padding-right: 28px;
+  color: #B9B6AC;
+}
+.tk-item {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding-right: 28px;
+}
+.tk-mark { font-weight: 600; }
+.tk-mark--alert {
+  background: var(--orange);
+  color: var(--ink);
+  font-weight: 700;
+  padding: 0 6px;
+}
+.tk-alert-txt { color: var(--orange-light); }
+.tk-mark--bad { color: var(--orange); }
+.tk-mark--ok { color: var(--emerald-light); }
+.tk-mark--warn { color: var(--amber); }
+
+@keyframes tickerScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
 @media (max-width: 860px) {
   .nav-wide, .header-meta-wide { display: none; }
   .header-narrow { display: flex; }
@@ -836,6 +952,7 @@ button { font-family: inherit; }
 /* Layout & Typography */
 .main-wrap {
   position: relative;
+  z-index: 1;
   max-width: 1280px;
   margin: 0 auto;
   padding: 0 clamp(16px, 4vw, 40px);
@@ -855,14 +972,31 @@ button { font-family: inherit; }
   text-transform: uppercase;
 }
 
+.section-kicker-v2 {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.sec-tab {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 4px 7px;
+  font-weight: 600;
+}
+
 .band {
-  padding: 56px 0 28px;
+  padding: 64px 0 24px;
   border-top: 1px solid var(--grid);
-  scroll-margin-top: 68px;
+  scroll-margin-top: 96px;
 }
 .band--flush-top {
   border-top: 0;
-  padding-top: clamp(40px, 7vw, 80px);
+  padding-top: 24px;
 }
 .band--last { padding-bottom: 72px; }
 
@@ -900,15 +1034,15 @@ button { font-family: inherit; }
 }
 .page-hero h1 {
   margin: 0;
-  font: 500 clamp(34px, 5vw, 60px)/1.03 var(--font-sans);
-  letter-spacing: -0.035em;
+  font: 500 clamp(40px, 6.5vw, 88px)/0.95 var(--font-sans);
+  letter-spacing: -0.045em;
   text-wrap: balance;
 }
 .page-hero p {
   margin: 0;
-  font: 400 17px/1.55 var(--font-sans);
+  font: 400 18px/1.5 var(--font-sans);
   color: var(--ink-soft);
-  max-width: 66ch;
+  max-width: 58ch;
   text-wrap: pretty;
 }
 
@@ -917,6 +1051,35 @@ button { font-family: inherit; }
   justify-content: flex-end;
   padding: 14px 0 4px;
   font: 400 12px var(--font-mono);
+}
+
+/* Tilted Highlight Words in Page Heroes */
+.hero-hl {
+  display: inline-block;
+  background: var(--orange);
+  color: var(--ink);
+  padding: 0 0.12em;
+  transform: rotate(-2.5deg);
+  box-shadow: 6px 6px 0 var(--ink);
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.25s ease;
+  vertical-align: baseline;
+}
+.hero-hl--sm {
+  transform: rotate(-2deg);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+.hero-hl--qday {
+  border: 0;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  cursor: help;
+}
+.hero-hl:hover,
+.hero-hl:focus-visible {
+  transform: rotate(2deg) scale(1.04);
+  box-shadow: 10px 10px 0 var(--ink);
+  outline: none;
 }
 
 /* Home Hero */
@@ -942,6 +1105,12 @@ button { font-family: inherit; }
   align-items: center;
   flex-wrap: wrap;
 }
+.ink-pill {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 3px 7px;
+  font-weight: 600;
+}
 .orange-pill {
   background: var(--orange);
   color: var(--ink);
@@ -950,14 +1119,14 @@ button { font-family: inherit; }
 }
 .home-hero h1 {
   margin: 0;
-  font: 500 clamp(36px, 5.2vw, 68px)/1.02 var(--font-sans);
-  letter-spacing: -0.035em;
+  font: 500 clamp(48px, 8vw, 112px)/0.92 var(--font-sans);
+  letter-spacing: -0.05em;
   text-wrap: balance;
 }
 .home-hero p {
   margin: 0;
-  max-width: 60ch;
-  font: 400 17px/1.55 var(--font-sans);
+  max-width: 48ch;
+  font: 400 18px/1.5 var(--font-sans);
   color: var(--ink-soft);
   text-wrap: pretty;
 }
@@ -992,15 +1161,38 @@ button { font-family: inherit; }
   color: var(--orange-dark);
 }
 
-/* Fig. 0 Interactive Footprint Matrix */
+/* Fig. 0 Interactive Footprint Matrix (v2 Lab Spec-Sheet) */
 .fig0-card {
+  position: relative;
   margin: 0;
   background: var(--surface);
-  border: 1px solid var(--grid);
+  border: 1px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
   padding: 22px 22px 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+.fig0-stamp {
+  position: absolute;
+  right: -14px;
+  top: -16px;
+  transform: rotate(6deg);
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  cursor: default;
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--orange-dark);
+  border: 2px solid var(--orange-dark);
+  background: var(--surface);
+  padding: 6px 10px;
+  z-index: 2;
+}
+.fig0-stamp:hover {
+  transform: rotate(-3deg) scale(1.08);
+}
+@media (max-width: 520px) {
+  .fig0-stamp { right: 6px; top: -15px; }
 }
 .fig0-cap {
   display: flex;
@@ -1079,6 +1271,7 @@ button { font-family: inherit; }
   font: 500 38px/1.05 var(--font-sans);
   letter-spacing: -0.03em;
 }
+.hl-arrow { color: var(--orange-dark); }
 .hl-sub-unit { font-size: 17px; color: var(--muted); }
 .hl-desc {
   font: 400 13px/1.45 var(--font-sans);
@@ -1089,6 +1282,158 @@ button { font-family: inherit; }
   .hl-cell:last-child { border-bottom: 0; }
 }
 
+/* Threat Board · Dec 2026 */
+.threat-board {
+  padding: 48px 0 24px;
+}
+.tb-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.tb-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.tb-kicker {
+  font: 600 12px var(--font-mono);
+  color: var(--ink);
+  letter-spacing: 0.06em;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.pulse-sq {
+  width: 10px;
+  height: 10px;
+  background: var(--orange);
+  display: inline-block;
+  animation: pulseSq 900ms ease-in-out infinite alternate;
+}
+@keyframes pulseSq {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0.25; transform: scale(0.6); }
+}
+.tb-header h2 {
+  margin: 0;
+  font: 500 clamp(28px, 3.4vw, 44px)/1.05 var(--font-sans);
+  letter-spacing: -0.03em;
+}
+.tb-lede {
+  margin: 0;
+  font: 400 15px/1.5 var(--font-sans);
+  color: var(--ink-soft);
+  max-width: 44ch;
+}
+.tb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 20px;
+}
+.tb-card {
+  background: var(--surface);
+  border: 1px solid var(--ink);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.tb-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.tb-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.tb-title {
+  font: 600 20px var(--font-mono);
+  letter-spacing: -0.01em;
+}
+.tb-stamp {
+  font: 700 11px var(--font-mono);
+  letter-spacing: 0.05em;
+  padding: 4px 8px;
+  transform: rotate(3deg);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.tb-stamp--cooked { background: var(--orange); }
+.tb-stamp--shaky { background: var(--shaky); }
+.tb-stamp--watch { background: var(--amber); }
+.tb-meter {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+.tb-meter-step {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tb-meter-bar {
+  height: 6px;
+  background: var(--bar-bg);
+}
+.tb-meter-lbl {
+  font: 500 9.5px var(--font-mono);
+  color: var(--muted);
+}
+.tb-meter-lbl.is-active {
+  color: var(--ink);
+  font-weight: 600;
+}
+.tb-lead {
+  margin: 0;
+  font: 500 15px/1.4 var(--font-sans);
+  text-wrap: pretty;
+}
+.tb-body {
+  margin: 0;
+  font: 400 13.5px/1.5 var(--font-sans);
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+.tb-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px dashed var(--grid);
+  padding-top: 12px;
+}
+.tb-do {
+  font: 400 13px/1.45 var(--font-sans);
+}
+.tb-do-tag {
+  font: 600 11px var(--font-mono);
+  color: var(--emerald);
+}
+.tb-source {
+  font: 400 11.5px var(--font-mono);
+  color: var(--muted);
+}
+.tb-safe-strip {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 500 13px var(--font-mono);
+  flex-wrap: wrap;
+}
+.tb-safe-ok { color: var(--emerald-light); }
+.tb-safe-sub { color: #B9B6AC; margin-left: auto; }
+
 /* 4-Tile Summary Grid */
 .summary-tiles {
   display: grid;
@@ -1097,6 +1442,11 @@ button { font-family: inherit; }
   background: var(--grid);
   border: 1px solid var(--grid);
   margin-bottom: 28px;
+}
+.summary-tiles--shadow {
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
 }
 .sum-tile {
   background: var(--surface);
@@ -1281,6 +1631,24 @@ button { font-family: inherit; }
   font: 400 13.5px/1.5 var(--font-sans);
   color: var(--ink);
 }
+.dark-issue-note {
+  background: var(--ink);
+  color: var(--bg);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dark-issue-kicker {
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.05em;
+  color: var(--orange-light);
+}
+.dark-issue-note p {
+  margin: 0;
+  font: 400 13.5px/1.5 var(--font-sans);
+  color: var(--bg);
+}
 
 /* Controls & Buttons */
 .arch-input {
@@ -1392,8 +1760,37 @@ button { font-family: inherit; }
 .ct-row-main:hover, .ct-row.is-open .ct-row-main { background: var(--surface); }
 .ct-rank { font: 400 12px var(--font-mono); color: var(--muted); }
 .ct-name-col { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.ct-name { font: 500 14px var(--font-sans); }
+.ct-name {
+  font: 500 14px var(--font-sans);
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ct-pairing-flag {
+  font: 600 9.5px var(--font-mono);
+  letter-spacing: 0.04em;
+  color: var(--orange-dark);
+  border: 1px solid var(--orange-dark);
+  background: var(--surface);
+  padding: 1px 5px;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
 .ct-cat { font: 400 11px var(--font-mono); color: var(--muted); }
+.ct-bn254-alert {
+  font: 400 12.5px/1.5 var(--font-sans);
+  color: var(--bg);
+  background: var(--ink);
+  padding: 10px 12px;
+  display: flex;
+  gap: 10px;
+}
+.ct-bn254-alert-mark {
+  color: var(--orange-light);
+  font-weight: 600;
+  flex: none;
+}
 
 /* Right-Push Animated Bar */
 .ct-bar-track {
@@ -1551,9 +1948,51 @@ button { font-family: inherit; }
   cursor: pointer;
 }
 .st-row-main:hover, .st-row.is-open .st-row-main { background: var(--surface); }
+.st-row.is-bad-scheme .st-row-main:hover {
+  background: repeating-linear-gradient(135deg, rgba(255, 90, 31, 0.10) 0 6px, transparent 6px 12px);
+}
+.st-row.is-bad-scheme .st-row-main:hover .st-name,
+.st-row.is-open.is-bad-scheme .st-mob-top .st-name {
+  text-decoration: line-through;
+  text-decoration-color: var(--orange);
+  text-decoration-thickness: 2px;
+}
 .st-name { font: 600 13px var(--font-mono); }
 .st-alias { font: 400 11px var(--font-sans); color: var(--muted); }
-.st-fam { font: 400 12px var(--font-sans); color: var(--ink-soft); }
+.st-alias-quip { display: none; font: 600 11px var(--font-sans); }
+.st-alias-quip.is-bad { color: var(--orange-dark); }
+.st-alias-quip.is-lat { color: var(--amber-text); }
+.st-alias-quip.is-safe { color: var(--emerald); }
+.st-row-main:hover .st-alias-default,
+.st-row.is-open .st-alias-default { display: none; }
+.st-row-main:hover .st-alias-quip,
+.st-row.is-open .st-alias-quip { display: inline; }
+.st-fam {
+  font: 400 12px var(--font-sans);
+  color: var(--ink-soft);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.sig-q-badge {
+  font: 700 11px var(--font-mono);
+  background: var(--amber);
+  color: var(--ink);
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  flex: none;
+  cursor: help;
+}
+.sig-q-badge--inline {
+  width: auto;
+  height: auto;
+  padding: 0 5px;
+  border-radius: 8px;
+}
 .st-badge {
   font: 500 10.5px var(--font-mono);
   justify-self: start;
@@ -1648,6 +2087,7 @@ button { font-family: inherit; }
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   border: 1px solid var(--ink);
   background: var(--surface);
+  box-shadow: 8px 8px 0 var(--ink);
 }
 .domino-stage-cell {
   padding: 18px 16px;
@@ -1658,7 +2098,7 @@ button { font-family: inherit; }
   border-bottom: 1px solid var(--grid);
 }
 .domino-stage-big { font: 500 26px/1 var(--font-sans); letter-spacing: -0.02em; }
-.domino-stage-big span { color: var(--orange); }
+.domino-stage-big span { color: var(--orange-dark); }
 
 .split-2 {
   margin-top: 24px;
@@ -1734,7 +2174,7 @@ button { font-family: inherit; }
   transition: background 0.15s ease;
 }
 .role-card-link:hover {
-  background: var(--orange);
+  background: var(--orange-wash);
   color: var(--ink);
 }
 .role-card-title {
@@ -1748,8 +2188,9 @@ button { font-family: inherit; }
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
   gap: 1px;
-  background: var(--grid);
-  border: 1px solid var(--grid);
+  background: var(--ink);
+  border: 1px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
 }
 .prover-card {
   padding: 20px;
@@ -1758,6 +2199,10 @@ button { font-family: inherit; }
   gap: 14px;
   background: var(--surface);
   color: var(--ink);
+  transition: transform 0.2s ease;
+}
+.prover-card:hover {
+  transform: translateY(-4px);
 }
 .prover-card.is-dark {
   background: var(--ink);
@@ -1894,6 +2339,49 @@ button { font-family: inherit; }
   display: flex;
   flex-direction: column;
   gap: 10px;
+  transition: background 0.15s ease;
+}
+.arch-card:hover { background: var(--bg); }
+.arch-hot-track {
+  height: 10px;
+  background: var(--track);
+  position: relative;
+}
+.arch-hot-fill {
+  height: 10px;
+}
+.arch-budget-tick {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--ink);
+}
+.status-stamp {
+  font: 700 10.5px var(--font-mono);
+  padding: 3px 7px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.status-stamp.is-fits { background: var(--emerald); color: var(--bg); }
+.status-stamp.is-tight { background: var(--amber); color: var(--ink); }
+.status-stamp.is-breaks { background: var(--orange); color: var(--ink); }
+.pq-outline-tag {
+  font: 500 10.5px var(--font-mono);
+  padding: 3px 7px;
+  border: 1px solid currentColor;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.pq-outline-tag.is-full { color: var(--emerald); }
+.pq-outline-tag.is-partial { color: var(--orange-dark); }
+.pq-outline-tag.is-broken { color: var(--orange-dark); }
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
 }
 
 /* Signatures Scatter & Inspector */
@@ -2004,6 +2492,29 @@ button { font-family: inherit; }
   display: flex;
   flex-direction: column;
   gap: 4px;
+  transition: background 0.15s ease;
+}
+.wb-stat:hover { background: var(--orange-wash); }
+.wb-pick-row {
+  display: flex;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  font: 400 12px var(--font-mono);
+}
+.wb-pick-trustless {
+  background: var(--emerald);
+  color: var(--bg);
+  padding: 4px 8px;
+  font-weight: 600;
+}
+.wb-pick-hybrid {
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  padding: 3px 8px;
+}
+.net-row-trustless {
+  background: rgba(30, 122, 79, 0.07);
 }
 .wb-table-wrap { overflow-x: auto; border-top: 1px solid var(--ink); }
 .wb-table {
@@ -2056,6 +2567,7 @@ button { font-family: inherit; }
   gap: 1px;
   background: var(--ink);
   border: 1px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--ink);
 }
 .pb-role-btn {
   text-align: left;
@@ -2069,8 +2581,11 @@ button { font-family: inherit; }
   gap: 20px;
   background: var(--bg);
   color: var(--ink);
+  transition: background 0.15s ease;
 }
-.pb-role-btn.is-active { background: var(--orange); }
+.pb-role-btn:hover { background: var(--orange-wash); }
+.pb-role-btn.is-active,
+.pb-role-btn.is-active:hover { background: var(--orange); }
 .pb-checklist-box {
   border: 1px solid var(--ink);
   border-top: 0;
@@ -2204,6 +2719,37 @@ button { font-family: inherit; }
   align-items: flex-start;
   gap: 12px;
 }
+.tk-pref-bar {
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--grid);
+  background: var(--bg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.tk-pref-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.tk-pref-sub {
+  font: 400 11.5px var(--font-sans);
+  color: var(--ink-soft);
+}
+.tk-toggle-btn {
+  font: 600 11px var(--font-mono);
+  border: 1px solid var(--ink);
+  padding: 6px 10px;
+  cursor: pointer;
+  background: var(--ink);
+  color: var(--bg);
+  white-space: nowrap;
+}
+.tk-toggle-btn[aria-pressed="false"] {
+  background: var(--surface);
+  color: var(--ink);
+}
 .tk-title { margin: 4px 0 0; font: 500 20px/1.15 var(--font-sans); letter-spacing: -0.02em; }
 .tk-close {
   width: 36px;
@@ -2318,6 +2864,8 @@ button { font-family: inherit; }
 /* Footer */
 .site-footer {
   position: relative;
+  z-index: 1;
+  background: var(--bg);
   border-top: 1px solid var(--ink);
 }
 .footer-inner {
@@ -2335,8 +2883,12 @@ button { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .ct-bar-eff, .ct-bar-drag, .ct-bar-tick,
   .st-bar-size, .st-bar-verify,
-  .gossip-bar-fill, .eth-bar-fill, .bnb-bar-fill, .sev-fill {
+  .gossip-bar-fill, .eth-bar-fill, .bnb-bar-fill, .sev-fill,
+  .hero-hl, .fig0-stamp, .tb-card, .prover-card {
     transition: none !important;
+  }
+  .ticker-track, .pulse-sq {
+    animation: none !important;
   }
 }
 """
@@ -2389,6 +2941,10 @@ def write_app_js() -> None:
 
   // ---------------- [i] INFO POPOVER & GLOSSARY DATA ----------------
   const INFO_TOPICS = {
+    "Q-Day": {
+      body: "The milestone when a fault-tolerant quantum computer runs Shor's algorithm at scale—breaking ECDSA, Ed25519, BLS12-381, BN254, and RSA in polynomial time.",
+      why: "Even before Q-day, classical breaks (EF's Dec 6, 2026 BN254 advisory) and long-lived state/key migrations dictate which chains survive cleanly.",
+    },
     "L2 Gravity Drag": {
       body: "Layer-2 rollups inherit the quantum vulnerability of their settlement L1. Even if an L2 runs hash-based STARKs, Shor-broken Ethereum BLS consensus, EIP-4844 KZG blobs, and ECDSA bridges pull its effective score down by up to 22 points.",
       why: "Across 50 L2s, standalone readiness averages 36.38/100, but effective readiness drops to 16.78/100 (-19.6 pts avg).",
@@ -2525,7 +3081,7 @@ def write_app_js() -> None:
     }
 
     document.addEventListener("click", (ev) => {
-      const btn = ev.target.closest(".info-btn");
+      const btn = ev.target.closest("[data-info]");
       if (btn) {
         ev.preventDefault();
         ev.stopPropagation();
@@ -2543,14 +3099,270 @@ def write_app_js() -> None:
     window.addEventListener("scroll", () => { if (!pop.hidden) closePop(); }, { passive: true });
   }
 
+  // ---------------- SELECTIVE INTERACTIVE <canvas id="pq-backdrop"> ----------------
+  function initBackdrop() {
+    const cv = document.getElementById("pq-backdrop");
+    if (!cv) return { setEnabled: () => {} };
+    const ctx = cv.getContext("2d");
+    if (!ctx) return { setEnabled: () => {} };
+
+    const mode = document.body.dataset.backdrop || "lattice-static";
+    const STORAGE_KEY = "pq-backdrop";
+    const HEX = "0123456789abcdef";
+    const isCoarsePointer = () =>
+      window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+
+    let enabled = true;
+    try {
+      enabled = localStorage.getItem(STORAGE_KEY) !== "off";
+    } catch (_) {
+      enabled = true;
+    }
+
+    let W = 0, H = 0, mx = -9999, my = -9999;
+    let raf = 0, last = 0, cols = 0, rows = 0, chars = [], heat = new Float32Array(0);
+    let activeLoop = false;
+
+    function drawLattice(interactive) {
+      const B1 = 64, BX = 26, BY = 52;
+      ctx.clearRect(0, 0, W, H);
+      const hasCursor = interactive && mx > -999;
+      const nj = Math.round(my / BY);
+      const ni = Math.round((mx - nj * BX) / B1);
+      const nx = ni * B1 + nj * BX;
+      const ny = nj * BY;
+
+      for (let j = -1; j <= H / BY + 1; j++) {
+        const y = j * BY;
+        for (let x = ((j * BX) % B1) - B1; x < W + B1; x += B1) {
+          let a = 0.14;
+          if (hasCursor) {
+            const d = Math.hypot(x - mx, y - my);
+            if (d < 180) a = 0.14 + (1 - d / 180) * 0.51;
+          }
+          ctx.strokeStyle = `rgba(20,20,19,${a.toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x - 3, y);
+          ctx.lineTo(x + 3, y);
+          ctx.moveTo(x, y - 3);
+          ctx.lineTo(x, y + 3);
+          ctx.stroke();
+        }
+      }
+
+      if (hasCursor) {
+        ctx.strokeStyle = "#FF5A1F";
+        ctx.fillStyle = "#FF5A1F";
+        ctx.lineWidth = 2;
+        const arrow = (x2, y2) => {
+          ctx.beginPath();
+          ctx.moveTo(nx, ny);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          const an = Math.atan2(y2 - ny, x2 - nx);
+          ctx.beginPath();
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x2 - 8 * Math.cos(an - 0.4), y2 - 8 * Math.sin(an - 0.4));
+          ctx.lineTo(x2 - 8 * Math.cos(an + 0.4), y2 - 8 * Math.sin(an + 0.4));
+          ctx.fill();
+        };
+        arrow(nx + B1, ny);
+        arrow(nx + BX, ny + BY);
+
+        ctx.setLineDash([3, 4]);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "#141413";
+        ctx.beginPath();
+        ctx.moveTo(mx, my);
+        ctx.lineTo(nx, ny);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(nx, ny, 7, 0, Math.PI * 2);
+        ctx.strokeStyle = "#FF5A1F";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.font = '500 10px "Geist Mono", monospace';
+        ctx.fillStyle = "#141413";
+        ctx.fillText("closest vector · still hard?", nx + 12, ny - 10);
+      }
+    }
+
+    function drawAvalanche(staticFrame) {
+      ctx.clearRect(0, 0, W, H);
+      ctx.font = '400 12px "Geist Mono", monospace';
+      ctx.textBaseline = "top";
+      if (!staticFrame) {
+        const flips = Math.floor(cols * rows * 0.004);
+        for (let k = 0; k < flips; k++) {
+          chars[(Math.random() * chars.length) | 0] = HEX[(Math.random() * 16) | 0];
+        }
+      }
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c;
+          const x = c * 13;
+          const y = r * 19;
+          if (!staticFrame && mx > -999) {
+            const d = Math.hypot(x - mx, y - my);
+            if (d < 105) {
+              heat[i] = 1;
+              chars[i] = HEX[(Math.random() * 16) | 0];
+            } else {
+              heat[i] *= 0.92;
+            }
+          } else {
+            heat[i] *= 0.92;
+          }
+          ctx.fillStyle =
+            heat[i] > 0.05
+              ? `rgba(255,90,31,${(0.15 + heat[i] * 0.72).toFixed(3)})`
+              : "rgba(20,20,19,0.085)";
+          ctx.fillText(chars[i], x, y);
+        }
+      }
+    }
+
+    function drawInterference(t) {
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(20,20,19,0.075)";
+      const srcA = [W * 0.25 + Math.sin(t * 0.0002) * 80, H * 0.35 + Math.cos(t * 0.00017) * 60];
+      const srcB = mx > -999 ? [mx, my] : [W * 0.78, H * 0.6];
+      const R = Math.hypot(W, H);
+      [srcA, srcB].forEach(([sx, sy]) => {
+        for (let r = 10; r < R; r += 11) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      });
+    }
+
+    function draw(t) {
+      if (!enabled) return;
+      if (mode === "avalanche") drawAvalanche(REDUCED_MOTION() || isCoarsePointer());
+      else if (mode === "interference") drawInterference(t);
+      else if (mode === "lattice") drawLattice(!REDUCED_MOTION() && !isCoarsePointer());
+      else drawLattice(false);
+    }
+
+    function resize() {
+      if (!enabled) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      cv.width = Math.floor(W * dpr);
+      cv.height = Math.floor(H * dpr);
+      cv.style.width = W + "px";
+      cv.style.height = H + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(W / 13);
+      rows = Math.ceil(H / 19);
+      chars = Array.from({ length: cols * rows }, () => HEX[(Math.random() * 16) | 0]);
+      heat = new Float32Array(cols * rows);
+      draw(performance.now());
+    }
+
+    function stopLoop() {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      activeLoop = false;
+    }
+
+    function loop(t) {
+      if (!enabled || document.hidden || REDUCED_MOTION()) {
+        stopLoop();
+        return;
+      }
+      const interval = mode === "avalanche" ? 70 : 33;
+      if (t - last > interval) {
+        draw(t);
+        last = t;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+
+    function startLoopIfNeeded() {
+      stopLoop();
+      if (!enabled || document.hidden || REDUCED_MOTION() || isCoarsePointer()) return;
+      if (mode === "interference" || mode === "avalanche") {
+        activeLoop = true;
+        raf = requestAnimationFrame(loop);
+      }
+    }
+
+    function onPointerMove(ev) {
+      if (!enabled || ev.pointerType === "touch" || REDUCED_MOTION()) return;
+      mx = ev.clientX;
+      my = ev.clientY;
+      if (mode === "lattice") draw(performance.now());
+    }
+
+    function setEnabled(next) {
+      enabled = !!next;
+      try {
+        localStorage.setItem(STORAGE_KEY, enabled ? "on" : "off");
+      } catch (_) {}
+      cv.hidden = !enabled;
+      if (!enabled) {
+        stopLoop();
+        ctx.clearRect(0, 0, W, H);
+      } else {
+        resize();
+        startLoopIfNeeded();
+      }
+    }
+
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopLoop();
+      } else if (enabled && !activeLoop) {
+        startLoopIfNeeded();
+      }
+    });
+
+    cv.hidden = !enabled;
+    if (enabled) {
+      resize();
+      startLoopIfNeeded();
+    }
+
+    return {
+      isEnabled: () => enabled,
+      setEnabled,
+    };
+  }
+
   // ---------------- [? TOOLKIT] DRAWER ----------------
-  function initToolkit() {
+  function initToolkit(backdropCtrl) {
     const drawer = document.getElementById("toolkit-drawer");
     const backdrop = document.getElementById("toolkit-backdrop");
     const closeBtn = document.getElementById("tk-close");
     const glList = document.getElementById("tk-glossary-list");
     const glSearch = document.getElementById("tk-glossary-search");
+    const bdToggle = document.getElementById("tk-backdrop-toggle");
     if (!drawer) return;
+
+    function syncBackdropBtn() {
+      if (!bdToggle || !backdropCtrl) return;
+      const on = backdropCtrl.isEnabled();
+      bdToggle.textContent = on ? "Math Backdrop: ON" : "Math Backdrop: OFF";
+      bdToggle.setAttribute("aria-pressed", String(on));
+    }
+    syncBackdropBtn();
+    bdToggle?.addEventListener("click", () => {
+      if (!backdropCtrl) return;
+      backdropCtrl.setEnabled(!backdropCtrl.isEnabled());
+      syncBackdropBtn();
+    });
 
     function renderGlossary(q = "") {
       if (!glList) return;
@@ -2679,7 +3491,7 @@ def write_app_js() -> None:
         .map((c, i) => ({ ...c, rank: String(i + 1).padStart(2, "0") }));
       const needle = q.trim().toLowerCase();
       return ranked
-        .filter((c) => layer === "all" || c.layer === layer)
+        .filter((c) => layer === "all" || (layer === "risk" ? !!c.pairing : c.layer === layer))
         .filter((c) => !needle || c.name.toLowerCase().includes(needle) || c.cat.toLowerCase().includes(needle));
     }
 
@@ -2719,6 +3531,10 @@ def write_app_js() -> None:
           ? c.reasons.map((x) => `<div class="ct-bullet"><span style="color:var(--orange-dark)">▨</span><span>${E(x)}</span></div>`).join("")
           : "";
 
+      const bn254Alert = c.pairing
+        ? `<div class="ct-bn254-alert"><span class="ct-bn254-alert-mark">⚠</span><span>Uses a pairing-based SNARK (scored 1/10). On Dec 6, 2026 the Ethereum Foundation flagged BN254 as insecure even against classical attackers — a today-risk, not only a Q-day risk.</span></div>`
+        : "";
+
       const whatIfFlag =
         c.W < c.S
           ? `<div class="sandstone-note" style="padding:8px 10px"><span style="font-size:12.5px">What-if (${c.W}) is below standalone (${c.S}). The published dataset leaves a −${c.S - c.W} residual gap undocumented.</span></div>`
@@ -2745,6 +3561,7 @@ def write_app_js() -> None:
             <span class="mono-kicker">From standalone to effective</span>
             <div class="ct-math">${E(mathLine)}</div>
             ${reasonsHtml}
+            ${bn254Alert}
             ${whatIfFlag}
           </div>
           ${
@@ -2773,10 +3590,13 @@ def write_app_js() -> None:
           const dragTxt = d ? "−" + d : "—";
           const chev = isOpen ? "−" : "+";
           const initVal = isSeen ? String(c.E) : "0";
+          const pairingBadge = c.pairing
+            ? `<span class="ct-pairing-flag" title="Proofs verified with a pairing SNARK (BN254/KZG). EF flagged BN254 as insecure even classically (Dec 6, 2026).">⚠ Pairing</span>`
+            : "";
           return `<div class="ct-row${isSeen ? " is-visible" : ""}${isOpen ? " is-open" : ""}" data-chain="${E(c.name)}" style="--eff-w:${c.E}%;--drag-w:${d}%;--tick-op:1">
-            <div class="ct-row-main" data-toggle-chain="${E(c.name)}">
+            <div class="ct-row-main" data-toggle-chain="${E(c.name)}" role="button" tabindex="0" aria-expanded="${isOpen}">
               <span class="ct-rank">${c.rank}</span>
-              <div class="ct-name-col"><span class="ct-name">${E(c.name)}</span><span class="ct-cat">${E(c.cat)}</span></div>
+              <div class="ct-name-col"><span class="ct-name">${E(c.name)}${pairingBadge}</span><span class="ct-cat">${E(c.cat)}</span></div>
               <div class="ct-bar-track">
                 <div class="ct-bar-eff"></div>
                 <div class="ct-bar-drag"></div>
@@ -2788,10 +3608,10 @@ def write_app_js() -> None:
               <span class="ct-drag-num${d ? " has-drag" : ""}">${dragTxt}</span>
               <span class="ct-chev">${chev}</span>
             </div>
-            <div class="ct-row-mobile" data-toggle-chain="${E(c.name)}">
+            <div class="ct-row-mobile" data-toggle-chain="${E(c.name)}" role="button" tabindex="0" aria-expanded="${isOpen}">
               <div class="ct-mob-top">
                 <span class="ct-rank">${c.rank}</span>
-                <div class="ct-name-col"><span class="ct-name">${E(c.name)}</span><span class="ct-cat">${E(c.cat)}</span></div>
+                <div class="ct-name-col"><span class="ct-name">${E(c.name)}${pairingBadge}</span><span class="ct-cat">${E(c.cat)}</span></div>
                 <span class="ct-eff-num ${tone}" data-count="${c.E}">${initVal}</span>
                 <span class="ct-chev">${chev}</span>
               </div>
@@ -2871,6 +3691,15 @@ def write_app_js() -> None:
     rowsHost.addEventListener("click", (ev) => {
       const hit = ev.target.closest("[data-toggle-chain]");
       if (!hit) return;
+      const nm = hit.dataset.toggleChain;
+      openName = openName === nm ? null : nm;
+      render();
+    });
+    rowsHost.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      const hit = ev.target.closest("[data-toggle-chain]");
+      if (!hit) return;
+      ev.preventDefault();
       const nm = hit.dataset.toggleChain;
       openName = openName === nm ? null : nm;
       render();
@@ -2985,25 +3814,44 @@ def write_app_js() -> None:
         .map((s) => {
           const isOpen = openId === s.id;
           const isSeen = seen.has(s.id) || REDUCED_MOTION();
+          const isBroken = s.status === "Shor-broken" || s.status === "Withdrawn";
           const stCls =
-            s.status === "Shor-broken" || s.status === "Withdrawn" || s.status === "Eliminated"
+            isBroken || s.status === "Eliminated"
               ? "is-bad"
               : s.status.startsWith("FIPS") || s.status.startsWith("SP")
               ? "is-std"
               : "is-res";
+          const isLat = s.fam === "Lattice";
+          const quip =
+            s.status === "Shor-broken"
+              ? "Don't look at me. Shor already did."
+              : s.status === "Withdrawn"
+              ? "Withdrawn July 2026. Move along."
+              : isLat
+              ? "Structured lattice. AI found a (galactic) quantum attack, Nov 30."
+              : s.fam === "Hash-based"
+              ? "Just hashes. Sleeps fine at night."
+              : s.fam === "Multivariate"
+              ? "Small sigs, big keys, young math."
+              : "NIST Round 2. Promising, not battle-tested.";
+          const quipCls = isBroken ? "is-bad" : isLat ? "is-lat" : "is-safe";
+          const latBadge = isLat
+            ? `<span class="sig-q-badge" title="Structured-lattice assumption under fresh scrutiny (Nov 30, 2026)">?</span>`
+            : "";
           const bytesNum = s.bytes ?? s.sig_bytes;
           const barColor = s.fam === "Classical" ? "#141413" : (bytesNum || 0) > 1232 ? "#FF5A1F" : "#1E7A4F";
           const szW = bytesNum != null ? logPct(bytesNum, 100, 100000) : "0%";
           const vfW = s.verify_ms != null ? logPct(s.verify_ms, 0.005, 500) : "0%";
           const bytesTxt = bytesNum != null ? fmtB(bytesNum) : "—";
           const srcTxt = s.src === "M3 PRO" ? "M3 PRO" : "LIT";
-          return `<div class="st-row${isSeen ? " is-visible" : ""}${isOpen ? " is-open" : ""}" data-sig="${E(s.id)}" style="--sz-w:${szW};--vf-w:${vfW}">
+          return `<div class="st-row${isSeen ? " is-visible" : ""}${isOpen ? " is-open" : ""}${isBroken ? " is-bad-scheme" : ""}" data-sig="${E(s.id)}" style="--sz-w:${szW};--vf-w:${vfW}">
             <div class="st-row-main" data-toggle-sig="${E(s.id)}">
               <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
                 <span class="st-name">${E(s.short)}</span>
-                <span class="st-alias">${E(s.alias)}</span>
+                <span class="st-alias st-alias-default">${E(s.alias)}</span>
+                <span class="st-alias-quip ${quipCls}">${E(quip)}</span>
               </div>
-              <span class="st-fam">${E(s.fam)}</span>
+              <span class="st-fam">${E(s.fam)}${latBadge}</span>
               <span class="st-badge ${stCls}">${E(s.status)}</span>
               <div class="st-bar-cell">
                 <div class="st-bar-track">
@@ -3022,7 +3870,8 @@ def write_app_js() -> None:
               <div class="st-mob-top">
                 <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
                   <span class="st-name" style="font-size:14px">${E(s.short)}</span>
-                  <span class="st-alias" style="font-size:12px">${E(s.fam)} · ${E(s.alias)}</span>
+                  <span class="st-alias st-alias-default" style="font-size:12px">${E(s.fam)} · ${E(s.alias)}</span>
+                  <span class="st-alias-quip ${quipCls}" style="font-size:12px">${E(quip)}</span>
                 </div>
                 <span class="st-badge ${stCls}">${E(s.status)}</span>
               </div>
@@ -3224,16 +4073,41 @@ def write_app_js() -> None:
     if (archBtns && archDetail && d.archetypes) {
       function renderArch(id) {
         const a = d.archetypes.find((x) => x.id === id) || d.archetypes[0];
+        const budget = Number(a.budget_hot_ms || 1000);
+        const budgetPct = logPct(budget, 0.1, 100000, 1.5);
         const cards = a.architectures
           .map((m) => {
-            const isPq = String(m.pq_status).toLowerCase().includes("pq");
+            const hot = Number(m.hot_path_ms || 0);
+            const ok = hot <= budget;
+            const tight = ok && hot > budget * 0.3;
+            const stCls = ok ? (tight ? "is-tight" : "is-fits") : "is-breaks";
+            const stTxt = ok ? (tight ? "TIGHT" : "FITS") : "BREAKS";
+            const barCol = ok ? (tight ? "#E9A23B" : "#1E7A4F") : "#FF5A1F";
+            const hw = logPct(Math.max(0.1, hot), 0.1, 100000, 1.5);
+            const pqRaw = String(m.pq_status || "");
+            const isPartial = pqRaw.toLowerCase().includes("partial");
+            const isBroken = pqRaw.toLowerCase().includes("broken");
+            const pqCls = isPartial ? "is-partial" : isBroken ? "is-broken" : "is-full";
+            const pqTxt = isPartial ? "PARTIAL · ECDSA HW ROOT" : pqRaw.toUpperCase();
             return `<div class="arch-card">
-              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap">
                 <strong style="font:600 14.5px/1.25 var(--font-sans)">${E(m.name)}</strong>
-                <span class="st-badge ${isPq ? "is-std" : "is-bad"}">${E(m.pq_status)}</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <span class="status-stamp ${stCls}">${stTxt}</span>
+                  <span class="pq-outline-tag ${pqCls}">${E(pqTxt)}</span>
+                </div>
               </div>
               <div class="mono muted" style="font-size:11.5px">${E(m.placement)}</div>
-              <div class="prover-kv"><span>Hot</span><span>${fmtMs(m.hot_path_ms)}</span></div>
+              <div style="display:flex;flex-direction:column;gap:5px;margin:2px 0">
+                <div style="display:flex;justify-content:space-between;font:400 11px var(--font-mono);color:var(--muted)">
+                  <span>HOT PATH (LOG)</span>
+                  <span style="color:var(--ink);font-weight:600">${fmtMs(m.hot_path_ms)}</span>
+                </div>
+                <div class="arch-hot-track">
+                  <div class="arch-hot-fill" style="width:${hw};background:${barCol}"></div>
+                  <div class="arch-budget-tick" style="left:${budgetPct}" title="Hot budget: ${fmtMs(budget)}"></div>
+                </div>
+              </div>
               <div class="prover-kv"><span>Final</span><span>${fmtMs(m.finality_ms)}</span></div>
               <div class="prover-kv"><span>Wire</span><span>${fmtNum(m.cert_or_block_kb)} KB</span></div>
               <div class="prover-kv"><span>RAM</span><span>${fmtNum(m.peak_ram_mb)} MB</span></div>
@@ -3245,7 +4119,7 @@ def write_app_js() -> None:
           .join("");
         archDetail.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px">
           <span class="mono" style="font-size:12px">${E(a.subtitle)} · N=${a.n.toLocaleString()}, k=${a.k.toLocaleString()}</span>
-          <span class="mono muted" style="font-size:12px">Hot budget ${a.budget_hot_ms.toLocaleString()} ms · Slot budget ${a.budget_slot_ms.toLocaleString()} ms</span>
+          <span class="mono muted" style="font-size:12px">Hot budget ${a.budget_hot_ms.toLocaleString()} ms (┃) · Slot budget ${a.budget_slot_ms.toLocaleString()} ms</span>
         </div>
         <div class="arch-grid">${cards}</div>`;
       }
@@ -3413,26 +4287,56 @@ def write_app_js() -> None:
     // 3C: 10-chain Network Implications Explorer
     const netBtns = document.getElementById("net-chain-btns");
     const netDetail = document.getElementById("net-chain-detail");
-    const SCHED_LABELS = { fits: "Fits", tight: "Tight", breaks: "Over Budget" };
+    const SCHED_LABELS = { fits: "FITS", tight: "TIGHT", breaks: "BREAKS" };
 
     function renderNetChain(nid) {
       const n = d.network_chains.find((x) => x.id === nid) || d.network_chains[0];
+      const recT = String(n.recommended_trustless_pq || "").toLowerCase();
+      const recH = String(n.recommended_hybrid || "").toLowerCase();
       const rows = n.methods
-        .filter((m) => m.applicable !== false)
         .map((m) => {
+          const lblLower = String(m.label || "").toLowerCase();
+          const isTrustless =
+            (recT.includes("leanvm") && lblLower.includes("leanvm")) ||
+            (recT.includes("two-track") && lblLower.includes("two-track")) ||
+            (recT.includes("lemur") && lblLower.includes("lemur")) ||
+            (recT.includes("falcon") && lblLower.includes("raw falcon") && !recT.includes("two-track"));
+          const isHybrid =
+            (recH.includes("zk + tee") && lblLower.includes("zk + tee")) ||
+            (recH.includes("multi-tee") && lblLower.includes("multi-tee"));
+          const mark = isTrustless ? "★ " : isHybrid ? "◆ " : "";
+          const rowCls = isTrustless ? "net-row-trustless" : "";
+
+          if (m.applicable === false) {
+            return `<tr class="${rowCls}">
+              <td>
+                <div style="font:600 13px var(--font-mono)">${mark}${E(m.label)}</div>
+                <div style="font:400 11.5px var(--font-sans);color:var(--muted)">${E(m.note || "")}</div>
+              </td>
+              <td colspan="5" class="mono muted" style="font-size:12px">N/A · ${E(m.na_reason || "Not applicable at this validator count")}</td>
+              <td style="font:400 12px var(--font-sans)">${E(m.pq_rating || "")}</td>
+            </tr>`;
+          }
+
           const st = m.schedule_status || "fits";
-          const stCls = st === "fits" ? "is-std" : st === "tight" ? "is-res" : "is-bad";
-          return `<tr>
+          const stCls = st === "fits" ? "is-fits" : st === "tight" ? "is-tight" : "is-breaks";
+          const pqStr = String(m.pq_rating || "");
+          const pqCol = pqStr.toLowerCase().includes("broken")
+            ? "var(--orange-dark)"
+            : pqStr.toLowerCase().includes("partial")
+            ? "var(--amber-text)"
+            : "var(--emerald)";
+          return `<tr class="${rowCls}">
             <td>
-              <div style="font:600 13px var(--font-mono)">${E(m.label)}</div>
+              <div style="font:600 13px var(--font-mono)">${mark}${E(m.label)}</div>
               <div style="font:400 11.5px var(--font-sans);color:var(--muted)">${E(m.note || "")}</div>
             </td>
             <td class="mono r">${fmtB(m.cert_bytes)} <span class="muted">(${fmtNum(m.vs_today_cert_x)}×)</span></td>
             <td class="mono r">${fmtNum(m.node_bw_tb_year)} TB/yr</td>
             <td class="mono r">${fmtNum(m.raw_cert_storage_gb_year)} GB/yr</td>
             <td class="mono r">${fmtMs(m.hot_path_ms)} <span class="muted">(${fmtNum(m.hot_pct_of_budget)}%)</span></td>
-            <td><span class="st-badge ${stCls}">${E(SCHED_LABELS[st] || st)}</span></td>
-            <td style="font:400 12px var(--font-sans)">${E(m.pq_rating || "")}</td>
+            <td><span class="status-stamp ${stCls}">${E(SCHED_LABELS[st] || st)}</span></td>
+            <td style="font:500 12px var(--font-sans);color:${pqCol}">${E(pqStr)}</td>
           </tr>`;
         })
         .join("");
@@ -3441,6 +4345,10 @@ def write_app_js() -> None:
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">
           <h3 style="margin:0;font:600 22px var(--font-sans)">${E(n.name)} <span class="mono muted" style="font-size:13px">(${n.n.toLocaleString()} validators · k=${n.k.toLocaleString()})</span></h3>
           <span class="mono muted" style="font-size:12px">${E(n.budget_label)} · Today: ${E(n.today_scheme)}</span>
+        </div>
+        <div class="wb-pick-row">
+          <span class="wb-pick-trustless">★ TRUSTLESS PICK · ${E(n.recommended_trustless_pq)}</span>
+          <span class="wb-pick-hybrid">◆ HYBRID PICK · ${E(n.recommended_hybrid)}</span>
         </div>
         <div class="wb-summary-grid">
           <div class="wb-stat"><span class="mono-kicker">Recommended Trustless PQ</span><span style="font:500 13.5px/1.4 var(--font-sans)">${E(n.recommended_trustless_pq)}</span></div>
@@ -3575,9 +4483,10 @@ def write_app_js() -> None:
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    const backdropCtrl = initBackdrop();
     initHeader();
     initInfoPopovers();
-    initToolkit();
+    initToolkit(backdropCtrl);
     initScoreMethods();
 
     const page = document.body.dataset.page;
@@ -3703,6 +4612,7 @@ def write_all() -> None:
             "gaps": c.get("key_gaps", []),
             "strengths": c.get("strengths", []),
             "potential": c.get("full_pq_maturity_potential"),
+            "pairing": c.get("proof_system") == "snark_pairing",
         })
 
     by_name = {c["name"]: c for c in rd["chains"]}
@@ -3823,6 +4733,13 @@ def write_all() -> None:
                         "detail": "Native AA wallets can rotate verification keys from ECDSA to Falcon-512 without changing contract identity or migrating assets.",
                         "src": "Module 04",
                     },
+                    {
+                        "id": "u5",
+                        "priority": "NOW",
+                        "title": "Review BN254-based privacy pools and rotate exposed keys",
+                        "detail": "Per the EF's Dec 6, 2026 advisory, BN254 should be treated as insecure even classically; rotate to fresh addresses on every spend (Drake, Dec 3).",
+                        "src": "threat board · EF Dec 6 · Drake Dec 3",
+                    },
                 ],
             },
             {
@@ -3852,6 +4769,13 @@ def write_all() -> None:
                         "detail": "KZG blob commitments and BN254/BLS12-381 pairings are Shor-broken and cap downstream rollups; replace them with hash-based FRI/WHIR over Keccak-256 or BLAKE2s.",
                         "src": "Module 01 · rubric",
                     },
+                    {
+                        "id": "l1_4",
+                        "priority": "NEXT",
+                        "title": "Hedge structured lattices with a hash-based (SLH-DSA / XMSS) path",
+                        "detail": "Anthropic's Nov 30 lattice results are impractical at standard sizes, but keeping a hash-based fallback ensures resilience without emergency hard forks.",
+                        "src": "threat board · lattice ?",
+                    },
                 ],
             },
             {
@@ -3864,8 +4788,8 @@ def write_all() -> None:
                         "id": "l2_1",
                         "priority": "NOW",
                         "title": "Verify proofs with pure FRI/WHIR on L1; drop BN254 Groth16/Plonk wrappers",
-                        "detail": "12 audited ZK rollups wrap PQ-sound STARKs in BN254 Groth16/Plonk L1 verifiers that remain Shor-broken. Follow Starknet's SHARP FRI-on-L1 or Polygon Miden's hash-based model.",
-                        "src": "Module 01 · rubric",
+                        "detail": "12 audited ZK rollups wrap PQ-sound STARKs in BN254 Groth16/Plonk L1 verifiers; the EF flagged BN254 as classically unsafe on Dec 6, 2026. Follow Starknet's SHARP FRI-on-L1 or Polygon Miden's hash-based model.",
+                        "src": "threat board · EF Dec 6 · Module 01",
                     },
                     {
                         "id": "l2_2",
@@ -3916,6 +4840,13 @@ def write_all() -> None:
                         "title": "Engineer fail-safe monotonic state UX for XMSS and mobile Circle STARKs",
                         "detail": "Stateful hash signatures (leanXMSS / LMS) require strict monotonic counters to avoid one-time key reuse; Stwo M31 runs inside ~2.1 GiB RAM for client-side proving.",
                         "src": "Module 01 · Module 02",
+                    },
+                    {
+                        "id": "w5",
+                        "priority": "NEXT",
+                        "title": "Offer a hash-based signer as a hedge against lattice surprises",
+                        "detail": "Keep SLH-DSA / XMSS signer presets ready alongside ML-DSA and Falcon-512.",
+                        "src": "threat board · lattice ?",
                     },
                 ],
             },
@@ -3981,11 +4912,11 @@ def write_all() -> None:
     <section class="home-hero">
       <div class="home-hero-copy">
         <div class="hero-tag-row">
-          <span class="orange-pill">Observatory</span>
-          <span>Apple M3 Pro Benchmarks + 100-Chain Audit {info_btn('M3 Pro Provenance')}</span>
+          <span class="ink-pill">PQ Observatory</span>
+          <span>100 chains · 40 schemes · 1 M3 Pro {info_btn('M3 Pro Provenance')}</span>
         </div>
-        <h1>The State of Post-Quantum Crypto Readiness Across Chains, Signatures &amp; STARK Aggregation</h1>
-        <p>Can zero-knowledge STARK proofs make PQ consensus faster? What happens to EVM gas, Solana packets, TON cells, Cairo steps, Bitcoin blocks, and L2 blob fees when 65-byte signatures become 1.5–8 KB? And which of the <strong style="font-weight:600">top 100 L1s &amp; L2s</strong> are actually ready? Every number on this site comes directly from verified M3 Pro Rust benchmarks and primary protocol audits.</p>
+        <h1>Who survives <button type="button" class="hero-hl hero-hl--qday" data-info="Q-Day" title="The day a quantum computer runs Shor’s algorithm at scale">Q-day</button>?</h1>
+        <p>65-byte signatures become 1.5–8 KB. We measured what that does to gas, packets, blocks and blobs, and scored the <strong style="font-weight:600;color:var(--ink)">top 100 L1s &amp; L2s</strong> on how ready they are.</p>
         <div class="cta-row">
           <a class="btn-solid" href="#readiness">Search 100 chains →</a>
           <a class="btn-outline" href="playbook.html">Action playbook</a>
@@ -3993,8 +4924,9 @@ def write_all() -> None:
       </div>
 
       <figure class="fig0-card">
+        <span class="fig0-stamp">UP TO 121× HEAVIER</span>
         <figcaption class="fig0-cap">
-          <span>Fig. 0 — Wire footprint per signer</span>
+          <span>Bytes on the wire, per signer</span>
           <span>■ = 64 bytes</span>
         </figcaption>
         {''.join(fig0_rows_html)}
@@ -4018,7 +4950,7 @@ def write_all() -> None:
       </div>
       <div class="hl-cell">
         <span class="mono-kicker">L2 Gravity Drag {info_btn('L2 Gravity Drag')}</span>
-        <span class="hl-val">{sm['avg_l2_standalone']} <span style="color:var(--orange)">→</span> {sm['avg_l2_effective']}</span>
+        <span class="hl-val">{sm['avg_l2_standalone']} <span class="hl-arrow">→</span> {sm['avg_l2_effective']}</span>
         <span class="hl-desc">Avg L2 drops −{sm['avg_l1_gravity_drag']} pts under ETH/BTC L1 inheritance; jumps to {sm['avg_l2_what_if_pq_l1']} on PQ L1</span>
       </div>
       <div class="hl-cell">
@@ -4028,11 +4960,84 @@ def write_all() -> None:
       </div>
     </section>
 
+    <section class="threat-board" aria-label="Threat Board Dec 2026">
+      <div class="tb-header">
+        <div class="tb-header-left">
+          <span class="tb-kicker"><span class="pulse-sq" aria-hidden="true"></span>THREAT BOARD · DEC 2026</span>
+          <h2>Q-day isn’t the only clock</h2>
+        </div>
+        <p class="tb-lede">AI-assisted cryptanalysis moved three things this month. Hash-based crypto is still boring, which is the point.</p>
+      </div>
+      <div class="tb-grid">
+        <article class="tb-card">
+          <div class="tb-card-top">
+            <span class="tb-title">BN254</span>
+            <span class="tb-stamp tb-stamp--cooked">COOKED</span>
+          </div>
+          <div class="tb-meter" aria-label="Risk level 4 of 4: COOKED">
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--orange)"></div><span class="tb-meter-lbl">SAFE</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--orange)"></div><span class="tb-meter-lbl">WATCH</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--orange)"></div><span class="tb-meter-lbl">SHAKY</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--orange)"></div><span class="tb-meter-lbl is-active">COOKED</span></div>
+          </div>
+          <p class="tb-lead">Treat as insecure, even against a classical computer.</p>
+          <p class="tb-body">The Ethereum Foundation’s Dec 6 warning hits curve-based SNARKs: Tornado Cash (immutable), RAILGUN, and rollups that wrap proofs in BN254 Groth16/PLONK. Rollups reviewed have backup safeguards; ZKsync is adding a hash-based second proof by year-end.</p>
+          <div class="tb-foot">
+            <span class="tb-do"><b class="tb-do-tag">DO →</b> Stop wrapping STARKs in BN254 Groth16/Plonk; verify FRI or WHIR natively on L1. Filter the index below by ⚠ Pairing.</span>
+            <a class="tb-source" href="https://www.theblock.co/news/ecosystems/2026-12-06-ethereum-foundation-says-widely-used-cryptography-is-weak-urges-tornado-cash-users-to-withdraw-funds-450811" target="_blank" rel="noopener noreferrer">Ethereum Foundation / The Block · Dec 6, 2026 ↗</a>
+          </div>
+        </article>
+
+        <article class="tb-card">
+          <div class="tb-card-top">
+            <span class="tb-title">secp256k1 · BLS12-381</span>
+            <span class="tb-stamp tb-stamp--shaky">SHAKY</span>
+          </div>
+          <div class="tb-meter" aria-label="Risk level 3 of 4: SHAKY">
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--shaky)"></div><span class="tb-meter-lbl">SAFE</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--shaky)"></div><span class="tb-meter-lbl">WATCH</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--shaky)"></div><span class="tb-meter-lbl is-active">SHAKY</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar"></div><span class="tb-meter-lbl">COOKED</span></div>
+          </div>
+          <p class="tb-lead">No longer “unconditionally safe” against AI-assisted attacks.</p>
+          <p class="tb-body">Justin Drake (Dec 3) called for “bunker mode” on large exposed keys and rated BLS12-381 and BN254 as more exposed. He flagged his timing estimates as speculative.</p>
+          <div class="tb-foot">
+            <span class="tb-do"><b class="tb-do-tag">DO →</b> Rotate to a fresh address on every spend; keep public keys off-chain.</span>
+            <a class="tb-source" href="https://www.tokenpost.com/news/technology/67693" target="_blank" rel="noopener noreferrer">Justin Drake / TokenPost · Dec 3, 2026 ↗</a>
+          </div>
+        </article>
+
+        <article class="tb-card">
+          <div class="tb-card-top">
+            <span class="tb-title">Lattices</span>
+            <span class="tb-stamp tb-stamp--watch">?</span>
+          </div>
+          <div class="tb-meter" aria-label="Risk level 2 of 4: WATCH">
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--amber)"></div><span class="tb-meter-lbl">SAFE</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--amber)"></div><span class="tb-meter-lbl is-active">WATCH</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar"></div><span class="tb-meter-lbl">SHAKY</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar"></div><span class="tb-meter-lbl">COOKED</span></div>
+          </div>
+          <p class="tb-lead">ML-DSA and FN-DSA get a question mark.</p>
+          <p class="tb-body">Anthropic’s Nov 30 papers describe an AI-found quantum attack on structured lattices. Reviewers call it “galactic” at standard sizes and advise no immediate action — lattices remain a question mark, not broken — though ML-DSA and Falcon share the assumption family.</p>
+          <div class="tb-foot">
+            <span class="tb-do"><b class="tb-do-tag">DO →</b> Keep deploying, but hedge with hash-based signatures (SLH-DSA, XMSS).</span>
+            <a class="tb-source" href="https://blog.trailofbits.com/2026/12/01/answering-your-questions-about-anthropics-lattice-cryptography-results/" target="_blank" rel="noopener noreferrer">Anthropic (Nov 30) &amp; Trail of Bits · Dec 1, 2026 ↗</a>
+          </div>
+        </article>
+      </div>
+      <div class="tb-safe-strip">
+        <span class="tb-safe-ok">✓ SAFE</span>
+        <span>SHA-256 · Keccak · BLAKE2s · FRI/WHIR STARKs · SLH-DSA · XMSS</span>
+        <span class="tb-safe-sub">no news is good news</span>
+      </div>
+    </section>
+
     <section id="readiness" class="band" style="border-top:0">
       <div class="band-head">
         <div class="band-head-title">
-          <span class="section-kicker">01 / TOP-100 READINESS INDEX</span>
-          <h2>Which of the top 100 chains are actually ready?</h2>
+          {sec_tab('01', 'READINESS INDEX')}
+          <h2>Who’s actually ready?</h2>
         </div>
         <p>Each chain gets a <strong style="font-weight:600">Standalone Stack Score</strong>, a <strong style="font-weight:600">Current Effective Score</strong> (dragged down by parent L1 BLS consensus, canonical ECDSA bridges, BN254 proof wrappers and EIP-4844 KZG blobs) and a <strong style="font-weight:600">What-If PQ L1 Score</strong>.</p>
       </div>
@@ -4078,10 +5083,10 @@ def write_all() -> None:
     <section class="band">
       <div class="band-head">
         <div class="band-head-title">
-          <span class="section-kicker">02 / SIGNATURE ENCYCLOPEDIA</span>
-          <h2>40 PQ signatures across 6 families</h2>
+          {sec_tab('02', 'SIGNATURES')}
+          <h2>Smaller, faster, or safer: pick two</h2>
         </div>
-        <p>NIST ML-DSA, FN-DSA, SLH-DSA, Lemur, leanXMSS, MAYO, SQIsign &amp; MPC-in-the-Head — why tiny-sig schemes still hit PK/latency/assumption walls, and HAWK's July 2026 withdrawal.</p>
+        <p>NIST ML-DSA, FN-DSA, SLH-DSA, Lemur, leanXMSS, MAYO, SQIsign &amp; MPC-in-the-Head — hover a row for the verdict, click any scheme for measured timings and adoption.</p>
       </div>
       {render_sig_table_shell(featured=True, show_search=False)}
       <div class="section-foot-link"><a href="signatures.html">All schemes &amp; measured benchmarks →</a></div>
@@ -4090,8 +5095,8 @@ def write_all() -> None:
     <section class="band">
       <div class="band-head">
         <div class="band-head-title">
-          <span class="section-kicker">03 / RESOURCE DOMINO EFFECTS</span>
-          <h2>How kilobyte signatures cascade through 17 chains</h2>
+          {sec_tab('03', 'CHAIN IMPACT')}
+          <h2>One bigger signature, six things break</h2>
         </div>
         <p>Replacing 65-byte ECDSA/BLS with kilobyte-scale PQ keys and signatures hits every VM's unique bottleneck: EVM gas &amp; EIP-7623 calldata, Solana CUs &amp; MTU, Cairo L2 steps, Bitcoin WU, TON BoC cells, EIP-4844 blob fees, and Cosmos 10 gas/byte.</p>
       </div>
@@ -4151,7 +5156,7 @@ def write_all() -> None:
 
     <section class="band band--last">
       <div class="band-head-title" style="margin-bottom:24px">
-        <span class="section-kicker">04 / WHAT TO DO</span>
+        {sec_tab('04', 'WHAT TO DO')}
         <h2 style="margin:0;font:500 clamp(28px,3.4vw,44px)/1.05 var(--font-sans);letter-spacing:-0.03em">Checklists for every role</h2>
       </div>
       <div class="role-grid-4">
@@ -4168,16 +5173,16 @@ def write_all() -> None:
             "Overview",
             index_body,
             ["data/home_data.js", "data/readiness_data.js", "data/signatures_data.js"],
-            has_lattice=True,
+            backdrop_mode="lattice",
         )
     )
 
     # ---------------- 2. STARK-ZK.HTML (Starks.dc.html) ----------------
     provers_cards = [
         (
-            "Classic PLONK (KZG)", "NOT PQ-SAFE", True,
-            [("Curve", "BN254 / BLS12-381"), ("PCS", "KZG + trusted setup"), ("Proof", "0.4–1.5 KB"), ("EVM", "~300k gas"), ("Trap", "Shor breaks pairings")],
-            "nothing post-quantum",
+            "Classic PLONK (KZG)", "COOKED", True,
+            [("Curve", "BN254 / BLS12-381"), ("PCS", "KZG + trusted setup"), ("Proof", "0.4–1.5 KB"), ("EVM", "~300k gas"), ("Trap", "Shor breaks pairings; EF says BN254 is classically unsafe (Dec 6)")],
+            "migrating away from",
         ),
         (
             "Cairo STARK (Stwo)", "PQ SAFE", False,
@@ -4295,13 +5300,13 @@ def write_all() -> None:
     starks_body = f"""
     <section class="page-hero">
       <span class="section-kicker">MODULE 01 · PROVER ARITHMETIZATION, COMMITTEE TOPOLOGY &amp; ZK/TEE HYBRIDS</span>
-      <h1>Cairo STARK vs. Plonkish STARK vs. leanVM vs. ZK/TEE Aggregation</h1>
+      <h1>Do STARKs actually <span class="hero-hl hero-hl--sm">help</span>?</h1>
       <p>Replacing BLS aggregators with STARK proofs only beats raw PQ signatures when two conditions hold simultaneously: committee size exceeds ~300 signers AND the network collapses multiple aggregators per subnet into a recursive tree.</p>
     </section>
 
     <section class="band" style="border-top:0;padding-top:16px">
       <div class="band-head-title" style="margin-bottom:24px">
-        <span class="section-kicker">1A · PROVER ARCHITECTURE HEAD-TO-HEAD {info_btn('FRI vs. Groth16')}</span>
+        {sec_tab('1A', 'PROVER ARCHITECTURE HEAD-TO-HEAD', info_btn('FRI vs. Groth16'))}
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Five provers, one question: does it survive Shor?</h2>
       </div>
       <div class="prover-grid-5">{provers_html}</div>
@@ -4310,7 +5315,7 @@ def write_all() -> None:
     <section class="band">
       <div class="band-head">
         <div class="band-head-title">
-          <span class="section-kicker">1B · ETHEREUM (64 COMMITTEES, ~819–1,024 AGGS, 4 s DEADLINE) {info_btn('Subnet-Collapsed Tree')}</span>
+          {sec_tab('1B', 'ETHEREUM (64 COMMITTEES, ~819–1,024 AGGS, 4 S DEADLINE)', info_btn('Subnet-Collapsed Tree'))}
           <h2>Only a subnet-collapsed tree fits the slot</h2>
         </div>
         <p>Gossip bytes per slot on a log scale. The BLS baseline is 817.7 KB.</p>
@@ -4320,7 +5325,7 @@ def write_all() -> None:
 
     <section class="band">
       <div class="band-head-title" style="margin-bottom:24px">
-        <span class="section-kicker">1C · BNB SMART CHAIN (21 VALIDATORS, 0.45 s BLOCK) &amp; CROSSOVER SIMULATOR</span>
+        {sec_tab('1C', 'BNB SMART CHAIN (21 VALIDATORS, 0.45 S BLOCK) & CROSSOVER SIMULATOR')}
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">At n=21, STARKs cost more than they save</h2>
       </div>
       <div class="bnb-list">{''.join(bnb_html)}</div>
@@ -4349,7 +5354,7 @@ def write_all() -> None:
 
     <section class="band">
       <div class="band-head-title" style="margin-bottom:24px">
-        <span class="section-kicker">1D · HASH INSIDE STARK CIRCUITS {info_btn('Poseidon2 vs. Blake2s')}</span>
+        {sec_tab('1D', 'HASH INSIDE STARK CIRCUITS', info_btn('Poseidon2 vs. Blake2s'))}
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Poseidon2 vs. BLAKE2s vs. Keccak-256 vs. SHA-256</h2>
       </div>
       <div class="hash-4-grid">{st_hashes_html}</div>
@@ -4357,7 +5362,7 @@ def write_all() -> None:
 
     <section class="band band--last">
       <div class="band-head-title" style="margin-bottom:20px">
-        <span class="section-kicker">1E · WHERE ZK PROOFS &amp; TEEs FIT IN CONSENSUS AGGREGATION {info_btn('M3 Pro Provenance')}</span>
+        {sec_tab('1E', 'WHERE ZK PROOFS & TEES FIT IN CONSENSUS AGGREGATION', info_btn('M3 Pro Provenance'))}
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">ZK / TEE / Hybrid Placement Explorer</h2>
       </div>
       <div id="arch-btns" class="chip-row">{arch_tabs}</div>
@@ -4365,7 +5370,7 @@ def write_all() -> None:
     </section>
     """
     (SITE_ROOT / "stark-zk.html").write_text(
-        shell_html("starks", "STARKs & ZK/TEE", starks_body, ["data/stark_zk_data.js"])
+        shell_html("starks", "STARKs & ZK/TEE", starks_body, ["data/stark_zk_data.js"], backdrop_mode="interference")
     )
 
     # ---------------- 3. SIGNATURES.HTML (Signatures.dc.html) ----------------
@@ -4397,20 +5402,20 @@ def write_all() -> None:
         ("Classical", "#141413"),
     ]
     legend_html = "".join(
-        f'<span style="display:flex;gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:{col}"></span>{E(lbl)}</span>'
+        f'<span style="display:flex;gap:6px;align-items:center"><span class="legend-dot" style="background:{col}"></span>{E(lbl)}</span>'
         for lbl, col in legend_items
     )
 
     signatures_body = f"""
     <section class="page-hero">
       <span class="section-kicker">MODULE 02 · COMPLETE 6-FAMILY POST-QUANTUM SIGNATURE ENCYCLOPEDIA</span>
-      <h1>40 PQ Signature Schemes + Apple M3 Pro Measured Sweeps</h1>
+      <h1>Smaller, faster, or <span class="hero-hl hero-hl--sm">safer</span>?</h1>
       <p>Every major hash-based, lattice (FIPS 204/206 + multi-sig/threshold), multivariate MQ, code-based, MPC-in-the-Head, and isogeny signature compared by public key size, signature bytes, signing/verification latency, stateful traps, and why schemes like MAYO or SQIsign stall on chains.</p>
     </section>
 
     <section class="band" style="border-top:0;padding-top:16px">
       <div class="band-head-title" style="margin-bottom:20px">
-        <span class="section-kicker">2A · LOCAL MEASURED BASELINES (APPLE M3 PRO, 11 CORES, RELEASE+NATIVE) {info_btn('M3 Pro Provenance')} {info_btn('BDS08 State')}</span>
+        {sec_tab('2A', 'LOCAL MEASURED BASELINES (APPLE M3 PRO, 11 CORES, RELEASE+NATIVE)', info_btn('M3 Pro Provenance') + ' ' + info_btn('BDS08 State'))}
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Measured single &amp; N=1,000 batch timings</h2>
       </div>
       <div class="sig-measured-wrap">
@@ -4427,10 +5432,10 @@ def write_all() -> None:
     <section class="band">
       <div class="band-head">
         <div class="band-head-title">
-          <span class="section-kicker">2B · SIZE VS. LATENCY LANDSCAPE {info_btn('Solana 1,232 B MTU')}</span>
+          {sec_tab('2B', 'SIZE VS. LATENCY LANDSCAPE', info_btn('Solana 1,232 B MTU'))}
           <h2>PK + signature footprint vs. single verification latency</h2>
         </div>
-        <p>Shaded band marks Solana's legacy 1,232 B UDP packet limit; only BLS and SQIsign fit natively without Tx v1 (4,096 B). Ringed dots are M3 Pro measurements.</p>
+        <p>Shaded band marks Solana's legacy 1,232 B UDP packet limit; only BLS and SQIsign fit natively without Tx v1 (4,096 B). Ringed dots are M3 Pro measurements (36 schemes with single-verify timings plotted; all 40 in table below).</p>
       </div>
       <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;font:400 12px var(--font-mono);color:var(--ink-soft)">{legend_html}</div>
       <div class="scatter-layout">
@@ -4441,14 +5446,14 @@ def write_all() -> None:
 
     <section class="band band--last">
       <div class="band-head-title" style="margin-bottom:24px">
-        <span class="section-kicker">2C · FILTERABLE SCHEME DATABASE</span>
+        {sec_tab('2C', 'FILTERABLE SCHEME DATABASE')}
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Complete 6-family comparison (40 schemes)</h2>
       </div>
       {render_sig_table_shell(featured=False, show_search=True)}
     </section>
     """
     (SITE_ROOT / "signatures.html").write_text(
-        shell_html("signatures", "PQ Signatures", signatures_body, ["data/signatures_data.js"])
+        shell_html("signatures", "PQ Signatures", signatures_body, ["data/signatures_data.js"], backdrop_mode="avalanche")
     )
 
     # ---------------- 4. CHAINS-IMPACT.HTML (ChainImpact.dc.html) ----------------
@@ -4487,13 +5492,13 @@ def write_all() -> None:
     impact_body = f"""
     <section class="page-hero">
       <span class="section-kicker">MODULE 03 · CROSS-CHAIN NATIVE RESOURCE DOMINO &amp; CONSENSUS IMPACT</span>
-      <h1>How PQ Signatures Domino Through 17 Chains' Native Resources &amp; Network Budgets</h1>
+      <h1>Where every chain <span class="hero-hl hero-hl--sm">breaks</span></h1>
       <p>Replacing 65-byte ECDSA/BLS with kilobyte-scale PQ keys and signatures hits every VM's unique bottleneck: EVM gas &amp; EIP-7623 calldata, Solana CUs &amp; 1,232→4,096 B UDP MTU, Cairo L2 steps, Bitcoin WU, TON 1,023-bit BoC cells, L1 EIP-4844 blob fees, and Cosmos 10 gas/byte.</p>
     </section>
 
     <section class="band" style="border-top:0;padding-top:16px">
       <div class="band-head-title" style="margin-bottom:24px">
-        <span class="section-kicker">3A · END-TO-END FAILURE CASCADE {info_btn('Solana 1,232 B MTU')} {info_btn('TON BoC Cells')} {info_btn('EIP-4844 KZG Blobs')}</span>
+        {sec_tab('3A', 'END-TO-END FAILURE CASCADE', info_btn('Solana 1,232 B MTU') + ' ' + info_btn('TON BoC Cells') + ' ' + info_btn('EIP-4844 KZG Blobs'))}
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Wallet → Wire → VM → Blob DA → Gossip → Disk</h2>
       </div>
       <div class="cascade-spine">{stages_html}</div>
@@ -4501,7 +5506,7 @@ def write_all() -> None:
 
     <section class="band">
       <div class="band-head-title" style="margin-bottom:20px">
-        <span class="section-kicker">3B · INTERACTIVE 17-CHAIN NATIVE RESOURCE WORKBENCH</span>
+        {sec_tab('3B', 'INTERACTIVE 17-CHAIN NATIVE RESOURCE WORKBENCH')}
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Each chain breaks on a different native unit</h2>
       </div>
       <div id="res-chain-btns" class="chip-row">{res_tabs}</div>
@@ -4510,7 +5515,7 @@ def write_all() -> None:
 
     <section class="band band--last">
       <div class="band-head-title" style="margin-bottom:20px">
-        <span class="section-kicker">3C · CONSENSUS BANDWIDTH, STORAGE &amp; FINALITY (10 CHAINS)</span>
+        {sec_tab('3C', 'CONSENSUS BANDWIDTH, STORAGE & FINALITY (10 CHAINS)')}
         <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Validator certificates, TB/yr growth &amp; slot fit</h2>
       </div>
       <div id="net-chain-btns" class="chip-row">{net_tabs}</div>
@@ -4518,7 +5523,7 @@ def write_all() -> None:
     </section>
     """
     (SITE_ROOT / "chains-impact.html").write_text(
-        shell_html("impact", "Chain Impact", impact_body, ["data/chains_impact_data.js"])
+        shell_html("impact", "Chain Impact", impact_body, ["data/chains_impact_data.js"], backdrop_mode="lattice-static")
     )
 
     # ---------------- 5. READINESS.HTML (Readiness.dc.html — Leaderboard FIRST) ----------------
@@ -4545,11 +5550,11 @@ def write_all() -> None:
     readiness_body = f"""
     <section class="page-hero">
       <span class="section-kicker">MODULE 04 · 100-CHAIN POST-QUANTUM READINESS INDEX (50 L1s + 50 L2s)</span>
-      <h1>Top-100 Blockchain Post-Quantum Readiness Index</h1>
+      <h1>Who’s actually <span class="hero-hl hero-hl--sm">ready</span>?</h1>
       <p>Separates each chain's <strong style="font-weight:600">Standalone Stack Score</strong> from its <strong style="font-weight:600">Current Effective Score</strong> (dragged down by parent L1 BLS consensus, canonical ECDSA bridges, BN254 proof wrappers, and EIP-4844 KZG blobs) and <strong style="font-weight:600">What-If PQ L1 Score</strong>.</p>
     </section>
 
-    <section class="summary-tiles" style="margin-bottom:36px">
+    <section class="summary-tiles summary-tiles--shadow" style="margin-bottom:36px">
       <div class="sum-tile"><span class="mono-kicker">50 L1 CHAINS AVG</span><span class="sum-val">{sm['avg_l1_effective']}</span><span class="sum-note">Leaders: QRL (96), Nervos CKB (87), Algorand (69), Bitcoin/NEAR/Stellar (62)</span></div>
       <div class="sum-tile"><span class="mono-kicker">50 L2s STANDALONE AVG</span><span class="sum-val">{sm['avg_l2_standalone']}</span><span class="sum-note">Native AA + STARK VMs lead (Miden 59, Starknet 53)</span></div>
       <div class="sum-tile"><span class="mono-kicker">50 L2s EFFECTIVE AVG {info_btn('L2 Gravity Drag')}</span><span class="sum-val sum-val--orange">{sm['avg_l2_effective']}</span><span class="sum-note">Avg L1 inheritance penalty: −{sm['avg_l1_gravity_drag']} pts</span></div>
@@ -4559,7 +5564,7 @@ def write_all() -> None:
     <section class="band" style="border-top:0;padding-top:16px">
       <div class="band-head">
         <div class="band-head-title">
-          <span class="section-kicker">4A · INTERACTIVE TOP-100 LEADERBOARD</span>
+          {sec_tab('4A', 'INTERACTIVE TOP-100 LEADERBOARD')}
           <h2>Search, filter &amp; sort all 100 audited chains</h2>
         </div>
         <p>Open any row for its 7-dimension breakdown, the L1 penalties it inherits, and its key gaps.</p>
@@ -4569,7 +5574,7 @@ def write_all() -> None:
 
     <section class="band">
       <div class="band-head-title" style="margin-bottom:28px">
-        <span class="section-kicker">4B · METHODOLOGY</span>
+        {sec_tab('4B', 'METHODOLOGY')}
         <h2 style="margin:0;font:500 clamp(26px,3.2vw,40px)/1.05 var(--font-sans);letter-spacing:-0.03em">How every point is awarded</h2>
       </div>
       {render_score_method_html(show_rules_open=True, suffix="-main")}
@@ -4577,7 +5582,7 @@ def write_all() -> None:
 
     <section class="band">
       <div class="band-head-title" style="margin-bottom:28px;max-width:880px">
-        <span class="section-kicker">4C · L2 STACK TRANSITION NOTES · STARKNET, PARADEX (MADARA) &amp; MIDEN</span>
+        {sec_tab('4C', 'L2 STACK TRANSITION NOTES · STARKNET, PARADEX (MADARA) & MIDEN')}
         <h2 style="margin:0;font:500 clamp(26px,3.2vw,40px)/1.05 var(--font-sans);letter-spacing:-0.03em;text-wrap:balance">Constructive migration path for STARK-native L2s</h2>
         <p style="margin:0;font:400 15px/1.55 var(--font-sans);color:var(--ink-soft)">STARK-native rollups (Polygon Miden 59 standalone / 42 effective, Starknet 53 / 36, Paradex 41 / 24) hold the highest L2 stack scores thanks to hash-based FRI verifiers and native Account Abstraction. Reaching full PQ maturity requires completing trie migrations from Pedersen to BLAKE2s, rotating wallet defaults to Falcon-512, upgrading sequencer keys, and resolving Ethereum L1 KZG/BLS settlement inheritance.</p>
       </div>
@@ -4599,7 +5604,7 @@ def write_all() -> None:
     </section>
 
     <section class="band band--last" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
-      <span class="section-kicker">4D · EXPORT DATASET</span>
+      {sec_tab('4D', 'EXPORT DATASET')}
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <a class="btn-outline" href="data/raw/top100_pq_readiness.json" download>top100_pq_readiness.json ↓</a>
         <a class="btn-outline" href="data/raw/starknet_paradex_audit.json" download>starknet_paradex_audit.json ↓</a>
@@ -4607,7 +5612,7 @@ def write_all() -> None:
     </section>
     """
     (SITE_ROOT / "readiness.html").write_text(
-        shell_html("readiness", "Top-100 Readiness", readiness_body, ["data/readiness_data.js"])
+        shell_html("readiness", "Top-100 Readiness", readiness_body, ["data/readiness_data.js"], backdrop_mode="lattice")
     )
 
     # ---------------- 6. PLAYBOOK.HTML (Playbook.dc.html) ----------------
@@ -4628,12 +5633,12 @@ def write_all() -> None:
     playbook_body = f"""
     <section class="page-hero">
       <span class="section-kicker">MODULE 05 · ACTIONABLE ROADMAP &amp; EXPERIMENTAL PROVENANCE</span>
-      <h1>What Users, Protocol Teams &amp; Wallet Builders Can Actually Do Now</h1>
-      <p>Select your role for prioritized actions grounded directly in our measured Apple M3 Pro benchmarks and 100-chain audits, plus downloadable verified raw JSON artifacts. Progress saves automatically in your browser.</p>
+      <h1>What to do before <button type="button" class="hero-hl hero-hl--sm hero-hl--qday" data-info="Q-Day" title="The day a quantum computer runs Shor’s algorithm at scale">Q-day</button></h1>
+      <p>Select your role for prioritized actions grounded directly in our measured Apple M3 Pro benchmarks, 100-chain audits, and the Dec 2026 threat board, plus downloadable verified raw JSON artifacts. Progress saves automatically in your browser.</p>
     </section>
 
     <section class="band" style="border-top:0;padding-top:16px">
-      <span class="section-kicker" style="display:block;margin-bottom:16px">5A · CHOOSE YOUR ROLE</span>
+      <div style="margin-bottom:16px">{sec_tab('5A', 'CHOOSE YOUR ROLE')}</div>
       <div id="pb-role-btns" class="pb-role-grid">{role_btns_html}</div>
       <div id="pb-checklist-box" class="pb-checklist-box"></div>
     </section>
@@ -4641,7 +5646,7 @@ def write_all() -> None:
     <section class="band band--last">
       <div class="sm-grid">
         <div style="display:flex;flex-direction:column;gap:14px">
-          <span class="section-kicker">5B · PROVENANCE &amp; RAW RESEARCH ARTIFACTS {info_btn('M3 Pro Provenance')}</span>
+          {sec_tab('5B', 'PROVENANCE & RAW RESEARCH ARTIFACTS', info_btn('M3 Pro Provenance'))}
           <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Hardware baseline &amp; downloadable datasets</h2>
           <p style="margin:0;font:400 14.5px/1.55 var(--font-sans);color:var(--ink-soft)">{E(am['hardware_baseline'])} running uncontended compiled Rust binaries (<code class="mono">blst 0.3.17</code>, <code class="mono">fips204</code>, <code class="mono">fn-dsa</code>, <code class="mono">fips205</code>, <code class="mono">lemur-rs</code>, <code class="mono">leanVM</code>) paired with primary specification &amp; NIST FIPS 204/205/206 + Round 2/3 data.</p>
         </div>
@@ -4650,7 +5655,7 @@ def write_all() -> None:
     </section>
     """
     (SITE_ROOT / "playbook.html").write_text(
-        shell_html("playbook", "What To Do", playbook_body, ["data/playbook_data.js"])
+        shell_html("playbook", "What To Do", playbook_body, ["data/playbook_data.js"], backdrop_mode="lattice-static")
     )
 
     readme = """# PQ-Ready Research Observatory

@@ -9,9 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body data-page="overview">
+<body data-page="overview" data-backdrop="lattice">
+  <canvas id="pq-backdrop" aria-hidden="true"></canvas>
   <div class="page-shell">
-    <div class="dot-lattice" aria-hidden="true"></div>
     <header class="site-header">
   <div class="header-inner">
     <a class="brand" href="index.html">
@@ -44,17 +44,23 @@
         <a class="mob-nav-row" href="readiness.html"><span>Top-100 Readiness</span><span class="mob-idx">04</span></a>
         <a class="mob-nav-row" href="playbook.html"><span>What To Do</span><span class="mob-idx">05</span></a>
   </nav>
+  <div class="ticker-wrap" aria-label="Post-quantum cryptographic status ticker">
+  <div class="ticker-track">
+    <div class="ticker-run"><span class="tk-hd">VS. SHOR’S ALGORITHM →</span><span class="tk-item"><span class="tk-mark tk-mark--alert">!</span><span class="tk-alert-txt">BN254 · broken classically (EF, Dec 6)</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>ECDSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Ed25519</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>BLS12-381</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>KZG</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Pedersen</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SHA-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>Keccak-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>BLAKE2s</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>FRI / WHIR</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SLH-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>XMSS</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>ML-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>FN-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>Poseidon</span></span></div>
+    <div class="ticker-run" aria-hidden="true"><span class="tk-hd">VS. SHOR’S ALGORITHM →</span><span class="tk-item"><span class="tk-mark tk-mark--alert">!</span><span class="tk-alert-txt">BN254 · broken classically (EF, Dec 6)</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>ECDSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Ed25519</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>BLS12-381</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>KZG</span></span><span class="tk-item"><span class="tk-mark tk-mark--bad">✕</span><span>Pedersen</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SHA-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>Keccak-256</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>BLAKE2s</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>FRI / WHIR</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>SLH-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--ok">✓</span><span>XMSS</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>ML-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>FN-DSA</span></span><span class="tk-item"><span class="tk-mark tk-mark--warn">?</span><span>Poseidon</span></span></div>
+  </div>
+</div>
 </header>
     <main class="main-wrap">
       
     <section class="home-hero">
       <div class="home-hero-copy">
         <div class="hero-tag-row">
-          <span class="orange-pill">Observatory</span>
-          <span>Apple M3 Pro Benchmarks + 100-Chain Audit <button type="button" class="info-btn" data-info="M3 Pro Provenance" aria-label="Explain term: M3 Pro Provenance">i</button></span>
+          <span class="ink-pill">PQ Observatory</span>
+          <span>100 chains · 40 schemes · 1 M3 Pro <button type="button" class="info-btn" data-info="M3 Pro Provenance" aria-label="Explain term: M3 Pro Provenance">i</button></span>
         </div>
-        <h1>The State of Post-Quantum Crypto Readiness Across Chains, Signatures &amp; STARK Aggregation</h1>
-        <p>Can zero-knowledge STARK proofs make PQ consensus faster? What happens to EVM gas, Solana packets, TON cells, Cairo steps, Bitcoin blocks, and L2 blob fees when 65-byte signatures become 1.5–8 KB? And which of the <strong style="font-weight:600">top 100 L1s &amp; L2s</strong> are actually ready? Every number on this site comes directly from verified M3 Pro Rust benchmarks and primary protocol audits.</p>
+        <h1>Who survives <button type="button" class="hero-hl hero-hl--qday" data-info="Q-Day" title="The day a quantum computer runs Shor’s algorithm at scale">Q-day</button>?</h1>
+        <p>65-byte signatures become 1.5–8 KB. We measured what that does to gas, packets, blocks and blobs, and scored the <strong style="font-weight:600;color:var(--ink)">top 100 L1s &amp; L2s</strong> on how ready they are.</p>
         <div class="cta-row">
           <a class="btn-solid" href="#readiness">Search 100 chains →</a>
           <a class="btn-outline" href="playbook.html">Action playbook</a>
@@ -62,8 +68,9 @@
       </div>
 
       <figure class="fig0-card">
+        <span class="fig0-stamp">UP TO 121× HEAVIER</span>
         <figcaption class="fig0-cap">
-          <span>Fig. 0 — Wire footprint per signer</span>
+          <span>Bytes on the wire, per signer</span>
           <span>■ = 64 bytes</span>
         </figcaption>
         <div class="fig0-row" data-label="ECDSA" data-bytes="65">
@@ -115,7 +122,7 @@
       </div>
       <div class="hl-cell">
         <span class="mono-kicker">L2 Gravity Drag <button type="button" class="info-btn" data-info="L2 Gravity Drag" aria-label="Explain term: L2 Gravity Drag">i</button></span>
-        <span class="hl-val">36.38 <span style="color:var(--orange)">→</span> 16.78</span>
+        <span class="hl-val">36.38 <span class="hl-arrow">→</span> 16.78</span>
         <span class="hl-desc">Avg L2 drops −19.6 pts under ETH/BTC L1 inheritance; jumps to 33.82 on PQ L1</span>
       </div>
       <div class="hl-cell">
@@ -125,11 +132,84 @@
       </div>
     </section>
 
+    <section class="threat-board" aria-label="Threat Board Dec 2026">
+      <div class="tb-header">
+        <div class="tb-header-left">
+          <span class="tb-kicker"><span class="pulse-sq" aria-hidden="true"></span>THREAT BOARD · DEC 2026</span>
+          <h2>Q-day isn’t the only clock</h2>
+        </div>
+        <p class="tb-lede">AI-assisted cryptanalysis moved three things this month. Hash-based crypto is still boring, which is the point.</p>
+      </div>
+      <div class="tb-grid">
+        <article class="tb-card">
+          <div class="tb-card-top">
+            <span class="tb-title">BN254</span>
+            <span class="tb-stamp tb-stamp--cooked">COOKED</span>
+          </div>
+          <div class="tb-meter" aria-label="Risk level 4 of 4: COOKED">
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--orange)"></div><span class="tb-meter-lbl">SAFE</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--orange)"></div><span class="tb-meter-lbl">WATCH</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--orange)"></div><span class="tb-meter-lbl">SHAKY</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--orange)"></div><span class="tb-meter-lbl is-active">COOKED</span></div>
+          </div>
+          <p class="tb-lead">Treat as insecure, even against a classical computer.</p>
+          <p class="tb-body">The Ethereum Foundation’s Dec 6 warning hits curve-based SNARKs: Tornado Cash (immutable), RAILGUN, and rollups that wrap proofs in BN254 Groth16/PLONK. Rollups reviewed have backup safeguards; ZKsync is adding a hash-based second proof by year-end.</p>
+          <div class="tb-foot">
+            <span class="tb-do"><b class="tb-do-tag">DO →</b> Stop wrapping STARKs in BN254 Groth16/Plonk; verify FRI or WHIR natively on L1. Filter the index below by ⚠ Pairing.</span>
+            <a class="tb-source" href="https://www.theblock.co/news/ecosystems/2026-12-06-ethereum-foundation-says-widely-used-cryptography-is-weak-urges-tornado-cash-users-to-withdraw-funds-450811" target="_blank" rel="noopener noreferrer">Ethereum Foundation / The Block · Dec 6, 2026 ↗</a>
+          </div>
+        </article>
+
+        <article class="tb-card">
+          <div class="tb-card-top">
+            <span class="tb-title">secp256k1 · BLS12-381</span>
+            <span class="tb-stamp tb-stamp--shaky">SHAKY</span>
+          </div>
+          <div class="tb-meter" aria-label="Risk level 3 of 4: SHAKY">
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--shaky)"></div><span class="tb-meter-lbl">SAFE</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--shaky)"></div><span class="tb-meter-lbl">WATCH</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--shaky)"></div><span class="tb-meter-lbl is-active">SHAKY</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar"></div><span class="tb-meter-lbl">COOKED</span></div>
+          </div>
+          <p class="tb-lead">No longer “unconditionally safe” against AI-assisted attacks.</p>
+          <p class="tb-body">Justin Drake (Dec 3) called for “bunker mode” on large exposed keys and rated BLS12-381 and BN254 as more exposed. He flagged his timing estimates as speculative.</p>
+          <div class="tb-foot">
+            <span class="tb-do"><b class="tb-do-tag">DO →</b> Rotate to a fresh address on every spend; keep public keys off-chain.</span>
+            <a class="tb-source" href="https://www.tokenpost.com/news/technology/67693" target="_blank" rel="noopener noreferrer">Justin Drake / TokenPost · Dec 3, 2026 ↗</a>
+          </div>
+        </article>
+
+        <article class="tb-card">
+          <div class="tb-card-top">
+            <span class="tb-title">Lattices</span>
+            <span class="tb-stamp tb-stamp--watch">?</span>
+          </div>
+          <div class="tb-meter" aria-label="Risk level 2 of 4: WATCH">
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--amber)"></div><span class="tb-meter-lbl">SAFE</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar" style="background:var(--amber)"></div><span class="tb-meter-lbl is-active">WATCH</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar"></div><span class="tb-meter-lbl">SHAKY</span></div>
+            <div class="tb-meter-step"><div class="tb-meter-bar"></div><span class="tb-meter-lbl">COOKED</span></div>
+          </div>
+          <p class="tb-lead">ML-DSA and FN-DSA get a question mark.</p>
+          <p class="tb-body">Anthropic’s Nov 30 papers describe an AI-found quantum attack on structured lattices. Reviewers call it “galactic” at standard sizes and advise no immediate action — lattices remain a question mark, not broken — though ML-DSA and Falcon share the assumption family.</p>
+          <div class="tb-foot">
+            <span class="tb-do"><b class="tb-do-tag">DO →</b> Keep deploying, but hedge with hash-based signatures (SLH-DSA, XMSS).</span>
+            <a class="tb-source" href="https://blog.trailofbits.com/2026/12/01/answering-your-questions-about-anthropics-lattice-cryptography-results/" target="_blank" rel="noopener noreferrer">Anthropic (Nov 30) &amp; Trail of Bits · Dec 1, 2026 ↗</a>
+          </div>
+        </article>
+      </div>
+      <div class="tb-safe-strip">
+        <span class="tb-safe-ok">✓ SAFE</span>
+        <span>SHA-256 · Keccak · BLAKE2s · FRI/WHIR STARKs · SLH-DSA · XMSS</span>
+        <span class="tb-safe-sub">no news is good news</span>
+      </div>
+    </section>
+
     <section id="readiness" class="band" style="border-top:0">
       <div class="band-head">
         <div class="band-head-title">
-          <span class="section-kicker">01 / TOP-100 READINESS INDEX</span>
-          <h2>Which of the top 100 chains are actually ready?</h2>
+          <span class="section-kicker-v2"><span class="sec-tab">01</span><span>READINESS INDEX</span></span>
+          <h2>Who’s actually ready?</h2>
         </div>
         <p>Each chain gets a <strong style="font-weight:600">Standalone Stack Score</strong>, a <strong style="font-weight:600">Current Effective Score</strong> (dragged down by parent L1 BLS consensus, canonical ECDSA bridges, BN254 proof wrappers and EIP-4844 KZG blobs) and a <strong style="font-weight:600">What-If PQ L1 Score</strong>.</p>
       </div>
@@ -264,6 +344,10 @@
         <span class="sand-kicker">OPEN ISSUE · WHAT-IF BELOW STANDALONE</span>
         <p>46 of 50 L2s score 2–4 points lower in What-If than Standalone (e.g. ZKsync Era 52 → 48, Arbitrum One 39 → 37). Only Starknet, Paradex, Polygon Miden and Immutable X hold steady. The published dataset doesn't document this adjustment yet.</p>
       </div>
+      <div class="dark-issue-note">
+        <span class="dark-issue-kicker">⚠ OPEN ISSUE · BN254 IS A TODAY-RISK</span>
+        <p>The rubric gives pairing SNARKs 1/10 as a quantum-only risk. Since Dec 6, 2026 the Ethereum Foundation treats BN254 as insecure classically too, so flagged chains are exposed before Q-day. The rubric hasn’t been reweighted yet.</p>
+      </div>
     </div>
   </div>
 </div>
@@ -278,6 +362,7 @@
         <button type="button" class="seg-btn is-active" data-layer="all">All</button>
         <button type="button" class="seg-btn" data-layer="L1">L1s</button>
         <button type="button" class="seg-btn" data-layer="L2">L2s</button>
+        <button type="button" class="seg-btn" data-layer="risk">⚠ Pairing</button>
       </div>
     </div>
     <div class="ct-controls-right">
@@ -312,10 +397,10 @@
     <section class="band">
       <div class="band-head">
         <div class="band-head-title">
-          <span class="section-kicker">02 / SIGNATURE ENCYCLOPEDIA</span>
-          <h2>40 PQ signatures across 6 families</h2>
+          <span class="section-kicker-v2"><span class="sec-tab">02</span><span>SIGNATURES</span></span>
+          <h2>Smaller, faster, or safer: pick two</h2>
         </div>
-        <p>NIST ML-DSA, FN-DSA, SLH-DSA, Lemur, leanXMSS, MAYO, SQIsign &amp; MPC-in-the-Head — why tiny-sig schemes still hit PK/latency/assumption walls, and HAWK's July 2026 withdrawal.</p>
+        <p>NIST ML-DSA, FN-DSA, SLH-DSA, Lemur, leanXMSS, MAYO, SQIsign &amp; MPC-in-the-Head — hover a row for the verdict, click any scheme for measured timings and adoption.</p>
       </div>
       <div class="sig-table-wrap" id="sig-table" data-featured="1">
   <div class="st-toolbar">
@@ -331,7 +416,7 @@
     <span class="r">Source <button type="button" class="info-btn" data-info="M3 Pro Provenance" aria-label="Explain term: M3 Pro Provenance">i</button></span>
   </div>
   <div id="st-rows" class="st-rows"></div>
-  <div class="st-footnote">┃ 1,232 B = Solana legacy UDP packet limit · orange = over the limit · M3 PRO = measured on Apple M3 Pro, LIT = literature · click any row for adoption &amp; rationale</div>
+  <div class="st-footnote">┃ 1,232 B = Solana legacy UDP packet limit · orange = over the limit · <span class="sig-q-badge sig-q-badge--inline">?</span> lattice under scrutiny · hover for verdict, click for rationale</div>
 </div>
       <div class="section-foot-link"><a href="signatures.html">All schemes &amp; measured benchmarks →</a></div>
     </section>
@@ -339,8 +424,8 @@
     <section class="band">
       <div class="band-head">
         <div class="band-head-title">
-          <span class="section-kicker">03 / RESOURCE DOMINO EFFECTS</span>
-          <h2>How kilobyte signatures cascade through 17 chains</h2>
+          <span class="section-kicker-v2"><span class="sec-tab">03</span><span>CHAIN IMPACT</span></span>
+          <h2>One bigger signature, six things break</h2>
         </div>
         <p>Replacing 65-byte ECDSA/BLS with kilobyte-scale PQ keys and signatures hits every VM's unique bottleneck: EVM gas &amp; EIP-7623 calldata, Solana CUs &amp; MTU, Cairo L2 steps, Bitcoin WU, TON BoC cells, EIP-4844 blob fees, and Cosmos 10 gas/byte.</p>
       </div>
@@ -439,7 +524,7 @@
 
     <section class="band band--last">
       <div class="band-head-title" style="margin-bottom:24px">
-        <span class="section-kicker">04 / WHAT TO DO</span>
+        <span class="section-kicker-v2"><span class="sec-tab">04</span><span>WHAT TO DO</span></span>
         <h2 style="margin:0;font:500 clamp(28px,3.4vw,44px)/1.05 var(--font-sans);letter-spacing:-0.03em">Checklists for every role</h2>
       </div>
       <div class="role-grid-4">
@@ -466,6 +551,13 @@
       <h2 id="tk-title" class="tk-title">Field Guide &amp; Visual Key</h2>
     </div>
     <button type="button" id="tk-close" class="tk-close" aria-label="Close Toolkit">×</button>
+  </div>
+  <div class="tk-pref-bar">
+    <div class="tk-pref-meta">
+      <span class="mono-kicker">CANVAS LAYER</span>
+      <span class="tk-pref-sub">Lattice · Interference · Avalanche</span>
+    </div>
+    <button type="button" id="tk-backdrop-toggle" class="tk-toggle-btn" aria-pressed="true">Math Backdrop: ON</button>
   </div>
   <div class="tk-tabs" role="tablist">
     <button type="button" class="tk-tab is-active" data-tk-tab="visuals" role="tab" aria-selected="true">Visual Key</button>
@@ -522,7 +614,7 @@
     </section>
 
     <section class="tk-pane" data-tk-pane="glossary" hidden>
-      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 14 terms (Shor, XMSS, MTU, FRI…)">
+      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 16 terms (Shor, XMSS, MTU, FRI…)">
       <div id="tk-glossary-list" class="tk-glossary-list"></div>
     </section>
 

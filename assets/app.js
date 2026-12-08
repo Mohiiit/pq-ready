@@ -42,6 +42,10 @@
 
   // ---------------- [i] INFO POPOVER & GLOSSARY DATA ----------------
   const INFO_TOPICS = {
+    "Q-Day": {
+      body: "The milestone when a fault-tolerant quantum computer runs Shor's algorithm at scale—breaking ECDSA, Ed25519, BLS12-381, BN254, and RSA in polynomial time.",
+      why: "Even before Q-day, classical breaks (EF's Dec 6, 2026 BN254 advisory) and long-lived state/key migrations dictate which chains survive cleanly.",
+    },
     "L2 Gravity Drag": {
       body: "Layer-2 rollups inherit the quantum vulnerability of their settlement L1. Even if an L2 runs hash-based STARKs, Shor-broken Ethereum BLS consensus, EIP-4844 KZG blobs, and ECDSA bridges pull its effective score down by up to 22 points.",
       why: "Across 50 L2s, standalone readiness averages 36.38/100, but effective readiness drops to 16.78/100 (-19.6 pts avg).",
@@ -178,7 +182,7 @@
     }
 
     document.addEventListener("click", (ev) => {
-      const btn = ev.target.closest(".info-btn");
+      const btn = ev.target.closest("[data-info]");
       if (btn) {
         ev.preventDefault();
         ev.stopPropagation();
@@ -196,14 +200,270 @@
     window.addEventListener("scroll", () => { if (!pop.hidden) closePop(); }, { passive: true });
   }
 
+  // ---------------- SELECTIVE INTERACTIVE <canvas id="pq-backdrop"> ----------------
+  function initBackdrop() {
+    const cv = document.getElementById("pq-backdrop");
+    if (!cv) return { setEnabled: () => {} };
+    const ctx = cv.getContext("2d");
+    if (!ctx) return { setEnabled: () => {} };
+
+    const mode = document.body.dataset.backdrop || "lattice-static";
+    const STORAGE_KEY = "pq-backdrop";
+    const HEX = "0123456789abcdef";
+    const isCoarsePointer = () =>
+      window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+
+    let enabled = true;
+    try {
+      enabled = localStorage.getItem(STORAGE_KEY) !== "off";
+    } catch (_) {
+      enabled = true;
+    }
+
+    let W = 0, H = 0, mx = -9999, my = -9999;
+    let raf = 0, last = 0, cols = 0, rows = 0, chars = [], heat = new Float32Array(0);
+    let activeLoop = false;
+
+    function drawLattice(interactive) {
+      const B1 = 64, BX = 26, BY = 52;
+      ctx.clearRect(0, 0, W, H);
+      const hasCursor = interactive && mx > -999;
+      const nj = Math.round(my / BY);
+      const ni = Math.round((mx - nj * BX) / B1);
+      const nx = ni * B1 + nj * BX;
+      const ny = nj * BY;
+
+      for (let j = -1; j <= H / BY + 1; j++) {
+        const y = j * BY;
+        for (let x = ((j * BX) % B1) - B1; x < W + B1; x += B1) {
+          let a = 0.14;
+          if (hasCursor) {
+            const d = Math.hypot(x - mx, y - my);
+            if (d < 180) a = 0.14 + (1 - d / 180) * 0.51;
+          }
+          ctx.strokeStyle = `rgba(20,20,19,${a.toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x - 3, y);
+          ctx.lineTo(x + 3, y);
+          ctx.moveTo(x, y - 3);
+          ctx.lineTo(x, y + 3);
+          ctx.stroke();
+        }
+      }
+
+      if (hasCursor) {
+        ctx.strokeStyle = "#FF5A1F";
+        ctx.fillStyle = "#FF5A1F";
+        ctx.lineWidth = 2;
+        const arrow = (x2, y2) => {
+          ctx.beginPath();
+          ctx.moveTo(nx, ny);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+          const an = Math.atan2(y2 - ny, x2 - nx);
+          ctx.beginPath();
+          ctx.moveTo(x2, y2);
+          ctx.lineTo(x2 - 8 * Math.cos(an - 0.4), y2 - 8 * Math.sin(an - 0.4));
+          ctx.lineTo(x2 - 8 * Math.cos(an + 0.4), y2 - 8 * Math.sin(an + 0.4));
+          ctx.fill();
+        };
+        arrow(nx + B1, ny);
+        arrow(nx + BX, ny + BY);
+
+        ctx.setLineDash([3, 4]);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = "#141413";
+        ctx.beginPath();
+        ctx.moveTo(mx, my);
+        ctx.lineTo(nx, ny);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(nx, ny, 7, 0, Math.PI * 2);
+        ctx.strokeStyle = "#FF5A1F";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.font = '500 10px "Geist Mono", monospace';
+        ctx.fillStyle = "#141413";
+        ctx.fillText("closest vector · still hard?", nx + 12, ny - 10);
+      }
+    }
+
+    function drawAvalanche(staticFrame) {
+      ctx.clearRect(0, 0, W, H);
+      ctx.font = '400 12px "Geist Mono", monospace';
+      ctx.textBaseline = "top";
+      if (!staticFrame) {
+        const flips = Math.floor(cols * rows * 0.004);
+        for (let k = 0; k < flips; k++) {
+          chars[(Math.random() * chars.length) | 0] = HEX[(Math.random() * 16) | 0];
+        }
+      }
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c;
+          const x = c * 13;
+          const y = r * 19;
+          if (!staticFrame && mx > -999) {
+            const d = Math.hypot(x - mx, y - my);
+            if (d < 105) {
+              heat[i] = 1;
+              chars[i] = HEX[(Math.random() * 16) | 0];
+            } else {
+              heat[i] *= 0.92;
+            }
+          } else {
+            heat[i] *= 0.92;
+          }
+          ctx.fillStyle =
+            heat[i] > 0.05
+              ? `rgba(255,90,31,${(0.15 + heat[i] * 0.72).toFixed(3)})`
+              : "rgba(20,20,19,0.085)";
+          ctx.fillText(chars[i], x, y);
+        }
+      }
+    }
+
+    function drawInterference(t) {
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(20,20,19,0.075)";
+      const srcA = [W * 0.25 + Math.sin(t * 0.0002) * 80, H * 0.35 + Math.cos(t * 0.00017) * 60];
+      const srcB = mx > -999 ? [mx, my] : [W * 0.78, H * 0.6];
+      const R = Math.hypot(W, H);
+      [srcA, srcB].forEach(([sx, sy]) => {
+        for (let r = 10; r < R; r += 11) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      });
+    }
+
+    function draw(t) {
+      if (!enabled) return;
+      if (mode === "avalanche") drawAvalanche(REDUCED_MOTION() || isCoarsePointer());
+      else if (mode === "interference") drawInterference(t);
+      else if (mode === "lattice") drawLattice(!REDUCED_MOTION() && !isCoarsePointer());
+      else drawLattice(false);
+    }
+
+    function resize() {
+      if (!enabled) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      cv.width = Math.floor(W * dpr);
+      cv.height = Math.floor(H * dpr);
+      cv.style.width = W + "px";
+      cv.style.height = H + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(W / 13);
+      rows = Math.ceil(H / 19);
+      chars = Array.from({ length: cols * rows }, () => HEX[(Math.random() * 16) | 0]);
+      heat = new Float32Array(cols * rows);
+      draw(performance.now());
+    }
+
+    function stopLoop() {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      activeLoop = false;
+    }
+
+    function loop(t) {
+      if (!enabled || document.hidden || REDUCED_MOTION()) {
+        stopLoop();
+        return;
+      }
+      const interval = mode === "avalanche" ? 70 : 33;
+      if (t - last > interval) {
+        draw(t);
+        last = t;
+      }
+      raf = requestAnimationFrame(loop);
+    }
+
+    function startLoopIfNeeded() {
+      stopLoop();
+      if (!enabled || document.hidden || REDUCED_MOTION() || isCoarsePointer()) return;
+      if (mode === "interference" || mode === "avalanche") {
+        activeLoop = true;
+        raf = requestAnimationFrame(loop);
+      }
+    }
+
+    function onPointerMove(ev) {
+      if (!enabled || ev.pointerType === "touch" || REDUCED_MOTION()) return;
+      mx = ev.clientX;
+      my = ev.clientY;
+      if (mode === "lattice") draw(performance.now());
+    }
+
+    function setEnabled(next) {
+      enabled = !!next;
+      try {
+        localStorage.setItem(STORAGE_KEY, enabled ? "on" : "off");
+      } catch (_) {}
+      cv.hidden = !enabled;
+      if (!enabled) {
+        stopLoop();
+        ctx.clearRect(0, 0, W, H);
+      } else {
+        resize();
+        startLoopIfNeeded();
+      }
+    }
+
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopLoop();
+      } else if (enabled && !activeLoop) {
+        startLoopIfNeeded();
+      }
+    });
+
+    cv.hidden = !enabled;
+    if (enabled) {
+      resize();
+      startLoopIfNeeded();
+    }
+
+    return {
+      isEnabled: () => enabled,
+      setEnabled,
+    };
+  }
+
   // ---------------- [? TOOLKIT] DRAWER ----------------
-  function initToolkit() {
+  function initToolkit(backdropCtrl) {
     const drawer = document.getElementById("toolkit-drawer");
     const backdrop = document.getElementById("toolkit-backdrop");
     const closeBtn = document.getElementById("tk-close");
     const glList = document.getElementById("tk-glossary-list");
     const glSearch = document.getElementById("tk-glossary-search");
+    const bdToggle = document.getElementById("tk-backdrop-toggle");
     if (!drawer) return;
+
+    function syncBackdropBtn() {
+      if (!bdToggle || !backdropCtrl) return;
+      const on = backdropCtrl.isEnabled();
+      bdToggle.textContent = on ? "Math Backdrop: ON" : "Math Backdrop: OFF";
+      bdToggle.setAttribute("aria-pressed", String(on));
+    }
+    syncBackdropBtn();
+    bdToggle?.addEventListener("click", () => {
+      if (!backdropCtrl) return;
+      backdropCtrl.setEnabled(!backdropCtrl.isEnabled());
+      syncBackdropBtn();
+    });
 
     function renderGlossary(q = "") {
       if (!glList) return;
@@ -332,7 +592,7 @@
         .map((c, i) => ({ ...c, rank: String(i + 1).padStart(2, "0") }));
       const needle = q.trim().toLowerCase();
       return ranked
-        .filter((c) => layer === "all" || c.layer === layer)
+        .filter((c) => layer === "all" || (layer === "risk" ? !!c.pairing : c.layer === layer))
         .filter((c) => !needle || c.name.toLowerCase().includes(needle) || c.cat.toLowerCase().includes(needle));
     }
 
@@ -372,6 +632,10 @@
           ? c.reasons.map((x) => `<div class="ct-bullet"><span style="color:var(--orange-dark)">▨</span><span>${E(x)}</span></div>`).join("")
           : "";
 
+      const bn254Alert = c.pairing
+        ? `<div class="ct-bn254-alert"><span class="ct-bn254-alert-mark">⚠</span><span>Uses a pairing-based SNARK (scored 1/10). On Dec 6, 2026 the Ethereum Foundation flagged BN254 as insecure even against classical attackers — a today-risk, not only a Q-day risk.</span></div>`
+        : "";
+
       const whatIfFlag =
         c.W < c.S
           ? `<div class="sandstone-note" style="padding:8px 10px"><span style="font-size:12.5px">What-if (${c.W}) is below standalone (${c.S}). The published dataset leaves a −${c.S - c.W} residual gap undocumented.</span></div>`
@@ -398,6 +662,7 @@
             <span class="mono-kicker">From standalone to effective</span>
             <div class="ct-math">${E(mathLine)}</div>
             ${reasonsHtml}
+            ${bn254Alert}
             ${whatIfFlag}
           </div>
           ${
@@ -426,10 +691,13 @@
           const dragTxt = d ? "−" + d : "—";
           const chev = isOpen ? "−" : "+";
           const initVal = isSeen ? String(c.E) : "0";
+          const pairingBadge = c.pairing
+            ? `<span class="ct-pairing-flag" title="Proofs verified with a pairing SNARK (BN254/KZG). EF flagged BN254 as insecure even classically (Dec 6, 2026).">⚠ Pairing</span>`
+            : "";
           return `<div class="ct-row${isSeen ? " is-visible" : ""}${isOpen ? " is-open" : ""}" data-chain="${E(c.name)}" style="--eff-w:${c.E}%;--drag-w:${d}%;--tick-op:1">
-            <div class="ct-row-main" data-toggle-chain="${E(c.name)}">
+            <div class="ct-row-main" data-toggle-chain="${E(c.name)}" role="button" tabindex="0" aria-expanded="${isOpen}">
               <span class="ct-rank">${c.rank}</span>
-              <div class="ct-name-col"><span class="ct-name">${E(c.name)}</span><span class="ct-cat">${E(c.cat)}</span></div>
+              <div class="ct-name-col"><span class="ct-name">${E(c.name)}${pairingBadge}</span><span class="ct-cat">${E(c.cat)}</span></div>
               <div class="ct-bar-track">
                 <div class="ct-bar-eff"></div>
                 <div class="ct-bar-drag"></div>
@@ -441,10 +709,10 @@
               <span class="ct-drag-num${d ? " has-drag" : ""}">${dragTxt}</span>
               <span class="ct-chev">${chev}</span>
             </div>
-            <div class="ct-row-mobile" data-toggle-chain="${E(c.name)}">
+            <div class="ct-row-mobile" data-toggle-chain="${E(c.name)}" role="button" tabindex="0" aria-expanded="${isOpen}">
               <div class="ct-mob-top">
                 <span class="ct-rank">${c.rank}</span>
-                <div class="ct-name-col"><span class="ct-name">${E(c.name)}</span><span class="ct-cat">${E(c.cat)}</span></div>
+                <div class="ct-name-col"><span class="ct-name">${E(c.name)}${pairingBadge}</span><span class="ct-cat">${E(c.cat)}</span></div>
                 <span class="ct-eff-num ${tone}" data-count="${c.E}">${initVal}</span>
                 <span class="ct-chev">${chev}</span>
               </div>
@@ -524,6 +792,15 @@
     rowsHost.addEventListener("click", (ev) => {
       const hit = ev.target.closest("[data-toggle-chain]");
       if (!hit) return;
+      const nm = hit.dataset.toggleChain;
+      openName = openName === nm ? null : nm;
+      render();
+    });
+    rowsHost.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Enter" && ev.key !== " ") return;
+      const hit = ev.target.closest("[data-toggle-chain]");
+      if (!hit) return;
+      ev.preventDefault();
       const nm = hit.dataset.toggleChain;
       openName = openName === nm ? null : nm;
       render();
@@ -638,25 +915,44 @@
         .map((s) => {
           const isOpen = openId === s.id;
           const isSeen = seen.has(s.id) || REDUCED_MOTION();
+          const isBroken = s.status === "Shor-broken" || s.status === "Withdrawn";
           const stCls =
-            s.status === "Shor-broken" || s.status === "Withdrawn" || s.status === "Eliminated"
+            isBroken || s.status === "Eliminated"
               ? "is-bad"
               : s.status.startsWith("FIPS") || s.status.startsWith("SP")
               ? "is-std"
               : "is-res";
+          const isLat = s.fam === "Lattice";
+          const quip =
+            s.status === "Shor-broken"
+              ? "Don't look at me. Shor already did."
+              : s.status === "Withdrawn"
+              ? "Withdrawn July 2026. Move along."
+              : isLat
+              ? "Structured lattice. AI found a (galactic) quantum attack, Nov 30."
+              : s.fam === "Hash-based"
+              ? "Just hashes. Sleeps fine at night."
+              : s.fam === "Multivariate"
+              ? "Small sigs, big keys, young math."
+              : "NIST Round 2. Promising, not battle-tested.";
+          const quipCls = isBroken ? "is-bad" : isLat ? "is-lat" : "is-safe";
+          const latBadge = isLat
+            ? `<span class="sig-q-badge" title="Structured-lattice assumption under fresh scrutiny (Nov 30, 2026)">?</span>`
+            : "";
           const bytesNum = s.bytes ?? s.sig_bytes;
           const barColor = s.fam === "Classical" ? "#141413" : (bytesNum || 0) > 1232 ? "#FF5A1F" : "#1E7A4F";
           const szW = bytesNum != null ? logPct(bytesNum, 100, 100000) : "0%";
           const vfW = s.verify_ms != null ? logPct(s.verify_ms, 0.005, 500) : "0%";
           const bytesTxt = bytesNum != null ? fmtB(bytesNum) : "—";
           const srcTxt = s.src === "M3 PRO" ? "M3 PRO" : "LIT";
-          return `<div class="st-row${isSeen ? " is-visible" : ""}${isOpen ? " is-open" : ""}" data-sig="${E(s.id)}" style="--sz-w:${szW};--vf-w:${vfW}">
+          return `<div class="st-row${isSeen ? " is-visible" : ""}${isOpen ? " is-open" : ""}${isBroken ? " is-bad-scheme" : ""}" data-sig="${E(s.id)}" style="--sz-w:${szW};--vf-w:${vfW}">
             <div class="st-row-main" data-toggle-sig="${E(s.id)}">
               <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
                 <span class="st-name">${E(s.short)}</span>
-                <span class="st-alias">${E(s.alias)}</span>
+                <span class="st-alias st-alias-default">${E(s.alias)}</span>
+                <span class="st-alias-quip ${quipCls}">${E(quip)}</span>
               </div>
-              <span class="st-fam">${E(s.fam)}</span>
+              <span class="st-fam">${E(s.fam)}${latBadge}</span>
               <span class="st-badge ${stCls}">${E(s.status)}</span>
               <div class="st-bar-cell">
                 <div class="st-bar-track">
@@ -675,7 +971,8 @@
               <div class="st-mob-top">
                 <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
                   <span class="st-name" style="font-size:14px">${E(s.short)}</span>
-                  <span class="st-alias" style="font-size:12px">${E(s.fam)} · ${E(s.alias)}</span>
+                  <span class="st-alias st-alias-default" style="font-size:12px">${E(s.fam)} · ${E(s.alias)}</span>
+                  <span class="st-alias-quip ${quipCls}" style="font-size:12px">${E(quip)}</span>
                 </div>
                 <span class="st-badge ${stCls}">${E(s.status)}</span>
               </div>
@@ -877,16 +1174,41 @@
     if (archBtns && archDetail && d.archetypes) {
       function renderArch(id) {
         const a = d.archetypes.find((x) => x.id === id) || d.archetypes[0];
+        const budget = Number(a.budget_hot_ms || 1000);
+        const budgetPct = logPct(budget, 0.1, 100000, 1.5);
         const cards = a.architectures
           .map((m) => {
-            const isPq = String(m.pq_status).toLowerCase().includes("pq");
+            const hot = Number(m.hot_path_ms || 0);
+            const ok = hot <= budget;
+            const tight = ok && hot > budget * 0.3;
+            const stCls = ok ? (tight ? "is-tight" : "is-fits") : "is-breaks";
+            const stTxt = ok ? (tight ? "TIGHT" : "FITS") : "BREAKS";
+            const barCol = ok ? (tight ? "#E9A23B" : "#1E7A4F") : "#FF5A1F";
+            const hw = logPct(Math.max(0.1, hot), 0.1, 100000, 1.5);
+            const pqRaw = String(m.pq_status || "");
+            const isPartial = pqRaw.toLowerCase().includes("partial");
+            const isBroken = pqRaw.toLowerCase().includes("broken");
+            const pqCls = isPartial ? "is-partial" : isBroken ? "is-broken" : "is-full";
+            const pqTxt = isPartial ? "PARTIAL · ECDSA HW ROOT" : pqRaw.toUpperCase();
             return `<div class="arch-card">
-              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap">
                 <strong style="font:600 14.5px/1.25 var(--font-sans)">${E(m.name)}</strong>
-                <span class="st-badge ${isPq ? "is-std" : "is-bad"}">${E(m.pq_status)}</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <span class="status-stamp ${stCls}">${stTxt}</span>
+                  <span class="pq-outline-tag ${pqCls}">${E(pqTxt)}</span>
+                </div>
               </div>
               <div class="mono muted" style="font-size:11.5px">${E(m.placement)}</div>
-              <div class="prover-kv"><span>Hot</span><span>${fmtMs(m.hot_path_ms)}</span></div>
+              <div style="display:flex;flex-direction:column;gap:5px;margin:2px 0">
+                <div style="display:flex;justify-content:space-between;font:400 11px var(--font-mono);color:var(--muted)">
+                  <span>HOT PATH (LOG)</span>
+                  <span style="color:var(--ink);font-weight:600">${fmtMs(m.hot_path_ms)}</span>
+                </div>
+                <div class="arch-hot-track">
+                  <div class="arch-hot-fill" style="width:${hw};background:${barCol}"></div>
+                  <div class="arch-budget-tick" style="left:${budgetPct}" title="Hot budget: ${fmtMs(budget)}"></div>
+                </div>
+              </div>
               <div class="prover-kv"><span>Final</span><span>${fmtMs(m.finality_ms)}</span></div>
               <div class="prover-kv"><span>Wire</span><span>${fmtNum(m.cert_or_block_kb)} KB</span></div>
               <div class="prover-kv"><span>RAM</span><span>${fmtNum(m.peak_ram_mb)} MB</span></div>
@@ -898,7 +1220,7 @@
           .join("");
         archDetail.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px">
           <span class="mono" style="font-size:12px">${E(a.subtitle)} · N=${a.n.toLocaleString()}, k=${a.k.toLocaleString()}</span>
-          <span class="mono muted" style="font-size:12px">Hot budget ${a.budget_hot_ms.toLocaleString()} ms · Slot budget ${a.budget_slot_ms.toLocaleString()} ms</span>
+          <span class="mono muted" style="font-size:12px">Hot budget ${a.budget_hot_ms.toLocaleString()} ms (┃) · Slot budget ${a.budget_slot_ms.toLocaleString()} ms</span>
         </div>
         <div class="arch-grid">${cards}</div>`;
       }
@@ -1066,26 +1388,56 @@
     // 3C: 10-chain Network Implications Explorer
     const netBtns = document.getElementById("net-chain-btns");
     const netDetail = document.getElementById("net-chain-detail");
-    const SCHED_LABELS = { fits: "Fits", tight: "Tight", breaks: "Over Budget" };
+    const SCHED_LABELS = { fits: "FITS", tight: "TIGHT", breaks: "BREAKS" };
 
     function renderNetChain(nid) {
       const n = d.network_chains.find((x) => x.id === nid) || d.network_chains[0];
+      const recT = String(n.recommended_trustless_pq || "").toLowerCase();
+      const recH = String(n.recommended_hybrid || "").toLowerCase();
       const rows = n.methods
-        .filter((m) => m.applicable !== false)
         .map((m) => {
+          const lblLower = String(m.label || "").toLowerCase();
+          const isTrustless =
+            (recT.includes("leanvm") && lblLower.includes("leanvm")) ||
+            (recT.includes("two-track") && lblLower.includes("two-track")) ||
+            (recT.includes("lemur") && lblLower.includes("lemur")) ||
+            (recT.includes("falcon") && lblLower.includes("raw falcon") && !recT.includes("two-track"));
+          const isHybrid =
+            (recH.includes("zk + tee") && lblLower.includes("zk + tee")) ||
+            (recH.includes("multi-tee") && lblLower.includes("multi-tee"));
+          const mark = isTrustless ? "★ " : isHybrid ? "◆ " : "";
+          const rowCls = isTrustless ? "net-row-trustless" : "";
+
+          if (m.applicable === false) {
+            return `<tr class="${rowCls}">
+              <td>
+                <div style="font:600 13px var(--font-mono)">${mark}${E(m.label)}</div>
+                <div style="font:400 11.5px var(--font-sans);color:var(--muted)">${E(m.note || "")}</div>
+              </td>
+              <td colspan="5" class="mono muted" style="font-size:12px">N/A · ${E(m.na_reason || "Not applicable at this validator count")}</td>
+              <td style="font:400 12px var(--font-sans)">${E(m.pq_rating || "")}</td>
+            </tr>`;
+          }
+
           const st = m.schedule_status || "fits";
-          const stCls = st === "fits" ? "is-std" : st === "tight" ? "is-res" : "is-bad";
-          return `<tr>
+          const stCls = st === "fits" ? "is-fits" : st === "tight" ? "is-tight" : "is-breaks";
+          const pqStr = String(m.pq_rating || "");
+          const pqCol = pqStr.toLowerCase().includes("broken")
+            ? "var(--orange-dark)"
+            : pqStr.toLowerCase().includes("partial")
+            ? "var(--amber-text)"
+            : "var(--emerald)";
+          return `<tr class="${rowCls}">
             <td>
-              <div style="font:600 13px var(--font-mono)">${E(m.label)}</div>
+              <div style="font:600 13px var(--font-mono)">${mark}${E(m.label)}</div>
               <div style="font:400 11.5px var(--font-sans);color:var(--muted)">${E(m.note || "")}</div>
             </td>
             <td class="mono r">${fmtB(m.cert_bytes)} <span class="muted">(${fmtNum(m.vs_today_cert_x)}×)</span></td>
             <td class="mono r">${fmtNum(m.node_bw_tb_year)} TB/yr</td>
             <td class="mono r">${fmtNum(m.raw_cert_storage_gb_year)} GB/yr</td>
             <td class="mono r">${fmtMs(m.hot_path_ms)} <span class="muted">(${fmtNum(m.hot_pct_of_budget)}%)</span></td>
-            <td><span class="st-badge ${stCls}">${E(SCHED_LABELS[st] || st)}</span></td>
-            <td style="font:400 12px var(--font-sans)">${E(m.pq_rating || "")}</td>
+            <td><span class="status-stamp ${stCls}">${E(SCHED_LABELS[st] || st)}</span></td>
+            <td style="font:500 12px var(--font-sans);color:${pqCol}">${E(pqStr)}</td>
           </tr>`;
         })
         .join("");
@@ -1094,6 +1446,10 @@
         <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">
           <h3 style="margin:0;font:600 22px var(--font-sans)">${E(n.name)} <span class="mono muted" style="font-size:13px">(${n.n.toLocaleString()} validators · k=${n.k.toLocaleString()})</span></h3>
           <span class="mono muted" style="font-size:12px">${E(n.budget_label)} · Today: ${E(n.today_scheme)}</span>
+        </div>
+        <div class="wb-pick-row">
+          <span class="wb-pick-trustless">★ TRUSTLESS PICK · ${E(n.recommended_trustless_pq)}</span>
+          <span class="wb-pick-hybrid">◆ HYBRID PICK · ${E(n.recommended_hybrid)}</span>
         </div>
         <div class="wb-summary-grid">
           <div class="wb-stat"><span class="mono-kicker">Recommended Trustless PQ</span><span style="font:500 13.5px/1.4 var(--font-sans)">${E(n.recommended_trustless_pq)}</span></div>
@@ -1228,9 +1584,10 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    const backdropCtrl = initBackdrop();
     initHeader();
     initInfoPopovers();
-    initToolkit();
+    initToolkit(backdropCtrl);
     initScoreMethods();
 
     const page = document.body.dataset.page;
