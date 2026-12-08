@@ -1,0 +1,1035 @@
+{
+  "schema_version": "1.0",
+  "smoke_mode": false,
+  "arch": "aarch64",
+  "os": "macos",
+  "rayon_threads": 11,
+  "batch_sizes": [
+    21,
+    84,
+    100,
+    126,
+    180,
+    512,
+    850,
+    1000,
+    1024
+  ],
+  "crates": {
+    "blst": "0.3.17",
+    "fips204": "0.5.0",
+    "fn_dsa": "0.4.0",
+    "fips205": "0.5.0",
+    "rayon": "1.12.0"
+  },
+  "schemes": [
+    {
+      "name": "bls12_381_min_pk",
+      "family": "BLS12-381",
+      "crate_name": "blst",
+      "supports_aggregation": true,
+      "pool_size": 1024,
+      "sizes": {
+        "pk_bytes": 48,
+        "sk_bytes": 32,
+        "sig_bytes": 96,
+        "agg_bytes": 96
+      },
+      "per_op": {
+        "keygen_ns": 65824.02912621359,
+        "sign_ns": 237270.17610062892,
+        "verify_1_ns": 727207.5555555555
+      },
+      "correctness": {
+        "valid_tested": 1042,
+        "valid_passed": 1042,
+        "tampered_tested": 29,
+        "tampered_false_accepts": 0,
+        "all_passed": true
+      },
+      "batches": [
+        {
+          "n": 21,
+          "total_sig_bytes": 96,
+          "total_pk_bytes": 1008,
+          "verify_1t_ns": 732872.7678571428,
+          "verify_rayon_ns": 738288.5283018869,
+          "bls_aggregate_sigs_1t_ns": 19921.90428571429,
+          "bls_aggregate_sigs_rayon_ns": 36510.97323943662,
+          "bls_agg_plus_verify_1t_ns": 752794.6721428571,
+          "bls_agg_plus_verify_rayon_ns": 774799.5015413235
+        },
+        {
+          "n": 84,
+          "total_sig_bytes": 96,
+          "total_pk_bytes": 4032,
+          "verify_1t_ns": 755138.888888889,
+          "verify_rayon_ns": 783534.5744680851,
+          "bls_aggregate_sigs_1t_ns": 74845.65297741273,
+          "bls_aggregate_sigs_rayon_ns": 70998.47175141243,
+          "bls_agg_plus_verify_1t_ns": 829984.5418663017,
+          "bls_agg_plus_verify_rayon_ns": 854533.0462194975
+        },
+        {
+          "n": 100,
+          "total_sig_bytes": 96,
+          "total_pk_bytes": 4800,
+          "verify_1t_ns": 760956.0185185185,
+          "verify_rayon_ns": 795119.7916666666,
+          "bls_aggregate_sigs_1t_ns": 89048.26748971193,
+          "bls_aggregate_sigs_rayon_ns": 76052.3738317757,
+          "bls_agg_plus_verify_1t_ns": 850004.2860082304,
+          "bls_agg_plus_verify_rayon_ns": 871172.1654984424
+        },
+        {
+          "n": 126,
+          "total_sig_bytes": 96,
+          "total_pk_bytes": 6048,
+          "verify_1t_ns": 770937.4999999999,
+          "verify_rayon_ns": 795894.9130434783,
+          "bls_aggregate_sigs_1t_ns": 110914.84020618556,
+          "bls_aggregate_sigs_rayon_ns": 75108.2974137931,
+          "bls_agg_plus_verify_1t_ns": 881852.3402061855,
+          "bls_agg_plus_verify_rayon_ns": 871003.2104572714
+        },
+        {
+          "n": 180,
+          "total_sig_bytes": 96,
+          "total_pk_bytes": 8640,
+          "verify_1t_ns": 789127.4038461539,
+          "verify_rayon_ns": 804205.6086956521,
+          "bls_aggregate_sigs_1t_ns": 158409.64468864468,
+          "bls_aggregate_sigs_rayon_ns": 84936.1206225681,
+          "bls_agg_plus_verify_1t_ns": 947537.0485347986,
+          "bls_agg_plus_verify_rayon_ns": 889141.7293182202
+        },
+        {
+          "n": 512,
+          "total_sig_bytes": 96,
+          "total_pk_bytes": 24576,
+          "verify_1t_ns": 906690.7555555556,
+          "verify_rayon_ns": 839241.6666666666,
+          "bls_aggregate_sigs_1t_ns": 448814.8636363636,
+          "bls_aggregate_sigs_rayon_ns": 177883.53278688528,
+          "bls_agg_plus_verify_1t_ns": 1355505.6191919192,
+          "bls_agg_plus_verify_rayon_ns": 1017125.1994535519
+        },
+        {
+          "n": 850,
+          "total_sig_bytes": 96,
+          "total_pk_bytes": 40800,
+          "verify_1t_ns": 1026647.925,
+          "verify_rayon_ns": 876840.9090909091,
+          "bls_aggregate_sigs_1t_ns": 741997.7272727273,
+          "bls_aggregate_sigs_rayon_ns": 253835.50746268657,
+          "bls_agg_plus_verify_1t_ns": 1768645.6522727273,
+          "bls_agg_plus_verify_rayon_ns": 1130676.4165535956
+        },
+        {
+          "n": 1000,
+          "total_sig_bytes": 96,
+          "total_pk_bytes": 48000,
+          "verify_1t_ns": 1079306.3243243243,
+          "verify_rayon_ns": 889027.7857142857,
+          "bls_aggregate_sigs_1t_ns": 879928.6888888888,
+          "bls_aggregate_sigs_rayon_ns": 279577.1028037383,
+          "bls_agg_plus_verify_1t_ns": 1959235.013213213,
+          "bls_agg_plus_verify_rayon_ns": 1168604.888518024
+        },
+        {
+          "n": 1024,
+          "total_sig_bytes": 96,
+          "total_pk_bytes": 49152,
+          "verify_1t_ns": 1087917.8108108107,
+          "verify_rayon_ns": 892343.512195122,
+          "bls_aggregate_sigs_1t_ns": 896409.2666666667,
+          "bls_aggregate_sigs_rayon_ns": 284775.6696428572,
+          "bls_agg_plus_verify_1t_ns": 1984327.0774774775,
+          "bls_agg_plus_verify_rayon_ns": 1177119.1818379792
+        }
+      ]
+    },
+    {
+      "name": "bls12_381_min_sig",
+      "family": "BLS12-381",
+      "crate_name": "blst",
+      "supports_aggregation": true,
+      "pool_size": 1024,
+      "sizes": {
+        "pk_bytes": 96,
+        "sk_bytes": 32,
+        "sig_bytes": 48,
+        "agg_bytes": 48
+      },
+      "per_op": {
+        "keygen_ns": 118903.06886227545,
+        "sign_ns": 104081.35474860335,
+        "verify_1_ns": 631694.2307692308
+      },
+      "correctness": {
+        "valid_tested": 1042,
+        "valid_passed": 1042,
+        "tampered_tested": 29,
+        "tampered_false_accepts": 0,
+        "all_passed": true
+      },
+      "batches": [
+        {
+          "n": 21,
+          "total_sig_bytes": 48,
+          "total_pk_bytes": 2016,
+          "verify_1t_ns": 653189.8253968254,
+          "verify_rayon_ns": 646563.948275862,
+          "bls_aggregate_sigs_1t_ns": 9034.074459974587,
+          "bls_aggregate_sigs_rayon_ns": 24936.834983498353,
+          "bls_agg_plus_verify_1t_ns": 662223.8998568,
+          "bls_agg_plus_verify_rayon_ns": 671500.7832593604
+        },
+        {
+          "n": 84,
+          "total_sig_bytes": 48,
+          "total_pk_bytes": 8064,
+          "verify_1t_ns": 710091.948275862,
+          "verify_rayon_ns": 708031.4528301887,
+          "bls_aggregate_sigs_1t_ns": 31066.647560030986,
+          "bls_aggregate_sigs_rayon_ns": 40337.422897196266,
+          "bls_agg_plus_verify_1t_ns": 741158.5958358931,
+          "bls_agg_plus_verify_rayon_ns": 748368.8757273849
+        },
+        {
+          "n": 100,
+          "total_sig_bytes": 48,
+          "total_pk_bytes": 9600,
+          "verify_1t_ns": 720080.9423076923,
+          "verify_rayon_ns": 724194.1886792452,
+          "bls_aggregate_sigs_1t_ns": 36563.19479166667,
+          "bls_aggregate_sigs_rayon_ns": 40423.69019607843,
+          "bls_agg_plus_verify_1t_ns": 756644.137099359,
+          "bls_agg_plus_verify_rayon_ns": 764617.8788753236
+        },
+        {
+          "n": 126,
+          "total_sig_bytes": 48,
+          "total_pk_bytes": 12096,
+          "verify_1t_ns": 743430.5555555555,
+          "verify_rayon_ns": 735302.0961538461,
+          "bls_aggregate_sigs_1t_ns": 45695.342403628114,
+          "bls_aggregate_sigs_rayon_ns": 41089.852607709756,
+          "bls_agg_plus_verify_1t_ns": 789125.8979591837,
+          "bls_agg_plus_verify_rayon_ns": 776391.9487615558
+        },
+        {
+          "n": 180,
+          "total_sig_bytes": 48,
+          "total_pk_bytes": 17280,
+          "verify_1t_ns": 793256.4038461538,
+          "verify_rayon_ns": 747733.6470588235,
+          "bls_aggregate_sigs_1t_ns": 64371.507485029935,
+          "bls_aggregate_sigs_rayon_ns": 44048.79032258065,
+          "bls_agg_plus_verify_1t_ns": 857627.9113311837,
+          "bls_agg_plus_verify_rayon_ns": 791782.4373814041
+        },
+        {
+          "n": 512,
+          "total_sig_bytes": 48,
+          "total_pk_bytes": 49152,
+          "verify_1t_ns": 1082090.4571428571,
+          "verify_rayon_ns": 845900.3695652173,
+          "bls_aggregate_sigs_1t_ns": 180554.1666666667,
+          "bls_aggregate_sigs_rayon_ns": 77020.47766323024,
+          "bls_agg_plus_verify_1t_ns": 1262644.6238095239,
+          "bls_agg_plus_verify_rayon_ns": 922920.8472284476
+        },
+        {
+          "n": 850,
+          "total_sig_bytes": 48,
+          "total_pk_bytes": 81600,
+          "verify_1t_ns": 1382592.25,
+          "verify_rayon_ns": 909307.275,
+          "bls_aggregate_sigs_1t_ns": 297228.2196969697,
+          "bls_aggregate_sigs_rayon_ns": 114943.00471698113,
+          "bls_agg_plus_verify_1t_ns": 1679820.4696969697,
+          "bls_agg_plus_verify_rayon_ns": 1024250.2797169811
+        },
+        {
+          "n": 1000,
+          "total_sig_bytes": 48,
+          "total_pk_bytes": 96000,
+          "verify_1t_ns": 1511721.1538461538,
+          "verify_rayon_ns": 938865.3846153846,
+          "bls_aggregate_sigs_1t_ns": 350938.7652173913,
+          "bls_aggregate_sigs_rayon_ns": 134081.58638743457,
+          "bls_agg_plus_verify_1t_ns": 1862659.919063545,
+          "bls_agg_plus_verify_rayon_ns": 1072946.9710028192
+        },
+        {
+          "n": 1024,
+          "total_sig_bytes": 48,
+          "total_pk_bytes": 98304,
+          "verify_1t_ns": 1538594.5384615385,
+          "verify_rayon_ns": 952891.4473684211,
+          "bls_aggregate_sigs_1t_ns": 357922.61607142864,
+          "bls_aggregate_sigs_rayon_ns": 139012.5,
+          "bls_agg_plus_verify_1t_ns": 1896517.1545329671,
+          "bls_agg_plus_verify_rayon_ns": 1091903.9473684211
+        }
+      ]
+    },
+    {
+      "name": "ml_dsa_44",
+      "family": "ML-DSA",
+      "crate_name": "fips204",
+      "supports_aggregation": false,
+      "pool_size": 1024,
+      "sizes": {
+        "pk_bytes": 1312,
+        "sk_bytes": 2560,
+        "sig_bytes": 2420,
+        "agg_bytes": null
+      },
+      "per_op": {
+        "keygen_ns": 63782.23922413793,
+        "sign_ns": 164926.13184584177,
+        "verify_1_ns": 42933.74270557029
+      },
+      "correctness": {
+        "valid_tested": 1042,
+        "valid_passed": 1042,
+        "tampered_tested": 1106,
+        "tampered_false_accepts": 0,
+        "all_passed": true
+      },
+      "batches": [
+        {
+          "n": 21,
+          "total_sig_bytes": 50820,
+          "total_pk_bytes": 27552,
+          "verify_1t_ns": 902205.7291666667,
+          "verify_rayon_ns": 224299.44666666668,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 84,
+          "total_sig_bytes": 203280,
+          "total_pk_bytes": 110208,
+          "verify_1t_ns": 3631257.636363636,
+          "verify_rayon_ns": 637658.7301587302,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 100,
+          "total_sig_bytes": 242000,
+          "total_pk_bytes": 131200,
+          "verify_1t_ns": 4316504.2,
+          "verify_rayon_ns": 753333.3333333334,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 126,
+          "total_sig_bytes": 304920,
+          "total_pk_bytes": 165312,
+          "verify_1t_ns": 5430317.625,
+          "verify_rayon_ns": 917222.65625,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 180,
+          "total_sig_bytes": 435600,
+          "total_pk_bytes": 236160,
+          "verify_1t_ns": 7756118.166666667,
+          "verify_rayon_ns": 1246893.25,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 512,
+          "total_sig_bytes": 1239040,
+          "total_pk_bytes": 671744,
+          "verify_1t_ns": 22129437.5,
+          "verify_rayon_ns": 3396246.5,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 850,
+          "total_sig_bytes": 2057000,
+          "total_pk_bytes": 1115200,
+          "verify_1t_ns": 36714875.0,
+          "verify_rayon_ns": 5726604.25,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 1000,
+          "total_sig_bytes": 2420000,
+          "total_pk_bytes": 1312000,
+          "verify_1t_ns": 43983125.0,
+          "verify_rayon_ns": 6744402.833333333,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 1024,
+          "total_sig_bytes": 2478080,
+          "total_pk_bytes": 1343488,
+          "verify_1t_ns": 44504042.0,
+          "verify_rayon_ns": 6621553.571428572,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        }
+      ]
+    },
+    {
+      "name": "ml_dsa_65",
+      "family": "ML-DSA",
+      "crate_name": "fips204",
+      "supports_aggregation": false,
+      "pool_size": 1024,
+      "sizes": {
+        "pk_bytes": 1952,
+        "sk_bytes": 4032,
+        "sig_bytes": 3309,
+        "agg_bytes": null
+      },
+      "per_op": {
+        "keygen_ns": 112110.81754385965,
+        "sign_ns": 279319.7090909091,
+        "verify_1_ns": 70135.64666666665
+      },
+      "correctness": {
+        "valid_tested": 1042,
+        "valid_passed": 1042,
+        "tampered_tested": 1106,
+        "tampered_false_accepts": 0,
+        "all_passed": true
+      },
+      "batches": [
+        {
+          "n": 21,
+          "total_sig_bytes": 69489,
+          "total_pk_bytes": 40992,
+          "verify_1t_ns": 1484613.0714285714,
+          "verify_rayon_ns": 325181.8181818182,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 84,
+          "total_sig_bytes": 277956,
+          "total_pk_bytes": 163968,
+          "verify_1t_ns": 5964738.0,
+          "verify_rayon_ns": 984791.6571428571,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 100,
+          "total_sig_bytes": 330900,
+          "total_pk_bytes": 195200,
+          "verify_1t_ns": 7042798.666666667,
+          "verify_rayon_ns": 1134480.9714285715,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 126,
+          "total_sig_bytes": 416934,
+          "total_pk_bytes": 245952,
+          "verify_1t_ns": 8801449.999999998,
+          "verify_rayon_ns": 1386064.1153846155,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 180,
+          "total_sig_bytes": 595620,
+          "total_pk_bytes": 351360,
+          "verify_1t_ns": 12590302.0,
+          "verify_rayon_ns": 1924644.8571428573,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 512,
+          "total_sig_bytes": 1694208,
+          "total_pk_bytes": 999424,
+          "verify_1t_ns": 36207229.0,
+          "verify_rayon_ns": 5327609.375,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 850,
+          "total_sig_bytes": 2812650,
+          "total_pk_bytes": 1659200,
+          "verify_1t_ns": 60493916.0,
+          "verify_rayon_ns": 8965525.0,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 1000,
+          "total_sig_bytes": 3309000,
+          "total_pk_bytes": 1952000,
+          "verify_1t_ns": 71063708.0,
+          "verify_rayon_ns": 10611822.75,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 1024,
+          "total_sig_bytes": 3388416,
+          "total_pk_bytes": 1998848,
+          "verify_1t_ns": 72645709.0,
+          "verify_rayon_ns": 10805875.0,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        }
+      ]
+    },
+    {
+      "name": "fn_dsa_512",
+      "family": "FN-DSA",
+      "crate_name": "fn-dsa",
+      "supports_aggregation": false,
+      "pool_size": 1024,
+      "sizes": {
+        "pk_bytes": 897,
+        "sk_bytes": 1345,
+        "sig_bytes": 666,
+        "agg_bytes": null
+      },
+      "per_op": {
+        "keygen_ns": 2709225.5294117643,
+        "sign_ns": 120032.26524390244,
+        "verify_1_ns": 12400.638917793964
+      },
+      "correctness": {
+        "valid_tested": 1042,
+        "valid_passed": 1042,
+        "tampered_tested": 1106,
+        "tampered_false_accepts": 0,
+        "all_passed": true
+      },
+      "batches": [
+        {
+          "n": 21,
+          "total_sig_bytes": 13986,
+          "total_pk_bytes": 18837,
+          "verify_1t_ns": 256523.89705882352,
+          "verify_rayon_ns": 90173.00380228137,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 84,
+          "total_sig_bytes": 55944,
+          "total_pk_bytes": 75348,
+          "verify_1t_ns": 1036027.7692307692,
+          "verify_rayon_ns": 212550.05369127516,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 100,
+          "total_sig_bytes": 66600,
+          "total_pk_bytes": 89700,
+          "verify_1t_ns": 1230731.0606060605,
+          "verify_rayon_ns": 237815.26573426576,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 126,
+          "total_sig_bytes": 83916,
+          "total_pk_bytes": 113022,
+          "verify_1t_ns": 1556016.0384615385,
+          "verify_rayon_ns": 288331.25,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 180,
+          "total_sig_bytes": 119880,
+          "total_pk_bytes": 161460,
+          "verify_1t_ns": 2223534.722222222,
+          "verify_rayon_ns": 389227.17808219173,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 512,
+          "total_sig_bytes": 340992,
+          "total_pk_bytes": 459264,
+          "verify_1t_ns": 6378202.428571429,
+          "verify_rayon_ns": 1025586.1,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 850,
+          "total_sig_bytes": 566100,
+          "total_pk_bytes": 762450,
+          "verify_1t_ns": 10762468.75,
+          "verify_rayon_ns": 1722204.8333333333,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 1000,
+          "total_sig_bytes": 666000,
+          "total_pk_bytes": 897000,
+          "verify_1t_ns": 12680125.0,
+          "verify_rayon_ns": 1993476.1904761905,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 1024,
+          "total_sig_bytes": 681984,
+          "total_pk_bytes": 918528,
+          "verify_1t_ns": 12987979.25,
+          "verify_rayon_ns": 2031433.3,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        }
+      ]
+    },
+    {
+      "name": "fn_dsa_1024",
+      "family": "FN-DSA",
+      "crate_name": "fn-dsa",
+      "supports_aggregation": false,
+      "pool_size": 1024,
+      "sizes": {
+        "pk_bytes": 1793,
+        "sk_bytes": 2369,
+        "sig_bytes": 1280,
+        "agg_bytes": null
+      },
+      "per_op": {
+        "keygen_ns": 10161562.5,
+        "sign_ns": 237713.44785276076,
+        "verify_1_ns": 23568.85157699443
+      },
+      "correctness": {
+        "valid_tested": 1042,
+        "valid_passed": 1042,
+        "tampered_tested": 1106,
+        "tampered_false_accepts": 0,
+        "all_passed": true
+      },
+      "batches": [
+        {
+          "n": 21,
+          "total_sig_bytes": 26880,
+          "total_pk_bytes": 37653,
+          "verify_1t_ns": 510287.97468354425,
+          "verify_rayon_ns": 146364.89898989897,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 84,
+          "total_sig_bytes": 107520,
+          "total_pk_bytes": 150612,
+          "verify_1t_ns": 2043396.8947368418,
+          "verify_rayon_ns": 370867.86842105264,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 100,
+          "total_sig_bytes": 128000,
+          "total_pk_bytes": 179300,
+          "verify_1t_ns": 2451948.529411765,
+          "verify_rayon_ns": 448821.81578947377,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 126,
+          "total_sig_bytes": 161280,
+          "total_pk_bytes": 225918,
+          "verify_1t_ns": 3095913.4615384615,
+          "verify_rayon_ns": 534337.6176470588,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 180,
+          "total_sig_bytes": 230400,
+          "total_pk_bytes": 322740,
+          "verify_1t_ns": 4439768.555555556,
+          "verify_rayon_ns": 743941.3265306123,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 512,
+          "total_sig_bytes": 655360,
+          "total_pk_bytes": 918016,
+          "verify_1t_ns": 12708375.0,
+          "verify_rayon_ns": 2342467.923076923,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 850,
+          "total_sig_bytes": 1088000,
+          "total_pk_bytes": 1524050,
+          "verify_1t_ns": 21170645.5,
+          "verify_rayon_ns": 3235291.666666666,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 1000,
+          "total_sig_bytes": 1280000,
+          "total_pk_bytes": 1793000,
+          "verify_1t_ns": 24845562.5,
+          "verify_rayon_ns": 3761700.7272727275,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 1024,
+          "total_sig_bytes": 1310720,
+          "total_pk_bytes": 1836032,
+          "verify_1t_ns": 25442646.0,
+          "verify_rayon_ns": 3959783.3000000003,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        }
+      ]
+    },
+    {
+      "name": "slh_dsa_sha2_128s",
+      "family": "SLH-DSA",
+      "crate_name": "fips205",
+      "supports_aggregation": false,
+      "pool_size": 22,
+      "sizes": {
+        "pk_bytes": 32,
+        "sk_bytes": 64,
+        "sig_bytes": 7856,
+        "agg_bytes": null
+      },
+      "per_op": {
+        "keygen_ns": 80548250.0,
+        "sign_ns": 615175917.0,
+        "verify_1_ns": 633028.8461538461
+      },
+      "correctness": {
+        "valid_tested": 40,
+        "valid_passed": 40,
+        "tampered_tested": 42,
+        "tampered_false_accepts": 0,
+        "all_passed": true
+      },
+      "batches": [
+        {
+          "n": 21,
+          "total_sig_bytes": 164976,
+          "total_pk_bytes": 672,
+          "verify_1t_ns": 12734791.75,
+          "verify_rayon_ns": 2109855.3529411764,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 84,
+          "total_sig_bytes": 659904,
+          "total_pk_bytes": 2688,
+          "verify_1t_ns": 51095209.0,
+          "verify_rayon_ns": 7450041.666666666,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 100,
+          "total_sig_bytes": 785600,
+          "total_pk_bytes": 3200,
+          "verify_1t_ns": 60747375.0,
+          "verify_rayon_ns": 8866575.0,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 126,
+          "total_sig_bytes": 989856,
+          "total_pk_bytes": 4032,
+          "verify_1t_ns": 76875083.0,
+          "verify_rayon_ns": 11195354.0,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 180,
+          "total_sig_bytes": 1414080,
+          "total_pk_bytes": 5760,
+          "verify_1t_ns": 109119416.0,
+          "verify_rayon_ns": 15680333.333333334,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 512,
+          "total_sig_bytes": 4022272,
+          "total_pk_bytes": 16384,
+          "verify_1t_ns": 307900542.0,
+          "verify_rayon_ns": 45031292.0,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 850,
+          "total_sig_bytes": 6677600,
+          "total_pk_bytes": 27200,
+          "verify_1t_ns": 512745250.00000006,
+          "verify_rayon_ns": 71619208.0,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 1000,
+          "total_sig_bytes": 7856000,
+          "total_pk_bytes": 32000,
+          "verify_1t_ns": 607647208.0,
+          "verify_rayon_ns": 85360500.0,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 1024,
+          "total_sig_bytes": 8044544,
+          "total_pk_bytes": 32768,
+          "verify_1t_ns": 624702417.0,
+          "verify_rayon_ns": 88209208.0,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        }
+      ]
+    },
+    {
+      "name": "slh_dsa_sha2_128f",
+      "family": "SLH-DSA",
+      "crate_name": "fips205",
+      "supports_aggregation": false,
+      "pool_size": 128,
+      "sizes": {
+        "pk_bytes": 32,
+        "sk_bytes": 64,
+        "sig_bytes": 17088,
+        "agg_bytes": null
+      },
+      "per_op": {
+        "keygen_ns": 1244289.1212121213,
+        "sign_ns": 29372562.5,
+        "verify_1_ns": 1777686.5652173911
+      },
+      "correctness": {
+        "valid_tested": 146,
+        "valid_passed": 146,
+        "tampered_tested": 154,
+        "tampered_false_accepts": 0,
+        "all_passed": true
+      },
+      "batches": [
+        {
+          "n": 21,
+          "total_sig_bytes": 358848,
+          "total_pk_bytes": 672,
+          "verify_1t_ns": 36962270.5,
+          "verify_rayon_ns": 5958839.285714286,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 84,
+          "total_sig_bytes": 1435392,
+          "total_pk_bytes": 2688,
+          "verify_1t_ns": 148102541.0,
+          "verify_rayon_ns": 21606354.5,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 100,
+          "total_sig_bytes": 1708800,
+          "total_pk_bytes": 3200,
+          "verify_1t_ns": 176116333.0,
+          "verify_rayon_ns": 25211625.0,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 126,
+          "total_sig_bytes": 2153088,
+          "total_pk_bytes": 4032,
+          "verify_1t_ns": 219858458.0,
+          "verify_rayon_ns": 32378229.5,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 180,
+          "total_sig_bytes": 3075840,
+          "total_pk_bytes": 5760,
+          "verify_1t_ns": 317370208.0,
+          "verify_rayon_ns": 44511458.0,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 512,
+          "total_sig_bytes": 8749056,
+          "total_pk_bytes": 16384,
+          "verify_1t_ns": 904670125.0,
+          "verify_rayon_ns": 128174208.00000001,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 850,
+          "total_sig_bytes": 14524800,
+          "total_pk_bytes": 27200,
+          "verify_1t_ns": 1500911125.0,
+          "verify_rayon_ns": 208059833.0,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 1000,
+          "total_sig_bytes": 17088000,
+          "total_pk_bytes": 32000,
+          "verify_1t_ns": 1762738083.0,
+          "verify_rayon_ns": 263673250.00000003,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        },
+        {
+          "n": 1024,
+          "total_sig_bytes": 17498112,
+          "total_pk_bytes": 32768,
+          "verify_1t_ns": 1803913375.0,
+          "verify_rayon_ns": 260345665.99999997,
+          "bls_aggregate_sigs_1t_ns": null,
+          "bls_aggregate_sigs_rayon_ns": null,
+          "bls_agg_plus_verify_1t_ns": null,
+          "bls_agg_plus_verify_rayon_ns": null
+        }
+      ]
+    }
+  ]
+}

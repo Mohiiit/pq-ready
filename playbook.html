@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Action Playbook &amp; Methodology — PQ-Ready Research Observatory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="playbook">
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">PQ</span>
+        <span>PQ-Ready Observatory</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="" href="index.html">Overview</a>
+        <a class="" href="stark-zk.html">STARKs &amp; ZK/TEE</a>
+        <a class="" href="signatures.html">PQ Signatures</a>
+        <a class="" href="chains-impact.html">Chain Impact</a>
+        <a class="" href="readiness.html">Top-100 Readiness</a>
+        <a class="active" href="playbook.html">What To Do</a>
+      </nav>
+      <button id="theme-toggle" class="theme-btn" type="button">◐ Dark Observatory</button>
+    </div>
+  </header>
+  <main class="container">
+    
+    <section class="hero blueprint-bg">
+      <span class="eyebrow">Module 05 · Actionable Roadmap &amp; Experimental Provenance</span>
+      <h1>What Users, Protocol Teams &amp; Wallet Builders Can Actually Do Now</h1>
+      <p class="lead">Select your role for prioritized actions grounded directly in our measured Apple M3 Pro benchmarks and 100-chain audits, plus downloadable verified raw JSON artifacts.</p>
+    </section>
+
+    <section class="panel">
+      <span class="eyebrow">5A · Interactive Role Playbook</span>
+      <h2>Choose Your Role</h2>
+      <div id="role-btns" class="tab-group" style="margin:10px 0 14px">
+        <button class="tab active" data-rid="users">End Users &amp; Funds</button>
+        <button class="tab" data-rid="l1">L1 Protocol Engineers</button>
+        <button class="tab" data-rid="l2">L2 / Rollup Teams</button>
+        <button class="tab" data-rid="wallets">Wallet &amp; SDK Maintainers</button>
+      </div>
+      <div id="role-detail"></div>
+    </section>
+
+    <section class="panel">
+      <span class="eyebrow">5B · Provenance &amp; Raw Research Artifacts</span>
+      <h2>Hardware Baseline &amp; Downloadable Datasets</h2>
+      <div class="callout"><b>Hardware Baseline:</b> Apple M3 Pro (11 cores, 18 GiB RAM) running uncontended compiled Rust binaries (<code>blst 0.3.17</code>, <code>fips204</code>, <code>fn-dsa</code>, <code>fips205</code>, <code>lemur-rs</code>, <code>leanVM</code>) paired with primary specification &amp; NIST FIPS 204/205/206 + Round 2/3 data.</div>
+      <ul style="columns:2;gap:24px;padding-left:20px"><li><a href="data/raw/architecture_models.json" download>architecture_models.json</a> <span class="muted">(20.0 KB)</span></li><li><a href="data/raw/leanvm_bench.json" download>leanvm_bench.json</a> <span class="muted">(14.1 KB)</span></li><li><a href="data/raw/lemur_bench.json" download>lemur_bench.json</a> <span class="muted">(10.8 KB)</span></li><li><a href="data/raw/native_chain_resources.json" download>native_chain_resources.json</a> <span class="muted">(88.2 KB)</span></li><li><a href="data/raw/network_implications.json" download>network_implications.json</a> <span class="muted">(146.8 KB)</span></li><li><a href="data/raw/pq_signature_encyclopedia.json" download>pq_signature_encyclopedia.json</a> <span class="muted">(63.5 KB)</span></li><li><a href="data/raw/raw_pq_bench.json" download>raw_pq_bench.json</a> <span class="muted">(33.3 KB)</span></li><li><a href="data/raw/resource_domino_model.json" download>resource_domino_model.json</a> <span class="muted">(241.8 KB)</span></li><li><a href="data/raw/stark_aggregation_deep_dive.json" download>stark_aggregation_deep_dive.json</a> <span class="muted">(50.5 KB)</span></li><li><a href="data/raw/starknet_paradex_audit.json" download>starknet_paradex_audit.json</a> <span class="muted">(34.6 KB)</span></li><li><a href="data/raw/top100_pq_readiness.json" download>top100_pq_readiness.json</a> <span class="muted">(304.6 KB)</span></li></ul>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    PQ-Ready Research Observatory · Empirical benchmarks on Apple M3 Pro (11 cores / 18 GiB) + verified NIST FIPS 204/205/206 &amp; Top-100 protocol audits · Stateless static build
+  </footer>
+  <script src="data/playbook_data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

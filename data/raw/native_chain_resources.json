@@ -1,0 +1,1651 @@
+{
+  "metadata": {
+    "title": "Native Resource Units, Block/Tx Ceilings, and Post-Quantum Domino Costs Across 17 Blockchains",
+    "generated_at": "2026-12-08",
+    "chain_count": 17,
+    "provenance_legend": {
+      "measured": "Directly measured in local benchmarks (pq-bls-benchmark/results/raw_pq_bench.json, chain_baselines.json, chain_impact.json, network_implications.json) or live mainnet telemetry.",
+      "literature": "Published protocol specs, EIPs, SIMDs, FIPs, BIPs, or peer-reviewed/engineering benchmark reports (2025-2026).",
+      "modelled": "Derived deterministically from published native gas/weight/cell/byte pricing formulas combined with measured cryptographic sizes and CPU verification times."
+    },
+    "local_benchmark_sources": [
+      "/Users/mohit/Desktop/personal_projects/ntu-research/pq-bls-benchmark/results/raw_pq_bench.json",
+      "/Users/mohit/Desktop/personal_projects/ntu-research/pq-bls-benchmark/results/chain_baselines.json",
+      "/Users/mohit/Desktop/personal_projects/ntu-research/pq-bls-benchmark/results/chain_impact.json",
+      "/Users/mohit/Desktop/personal_projects/ntu-research/pq-bls-benchmark/results/network_implications.json"
+    ]
+  },
+  "reference_crypto_baselines": {
+    "hardware": "Apple M3 Pro (11 cores, 18 GiB RAM, aarch64-apple-darwin)",
+    "schemes": {
+      "ed25519": {
+        "pk_bytes": 32,
+        "sig_bytes": 64,
+        "verify_1_us": 40.0,
+        "provenance": "literature",
+        "note": "ed25519-dalek / ed25519-consensus typical 30-70 us single verify (40 us midpoint); 10-25 us/sig batched."
+      },
+      "ecdsa_secp256k1": {
+        "pk_bytes": 33,
+        "sig_bytes": 64,
+        "verify_1_us": 45.0,
+        "provenance": "literature",
+        "note": "libsecp256k1 standard compressed pubkey 33 B (64 B sig + 1 B recovery id in Ethereum = 65 B)."
+      },
+      "bls12_381_min_pk": {
+        "pk_bytes": 48,
+        "sig_bytes": 96,
+        "verify_1_us": 727.21,
+        "sign_us": 237.27,
+        "provenance": "measured",
+        "source_ref": "raw_pq_bench.json (blst v0.3.17)"
+      },
+      "bls12_381_min_sig": {
+        "pk_bytes": 96,
+        "sig_bytes": 48,
+        "verify_1_us": 631.69,
+        "sign_us": 104.08,
+        "provenance": "measured",
+        "source_ref": "raw_pq_bench.json (blst v0.3.17)"
+      },
+      "falcon_512": {
+        "pk_bytes": 897,
+        "sig_bytes": 666,
+        "verify_1_us": 12.40,
+        "sign_us": 120.03,
+        "provenance": "measured",
+        "source_ref": "raw_pq_bench.json (fn-dsa v0.4.0)"
+      },
+      "falcon_1024": {
+        "pk_bytes": 1793,
+        "sig_bytes": 1280,
+        "verify_1_us": 23.57,
+        "sign_us": 237.71,
+        "provenance": "measured",
+        "source_ref": "raw_pq_bench.json (fn-dsa v0.4.0)"
+      },
+      "ml_dsa_44": {
+        "pk_bytes": 1312,
+        "sig_bytes": 2420,
+        "verify_1_us": 42.93,
+        "sign_us": 164.93,
+        "provenance": "measured",
+        "source_ref": "raw_pq_bench.json (fips204 v0.5.0)"
+      },
+      "ml_dsa_65": {
+        "pk_bytes": 1952,
+        "sig_bytes": 3309,
+        "verify_1_us": 70.14,
+        "sign_us": 279.32,
+        "provenance": "measured",
+        "source_ref": "raw_pq_bench.json (fips204 v0.5.0)"
+      },
+      "slh_dsa_128s": {
+        "pk_bytes": 32,
+        "sig_bytes": 7856,
+        "verify_1_us": 633.03,
+        "sign_us": 615175.92,
+        "provenance": "measured",
+        "source_ref": "raw_pq_bench.json (fips205 v0.5.0, SHA2-128s)"
+      },
+      "lean_xmss": {
+        "pk_bytes": 32,
+        "sig_bytes": 2404,
+        "verify_1_us": 186.0,
+        "provenance": "measured",
+        "note": "2,404 B sig and 186 Keccak-f[1600] permutations per verify from raw_pq_bench.json / lean_xmss; ~186 us CPU verify modelled at ~1 us/Keccak perm, or 6.86 ms for 100-sig STARK verify in leanVM."
+      },
+      "mayo_1": {
+        "pk_bytes": 1420,
+        "sig_bytes": 454,
+        "verify_1_us": 40.0,
+        "provenance": "literature",
+        "note": "NIST Additional Signatures Round 2 (Mayo_one Level 1: 1,420 B pk, 454 B sig; 31k-53k AVX2 cycles ~30-100 us verify)."
+      },
+      "sqisign": {
+        "pk_bytes": 65,
+        "sig_bytes": 148,
+        "verify_1_us": 2000.0,
+        "provenance": "literature",
+        "note": "NIST Additional Signatures Round 2 SQIsign-I (Level 1: 65 B pk, 148 B sig; 1.4M-3.6M cycles ~1.5-3.6 ms single-core verify)."
+      }
+    }
+  },
+  "chains": [
+    {
+      "chain_id": "ethereum_l1",
+      "name": "Ethereum L1",
+      "category": "EVM L1 (Gasper PoS)",
+      "native_resource_unit": "EVM Gas (execution + EIP-7623 calldata floor) + EIP-4844/Pectra Blob Gas",
+      "block_resource_ceiling": "36,000,000 to 60,000,000 gas/block (post-Pectra scaling from 36M toward 60M); 6 target / 9 max blobs/block (128 KiB/blob = 1,152 KiB max DA/slot)",
+      "tx_resource_ceiling_or_typical": "36,000,000-60,000,000 block gas cap (16,777,216 gas/tx proposed EIP-7825); 21,000 base gas + EIP-7623 floor (10 gas/zero byte, 40 gas/non-zero byte)",
+      "block_time_s": 12.0,
+      "current_sig_scheme": "ECDSA secp256k1 (user txs) + BLS12-381 min_pk (consensus attestations, n=26,414)",
+      "current_sig_bytes": 65,
+      "current_verify_native_cost": "3,000 gas (ecrecover precompile 0x01) + ~2,600 gas calldata (65 B * 40 gas/B EIP-7623 floor); consensus BLS12-381 = 0.70 ms sync committee / 38-87 ms slot gossip",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "literature",
+          "execution_gas_solidity": 1400000,
+          "execution_gas_epervier_recovery": 1600000,
+          "execution_gas_nist_shake": 3800000,
+          "precompile_gas_eip8052_est": 2000,
+          "calldata_floor_eip7623_gas_sig_plus_pk": 62520,
+          "total_tx_gas_solidity_ethfalcon": 1483520,
+          "total_tx_gas_eip8052_precompile": 85520,
+          "unit": "EVM gas",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "ZKNox ETHFALCON (Keccak-PRNG) = 1.4M gas, EPERVIER (pk recovery) = 1.6M gas, NIST SHAKE = 3.8M gas; EIP-8052 precompile ~1.4k-3k gas (2k midpoint); EIP-7623 calldata floor = 21,000 + 1,563 * 40 = 83,520 gas (62,520 calldata)."
+        },
+        "ml_dsa_44": {
+          "provenance": "literature",
+          "execution_gas_solidity_fireblocks": 1230000,
+          "execution_gas_solidity_zknox": 8090000,
+          "precompile_gas_eip8051": 4500,
+          "calldata_floor_eip7623_gas_sig_plus_pk": 149280,
+          "total_tx_gas_eip8051_precompile": 174780,
+          "unit": "EVM gas",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "EIP-8051 VERIFY_MLDSA precompile = 4,500 gas; Fireblocks FIPS-204 Solidity = 1.23M gas (4.1M one-time pk contract deploy), ZKNox ETHDILITHIUM = 8.09M gas; EIP-7623 calldata floor = 3,732 * 40 = 149,280 gas (+21,000 base)."
+        },
+        "ml_dsa_65": {
+          "provenance": "modelled",
+          "execution_gas_solidity_est": 1800000,
+          "precompile_gas_est": 7350,
+          "calldata_floor_eip7623_gas_sig_plus_pk": 210440,
+          "total_tx_gas_precompile": 238790,
+          "unit": "EVM gas",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "Precompile scaled by measured verify ratio (70.14/42.93 = 1.63x EIP-8051 4,500 gas = 7,350 gas); Solidity scaled ~1.46x Fireblocks ML-DSA-44; EIP-7623 floor = 5,261 * 40 = 210,440 gas."
+        },
+        "slh_dsa_128s": {
+          "provenance": "literature",
+          "execution_gas_solidity_sphincs_minus": 330000,
+          "execution_gas_solidity_bounded_min": 150000,
+          "precompile_gas_est": 66000,
+          "calldata_floor_eip7623_gas_sig_plus_pk": 315520,
+          "total_tx_gas_precompile_plus_floor": 402520,
+          "unit": "EVM gas",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "EVM-optimized Keccak SPHINCS-/SLH-DSA Solidity = 96k-360k gas (330k typical, 150k bounded); precompile scaled from 633 us verify (~66k gas); EIP-7623 calldata floor = 7,888 * 40 = 315,520 gas (+21,000 base)."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "execution_gas_solidity_est": 95000,
+          "precompile_gas_est": 12000,
+          "calldata_floor_eip7623_gas_sig_plus_pk": 97440,
+          "total_tx_gas_precompile_plus_floor": 130440,
+          "unit": "EVM gas",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "186 Keccak-f[1600] permutations (~30 gas/SHA3 opcode + EVM stack/loop overhead = ~95k Solidity gas, ~12k native precompile); EIP-7623 calldata floor = 2,436 * 40 = 97,440 gas."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "execution_gas_solidity_est": 2500000,
+          "precompile_gas_est": 4200,
+          "calldata_floor_eip7623_gas_sig_plus_pk": 74960,
+          "total_tx_gas_precompile": 100160,
+          "unit": "EVM gas",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "Precompile scaled ~40 us CPU verify (~4,200 gas, comparable to ML-DSA-44); Solidity GF(16) matrix ops estimated ~2.5M gas; EIP-7623 floor = 1,874 * 40 = 74,960 gas."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "execution_gas_solidity_est": 25000000,
+          "precompile_gas_est": 150000,
+          "calldata_floor_eip7623_gas_sig_plus_pk": 8520,
+          "total_tx_gas_precompile": 179520,
+          "unit": "EVM gas",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "SQIsign-I (213 B sig+pk) minimizes EIP-7623 calldata floor (8,520 gas), but 1.5-3.6 ms verify (~2,000 us) is ~45x slower than ECDSA, yielding ~150k precompile gas and prohibitive (>25M) pure-Solidity isogeny arithmetic."
+        }
+      },
+      "packet_or_cell_constraint": "EIP-7623 40 gas/non-zero byte calldata floor dominates simple txs once precompiles exist: a 60M gas block fits ~2,500 ECDSA txs vs ~701 Falcon-512, ~343 ML-DSA-44, or ~149 SLH-DSA-128s txs; consensus BLS->raw Falcon inflates block attestations from 1.4 KB to 16.3 MB (420 MB/slot gossip).",
+      "domino_bottleneck_summary": "Without EIP-8051/8052 precompiles, pure Solidity Falcon/ML-DSA burns 1.2M-3.8M gas/tx (cutting a 60M block to 15-48 AA txs). Even WITH precompiles, EIP-7623 calldata floor (40 gas/B) turns L1 into a byte-bandwidth bottleneck (3.6x-14x tx gas inflation). On consensus, 24,461 attestations/slot require leanVM STARK tree aggregation (255 KB, 1.86s) to avoid 420 MB/slot raw Falcon gossip.",
+      "source_urls": [
+        "https://eips.ethereum.org/EIPS/eip-7623",
+        "https://eips.ethereum.org/EIPS/eip-7691",
+        "https://eips.ethereum.org/EIPS/eip-8051",
+        "https://eips.ethereum.org/EIPS/eip-8052",
+        "https://github.com/ZKNoxHQ/ETHFALCON"
+      ]
+    },
+    {
+      "chain_id": "solana",
+      "name": "Solana",
+      "category": "SVM L1 (Tower BFT / Alpenglow)",
+      "native_resource_unit": "Compute Units (CU) + UDP MTU Packet / Transaction Byte Limit",
+      "block_resource_ceiling": "48,000,000 -> 60,000,000 (SIMD-0256) -> 100,000,000 CU/block (SIMD-0286 Epoch 1009); 12,000,000 CU/writable account",
+      "tx_resource_ceiling_or_typical": "1,400,000 CU/tx max (200,000 CU default/instruction budget); 1,232 B legacy/v0 tx limit -> 4,096 B Tx v1 -> 8,192 B proposed (SIMD-0742)",
+      "block_time_s": 0.4,
+      "current_sig_scheme": "Ed25519 (64 B sig, 32 B pk)",
+      "current_sig_bytes": 64,
+      "current_verify_native_cost": "2,280 CU (ED25519_VERIFY_COST precompile; 2,400 CU strict; ~3,800 CU on-chain via SIMD-0512 sol_sha512)",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "literature",
+          "onchain_program_cu": 140000,
+          "native_precompile_cu_modelled": 710,
+          "unit": "Solana Compute Units (CU)",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "solana-falcon512 on-chain Rust BPF/SBF verifier consumes ~130k-150k CUs (140k midpoint); native precompile modelled at (12.4/40)*2,280 = ~710 CU. Anza/Firedancer PQC test cluster achieved ~18.5k TPS with Falcon-512 + hash votes."
+        },
+        "ml_dsa_44": {
+          "provenance": "modelled",
+          "onchain_program_cu_est": 480000,
+          "native_precompile_cu_modelled": 2450,
+          "unit": "Solana Compute Units (CU)",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "Native precompile scaled by CPU verify ratio (42.93/40)*2,280 = 2,447 CU; SBF program estimated ~3.4x Falcon-512 SBF (~480k CU). Sig+pk (3,732 B) exceeds 1,232 B legacy MTU by 3x."
+        },
+        "ml_dsa_65": {
+          "provenance": "modelled",
+          "onchain_program_cu_est": 780000,
+          "native_precompile_cu_modelled": 4000,
+          "unit": "Solana Compute Units (CU)",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "Native precompile scaled (70.14/40)*2,280 = 3,998 CU; SBF program ~780k CU. Sig+pk (5,261 B) exceeds BOTH 1,232 B legacy AND 4,096 B Tx v1 limits, requiring SIMD-0742 (8,192 B)."
+        },
+        "slh_dsa_128s": {
+          "provenance": "modelled",
+          "onchain_program_cu_est": 1400000,
+          "native_precompile_cu_modelled": 36080,
+          "unit": "Solana Compute Units (CU)",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "Native precompile scaled (633.03/40)*2,280 = 36,083 CU; SBF SHA-256 tree verification hits/exceeds 1.4M CU/tx cap; 7,888 B sig+pk nearly fills entire 8,192 B SIMD-0742 Tx v1 ceiling."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "onchain_program_cu_est": 250000,
+          "native_precompile_cu_modelled": 10600,
+          "unit": "Solana Compute Units (CU)",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "186 Keccak perms via sol_keccak256 syscall (~100-150 CU/hash + overhead) -> ~250k SBF CU; native ~10.6k CU. Exceeds 1,232 B legacy MTU; requires 4,096 B Tx v1."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "onchain_program_cu_est": 400000,
+          "native_precompile_cu_modelled": 2280,
+          "unit": "Solana Compute Units (CU)",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "40 us AVX2 verify matches Ed25519 (~2,280 CU native); GF(16) SBF loop ~400k CU. Sig+pk (1,874 B) breaks 1,232 B legacy MTU unless pk is stored in an account / Address Lookup Table."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "onchain_program_cu_est": 1400000,
+          "native_precompile_cu_modelled": 114000,
+          "unit": "Solana Compute Units (CU)",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "213 B sig+pk fits easily inside 1,232 B legacy UDP packet! However, 2,000 us verify = ~114,000 CU native (50x Ed25519), saturating a 60M CU block at ~526 sigs/block (~1,315 TPS) and exceeding 1.4M CU in SBF."
+        }
+      },
+      "packet_or_cell_constraint": "Hard UDP MTU packet ceiling: 1,232 B for Legacy/v0 txs (only SQIsign 213 B fits raw; Falcon-512 1,563 B breaks 1,232 B unless pk is in an ALT/account), driving migration to 4,096 B Tx v1 and 8,192 B SIMD-0742 (needed for ML-DSA-65 5,261 B & SLH-DSA-128s 7,888 B).",
+      "domino_bottleneck_summary": "Solana hits a packet-MTU wall before a CPU wall for lattice/hash PQ schemes: every NIST stateless scheme except SQIsign breaks the 1,232 B legacy packet cap when carrying sig+pk, forcing Tx v1 (4,096 B) or SIMD-0742 (8,192 B) and Turbine shred inflation. Anza/Firedancer tests show Falcon-512 + hash votes still sustains ~18.5k TPS once packet limits expand, whereas SQIsign fits the packet but burns 50x native CUs.",
+      "source_urls": [
+        "https://solana.com/docs/core/fees",
+        "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0256-raise-block-compute-limit-to-60m.md",
+        "https://solanacompass.com/learn/acceleration/simd-0286-raise-block-compute-unit-limit-to-100m",
+        "https://github.com/solana-foundation/solana-improvement-documents",
+        "https://solana.com/news/post-quantum-roadmap"
+      ]
+    },
+    {
+      "chain_id": "starknet",
+      "name": "Starknet",
+      "category": "ZK Validity Rollup (CairoVM / Sierra / Stwo)",
+      "native_resource_unit": "L2 Gas (Cairo n_steps + Sierra Builtins: Pedersen, Poseidon, BLAKE2s, RangeCheck, Bitwise, EC_OP) + L1 Blob Gas",
+      "block_resource_ceiling": "4,000,000,000 to 6,000,000,000 L2 gas/block (~40M-50M Cairo steps/block); L1 state-diff DA posted via Ethereum EIP-4844 blobs",
+      "tx_resource_ceiling_or_typical": "~1,110,000,000 L2 gas/tx max; 1 Cairo step ~0.0025-0.005 L2 gas (plus builtin weights)",
+      "block_time_s": 2.0,
+      "current_sig_scheme": "STARK curve ECDSA (64 B sig, 32 B felt252 pk) via native Account Abstraction __validate__",
+      "current_sig_bytes": 64,
+      "current_verify_native_cost": "~4,000,000-5,000,000 L2 gas (~200-400 Cairo steps with ec_op builtin)",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "literature",
+          "l2_gas": 9500000,
+          "raw_verifier_gas_optimized": 25900000,
+          "unit": "Starknet L2 gas",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "Optimized Cairo AA __validate__ Falcon-512 clocks ~9.5M L2 gas total (~2x standard STARK ECDSA AA cost); earlier standalone Cairo verifier benchmarks reported 25.9M gas (46.5% optimization over initial ~48M). Stwo Circle-STARK prover handles M31 polynomial checks rapidly."
+        },
+        "ml_dsa_44": {
+          "provenance": "modelled",
+          "l2_gas": 28000000,
+          "unit": "Starknet L2 gas",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "Modelled at ~2.95x optimized Falcon-512 Cairo steps due to SHAKE256/Keccak matrix expansion (A*y) and 256-coeff NTTs without native SHAKE builtin."
+        },
+        "ml_dsa_65": {
+          "provenance": "modelled",
+          "l2_gas": 45000000,
+          "unit": "Starknet L2 gas",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "Scaled ~1.6x ML-DSA-44 Cairo trace (larger 6x5 polynomial matrix + more SHAKE256 squeeze calls)."
+        },
+        "slh_dsa_128s": {
+          "provenance": "modelled",
+          "l2_gas": 35000000,
+          "unit": "Starknet L2 gas",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "Heavy SHA-256/Poseidon hash chains in Cairo (~1,000+ hash calls without Poseidon substitution); however, Cairo/Stwo proves hash-only arithmetic much more efficiently than non-native field math if switched to BLAKE2s/Poseidon."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "l2_gas": 6500000,
+          "unit": "Starknet L2 gas",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "186 Keccak/BLAKE2s/Poseidon perms; if instantiated over Cairo's native BLAKE2s or Poseidon2 builtin, proof trace is smaller than Falcon NTTs (~6.5M L2 gas)."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "l2_gas": 16000000,
+          "unit": "Starknet L2 gas",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "GF(16) oil-and-vinegar matrix evaluation requires bitwise/range_check builtins in Cairo (~16M L2 gas modelled)."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "l2_gas": 250000000,
+          "unit": "Starknet L2 gas",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "Non-native multi-precision prime field arithmetic + quaternion/isogeny walks in Cairo steps explode trace length (~250M L2 gas, ~25x Falcon-512), bottlenecking Stwo proving."
+        }
+      },
+      "packet_or_cell_constraint": "No packet MTU cap, but Ethereum L1 blob DA for state diffs + Stwo Circle-STARK prover trace (n_steps + builtins). Because Starknet posts state diffs (not full tx signatures) to L1 blobs, user PQ sigs mainly hit L2 proving steps and calldata ingress, not L1 blob DA.",
+      "domino_bottleneck_summary": "Starknet's native Account Abstraction + state-diff L1 blob DA shields Ethereum L1 DA from PQ signature bloat. Instead, the domino hits Cairo VM proving trace length (Stwo prover steps & SHAKE/Bitwise builtins): Falcon-512 is already viable at ~9.5M L2 gas (~2x classical ECDSA), whereas ML-DSA/SLH-DSA inflate proving trace 3x-5x unless a native Keccak/BLAKE2s/Falcon builtin is added.",
+      "source_urls": [
+        "https://docs.starknet.io/architecture-and-concepts/network-architecture/fee-mechanism/",
+        "https://github.com/starkware-libs/stwo",
+        "https://www.starkware.co/"
+      ]
+    },
+    {
+      "chain_id": "paradex",
+      "name": "Paradex (Madara)",
+      "category": "Cairo Appchain Rollup (Madara / SN Stack)",
+      "native_resource_unit": "CairoVM Steps + Sierra Builtins (L2 Appchain Gas) + L1/Starknet Validity Settlement Blob Cost",
+      "block_resource_ceiling": "Configurable Madara sequencer block budget (~4B L2 gas / ~40M+ Cairo steps per block; batch-proven via Stwo)",
+      "tx_resource_ceiling_or_typical": "High-frequency perpetual orderbook updates & settlements (~0 user gas fee / subsidized sequencer; ~1.1B L2 gas tx cap)",
+      "block_time_s": 1.0,
+      "current_sig_scheme": "STARK curve ECDSA (64 B sig, 32 B felt252 pk; off-chain orderbook + on-chain AA)",
+      "current_sig_bytes": 64,
+      "current_verify_native_cost": "~4,000,000-5,000,000 L2 gas (Cairo ec_op builtin)",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "modelled",
+          "l2_gas": 9500000,
+          "unit": "Madara/Cairo L2 gas",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "Shares CairoVM + Sierra + Stwo prover pipeline with Starknet (~9.5M L2 gas for optimized Falcon-512 AA verify)."
+        },
+        "ml_dsa_44": {
+          "provenance": "modelled",
+          "l2_gas": 28000000,
+          "unit": "Madara/Cairo L2 gas",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "Identical CairoVM trace profile to Starknet (~28M L2 gas); centralized sequencer absorbs higher RAM/CPU proving cost."
+        },
+        "ml_dsa_65": {
+          "provenance": "modelled",
+          "l2_gas": 45000000,
+          "unit": "Madara/Cairo L2 gas",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "Scaled 1.6x ML-DSA-44 Cairo trace (~45M L2 gas)."
+        },
+        "slh_dsa_128s": {
+          "provenance": "modelled",
+          "l2_gas": 35000000,
+          "unit": "Madara/Cairo L2 gas",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "Same CairoVM hash-chain cost (~35M L2 gas); 7.8 KB per order/fill also swells centralized sequencer ingress."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "l2_gas": 6500000,
+          "unit": "Madara/Cairo L2 gas",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "BLAKE2s/Poseidon Cairo builtin instantiation (~6.5M L2 gas); stateful index management works cleanly for persistent trading accounts."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "l2_gas": 16000000,
+          "unit": "Madara/Cairo L2 gas",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "Modelled GF(16) Cairo arithmetic (~16M L2 gas)."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "l2_gas": 250000000,
+          "unit": "Madara/Cairo L2 gas",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "Non-native isogeny field ops in Cairo (~250M L2 gas) break sub-second perpetual proving cadence."
+        }
+      },
+      "packet_or_cell_constraint": "Centralized Madara sequencer + L1 state-diff settlement via Starknet/Ethereum blobs. Orderbook latency budget (~sub-second matching + 1s block settlement) makes sequencer verify latency + Stwo proving throughput the limiting factors rather than L1 blob space.",
+      "domino_bottleneck_summary": "Paradex batches perpetual trades off-chain/in-sequencer and settles state diffs via Stwo proofs to Starknet/Ethereum blobs, insulating L1 DA from per-trade PQ signature bytes. The domino lands directly on sequencer ingress bandwidth and Stwo prover trace steps: Falcon-512 fits (~2x classical AA cost), while ML-DSA/SLH-DSA inflate proving cycles 3x-5x per settled trade.",
+      "source_urls": [
+        "https://docs.paradex.trade/",
+        "https://docs.madara.build/",
+        "https://www.starknet.io/blog/"
+      ]
+    },
+    {
+      "chain_id": "bitcoin",
+      "name": "Bitcoin",
+      "category": "UTXO L1 (PoW / SegWit + Taproot + BIP-360)",
+      "native_resource_unit": "Weight Units (WU) / Virtual Bytes (1 vByte = 4 WU; 1/4 SegWit Witness Discount) + SigOps",
+      "block_resource_ceiling": "4,000,000 WU (= 1,000,000 vBytes) per 10-minute block; 80,000 sigops/block limit",
+      "tx_resource_ceiling_or_typical": "400,000 WU standardness tx cap (100,000 vB); typical 1-in 2-out P2TR tx = ~506 WU (~126.5 vB) -> ~7,905 tx/block (~13.2 TPS max)",
+      "block_time_s": 600.0,
+      "current_sig_scheme": "Schnorr (BIP-340, 64 B sig) / ECDSA (71-73 B DER sig)",
+      "current_sig_bytes": 64,
+      "current_verify_native_cost": "1 sigop (4 WU weight in legacy / 1 WU per witness byte in SegWit); ~45 us CPU verify",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "modelled",
+          "tx_weight_units": 2038,
+          "tx_vbytes": 509.5,
+          "max_tx_per_block": 1962,
+          "max_tps": 3.27,
+          "unit": "Weight Units (WU) per 1-in 2-out BIP-360 P2MR tx",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "1-in 2-out P2MR spend: 110 B base (440 WU) + witness (666 B sig + 897 B pk + 35 B Merkle/script = 1,598 WU at 1 WU/witness B) = 2,038 WU (509.5 vB). Capacity drops 4.0x vs P2TR."
+        },
+        "ml_dsa_44": {
+          "provenance": "modelled",
+          "tx_weight_units": 4207,
+          "tx_vbytes": 1051.75,
+          "max_tx_per_block": 950,
+          "max_tps": 1.58,
+          "unit": "Weight Units (WU) per 1-in 2-out BIP-360 P2MR tx",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "440 WU base + (2,420 + 1,312 + 35 = 3,767 WU witness) = 4,207 WU (1,051.75 vB). Max 950 tx/block (1.58 TPS), an 8.3x block capacity collapse."
+        },
+        "ml_dsa_65": {
+          "provenance": "modelled",
+          "tx_weight_units": 5736,
+          "tx_vbytes": 1434.0,
+          "max_tx_per_block": 697,
+          "max_tps": 1.16,
+          "unit": "Weight Units (WU) per 1-in 2-out BIP-360 P2MR tx",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "440 WU base + (3,309 + 1,952 + 35 = 5,296 WU witness) = 5,736 WU (1,434 vB). Max 697 tx/block (1.16 TPS), an 11.3x block capacity collapse."
+        },
+        "slh_dsa_128s": {
+          "provenance": "modelled",
+          "tx_weight_units": 8363,
+          "tx_vbytes": 2090.75,
+          "max_tx_per_block": 478,
+          "max_tps": 0.8,
+          "unit": "Weight Units (WU) per 1-in 2-out BIP-360 P2MR tx",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "440 WU base + (7,856 + 32 + 35 = 7,923 WU witness) = 8,363 WU (2,090.75 vB). Max 478 tx/block (0.80 TPS), a 16.5x collapse; multi-input consolidations easily exceed 400k WU standardness cap."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "tx_weight_units": 2911,
+          "tx_vbytes": 727.75,
+          "max_tx_per_block": 1374,
+          "max_tps": 2.29,
+          "unit": "Weight Units (WU) per 1-in 2-out BIP-360 P2MR tx",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "440 WU base + (2,404 + 32 + 35 = 2,471 WU witness) = 2,911 WU (727.75 vB); stateful WOTS+/XMSS index dangerous in stateless UTXO wallets."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "tx_weight_units": 2349,
+          "tx_vbytes": 587.25,
+          "max_tx_per_block": 1702,
+          "max_tps": 2.84,
+          "unit": "Weight Units (WU) per 1-in 2-out BIP-360 P2MR tx",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "440 WU base + (454 + 1,420 + 35 = 1,909 WU witness) = 2,349 WU (587.25 vB); 1,702 tx/block (2.84 TPS)."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "tx_weight_units": 688,
+          "tx_vbytes": 172.0,
+          "max_tx_per_block": 5813,
+          "max_tps": 9.69,
+          "unit": "Weight Units (WU) per 1-in 2-out BIP-360 P2MR tx",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "440 WU base + (148 + 65 + 35 = 248 WU witness) = 688 WU (172 vB). Preserves 73% of P2TR throughput, but 2 ms CPU verify -> 11.6s single-thread block validation at 5,813 inputs."
+        }
+      },
+      "packet_or_cell_constraint": "Hard 4,000,000 WU (1M vB) block weight ceiling with 1/4 SegWit witness discount (1 WU/witness byte) and 80,000 sigops/block. Because BIP-360 P2QRH/P2MR removes key-path spends and reveals the pubkey + Merkle proof in witness, BOTH sig_bytes and pk_bytes count against the 4M WU block budget.",
+      "domino_bottleneck_summary": "Bitcoin's 4,000,000 WU ceiling is an existential throughput wall for PQ: under current 1/4 witness discount, ML-DSA-44 shrinks max L1 capacity from ~7,905 tx/block (~13.2 TPS) to 950 tx/block (1.58 TPS) and SLH-DSA-128s to 478 tx/block (0.80 TPS), while legacy exposed-PK UTXOs (~4-6M BTC) face quantum theft unless migrated to BIP-360 P2MR.",
+      "source_urls": [
+        "https://bip360.org/",
+        "https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki",
+        "https://chaincode.com/"
+      ]
+    },
+    {
+      "chain_id": "sui",
+      "name": "Sui",
+      "category": "Move L1 (Mysticeti Uncertified DAG BFT)",
+      "native_resource_unit": "MIST (1 SUI = 10^9 MIST): Computation Units + Storage Units - Storage Rebate",
+      "block_resource_ceiling": "5,000,000 Computation Units/tx cap; Mysticeti ~4 checkpoints/sec (~390-400 ms commit latency); dynamic checkpoint gas budget",
+      "tx_resource_ceiling_or_typical": "max_tx_gas = 50,000,000,000,000 MIST (50,000 SUI; historically 50 SUI) & 5,000,000 computation units/tx; 128 KB max tx BCS size",
+      "block_time_s": 0.4,
+      "current_sig_scheme": "Ed25519 (user txs, 64 B sig) + BLS12-381 min_sig (checkpoint AuthorityQuorumSignInfo: 48 B sig + 179 B Roaring = 227 B, n=126)",
+      "current_sig_bytes": 64,
+      "current_verify_native_cost": "~9,000 gas/computation units (sui::ed25519::ed25519_verify in Move); 0.64 ms consensus BLS12-381 verify",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "modelled",
+          "move_gas_units": 3000,
+          "tx_storage_bytes": 1563,
+          "unit": "Sui Computation/Gas Units",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "Native Move syscall scaled from Ed25519 ~9,000 gas units by CPU verify ratio (12.4/40 * 9,000 = ~2,790 -> ~3,000 units), plus storage units for 1,563 B authenticator payload."
+        },
+        "ml_dsa_44": {
+          "provenance": "modelled",
+          "move_gas_units": 9700,
+          "tx_storage_bytes": 3732,
+          "unit": "Sui Computation/Gas Units",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "Scaled from sui::ed25519_verify (~9,000) by CPU ratio (42.93/40 * 9,000 = ~9,660 units) + 3,732 B BCS authenticator storage units."
+        },
+        "ml_dsa_65": {
+          "provenance": "literature",
+          "move_gas_units": 15800,
+          "tx_storage_bytes": 5261,
+          "unit": "Sui Computation/Gas Units (live protocol v144 native support; computation cost modelled from CPU ratio)",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "Sui shipped native ML-DSA-65 account auth in protocol v144 (testnet/mainnet rollout); compute units scaled by measured CPU ratio (70.14/40 * 9,000 = ~15,780 units) + 5,261 B storage charge."
+        },
+        "slh_dsa_128s": {
+          "provenance": "literature",
+          "move_gas_units": 142400,
+          "tx_storage_bytes": 7888,
+          "unit": "Sui Computation/Gas Units (live Move high-value vault support; compute cost modelled from CPU ratio)",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "Sui integrates SLH-DSA-SHA2-128s for high-value vaults; compute units scaled (633.03/40 * 9,000 = ~142,430 units) + 7,888 B storage units (6.2% of 128 KB max tx size)."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "move_gas_units": 41850,
+          "tx_storage_bytes": 2436,
+          "unit": "Sui Computation/Gas Units",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "Scaled by 186 us Keccak verify ratio (186/40 * 9,000 = 41,850 units)."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "move_gas_units": 9000,
+          "tx_storage_bytes": 1874,
+          "unit": "Sui Computation/Gas Units",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "40 us verify matches Ed25519 compute (~9,000 units), with 1,874 B storage unit fee."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "move_gas_units": 450000,
+          "tx_storage_bytes": 213,
+          "unit": "Sui Computation/Gas Units",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "2,000 us verify = 50x Ed25519 (~450,000 computation units, 9% of 5M CU tx ceiling), while storage is near-minimal (213 B)."
+        }
+      },
+      "packet_or_cell_constraint": "128 KB max BCS transaction size (all PQ schemes fit easily) + Sui Storage Fund non-refundable per-byte storage fee + Mysticeti DAG 4 checkpoints/s (consensus BLS->raw Falcon inflates checkpoints from 227 B to 54.6 KB -> 6.89 TB/yr).",
+      "domino_bottleneck_summary": "Sui already supports ML-DSA-65 account auth and SLH-DSA-128s vaults; for user txs, the Storage Unit fee (permanent archival charge for 5.2-7.9 KB tx authenticators) dominates MIST cost. On Mysticeti consensus, replacing 48 B BLS min_sig across 4 checkpoints/sec with raw PQ sigs bloats checkpoint storage by 6.9-25 TB/yr unless Two-Track epoch STARK pruning is used.",
+      "source_urls": [
+        "https://docs.sui.io/concepts/tokenomics/gas-pricing",
+        "https://sui.io/resources-sui/post-quantum-cryptography",
+        "https://docs.sui.io/references/framework/sui-framework/ed25519"
+      ]
+    },
+    {
+      "chain_id": "aptos",
+      "name": "Aptos",
+      "category": "Move L1 (AptosBFT / Block-STM)",
+      "native_resource_unit": "External Gas Units (Execution + IO + Storage Fee in Octas, 1 APT = 10^8 Octas)",
+      "block_resource_ceiling": "Dynamic Block-STM gas limit (~20,000-50,000+ gas units/block scaling dynamically via governance; ~2,000,000+ max_execution_gas pool per block)",
+      "tx_resource_ceiling_or_typical": "max_gas_amount = 200,000 default (up to 2,000,000 gas units/tx); 64 KB (65,536 B) max tx payload size; ~500-5,700 gas typical transfer",
+      "block_time_s": 0.05,
+      "current_sig_scheme": "Ed25519 (user txs, 64 B sig) + BLS12-381 min_pk (AptosBFT QuorumCert: 96 B sig + 11 B BitVec = 107 B, n=84)",
+      "current_sig_bytes": 64,
+      "current_verify_native_cost": "~500-1,500 external gas units (native Ed25519 tx auth + ~600 gas in Move std::ed25519); 0.72 ms BLS12-381 QC verify",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "modelled",
+          "aptos_gas_units": 500,
+          "tx_bytes": 1563,
+          "unit": "Aptos external gas units (compute component; plus storage bytes fee)",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "Scaled from ~1,000 gas unit Ed25519 baseline by CPU ratio (12.4/40 = 0.31x -> ~310 compute + IO/size overhead ~500 gas units); 1,563 B is 2.4% of 64 KB max tx."
+        },
+        "ml_dsa_44": {
+          "provenance": "modelled",
+          "aptos_gas_units": 1200,
+          "tx_bytes": 3732,
+          "unit": "Aptos external gas units (compute component; plus storage bytes fee)",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "Scaled from Ed25519 ~1,000 gas by CPU ratio (42.93/40 = 1.07x) + payload size scaling -> ~1,200 gas units."
+        },
+        "ml_dsa_65": {
+          "provenance": "modelled",
+          "aptos_gas_units": 1950,
+          "tx_bytes": 5261,
+          "unit": "Aptos external gas units (compute component; plus storage bytes fee)",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "Scaled from Ed25519 ~1,000 gas by CPU ratio (70.14/40 = 1.75x) + payload size scaling -> ~1,950 gas units."
+        },
+        "slh_dsa_128s": {
+          "provenance": "modelled",
+          "aptos_gas_units": 16000,
+          "tx_bytes": 7888,
+          "unit": "Aptos external gas units (compute component; plus storage bytes fee)",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "Scaled by CPU ratio (633.03/40 = 15.8x -> ~16,000 gas units); 7,888 B is 12.0% of 64 KB tx size limit."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "aptos_gas_units": 4800,
+          "tx_bytes": 2436,
+          "unit": "Aptos external gas units",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "Scaled by 186 us Keccak verify ratio (186/40 = 4.65x -> ~4,800 gas units)."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "aptos_gas_units": 1100,
+          "tx_bytes": 1874,
+          "unit": "Aptos external gas units",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "40 us verify matches Ed25519 compute (~1,000) + size IO -> ~1,100 gas units."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "aptos_gas_units": 50000,
+          "tx_bytes": 213,
+          "unit": "Aptos external gas units",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "2,000 us verify = 50x Ed25519 (~50,000 execution gas units), consuming 25% of default 200,000 max_gas_amount."
+        }
+      },
+      "packet_or_cell_constraint": "64 KB (65,536 B) max tx payload size + AptosBFT 500 ms finality / 172,800 QCs/day (n=84, k=50): BLS->raw Falcon inflates QCs from 107 B to 33.3 KB (2.1 TB/yr); ML-DSA-44 inflates QCs to 121 KB (7.6 TB/yr).",
+      "domino_bottleneck_summary": "Aptos's 3-dimensional gas schedule (Execution + IO + Storage Fee) isolates CPU verify from byte storage, so user PQ verification fits under Block-STM, though SLH-DSA (12% of 64 KB tx cap) and SQIsign (25% of default 200k max_gas_amount) pinch different axes. In AptosBFT consensus (172,800 QCs/day), unaggregated PQ QCs explode annual QC storage from 6.7 GB to 2.1-7.6 TB/yr.",
+      "source_urls": [
+        "https://aptos.dev/en/network/blockchain/gas-txn-fee",
+        "https://aptos.dev/en/network/blockchain/base-gas"
+      ]
+    },
+    {
+      "chain_id": "bnb_smart_chain",
+      "name": "BNB Smart Chain",
+      "category": "EVM L1 (Parlia PoSA + BEP-126 Fast Finality)",
+      "native_resource_unit": "EVM Gas (execution + calldata)",
+      "block_resource_ceiling": "140,000,000+ gas/block (dynamic PoSA target; >300 Mgas/s at 0.45s Fermi blocks)",
+      "tx_resource_ceiling_or_typical": "21,000 base gas + 16 gas/non-zero calldata byte (or 40 gas/B if EIP-7623 adopted); 140M block gas ceiling",
+      "block_time_s": 0.45,
+      "current_sig_scheme": "ECDSA secp256k1 (user txs, 65 B) + BLS12-381 min_pk (BEP-126 VoteAttestation: 96 B sig + 3 B bitmask = 99 B, n=21)",
+      "current_sig_bytes": 65,
+      "current_verify_native_cost": "3,000 gas (ecrecover precompile 0x01); 0.71 ms BLS12-381 VoteAttestation verify",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "literature",
+          "execution_gas_solidity": 1400000,
+          "precompile_gas_est": 2000,
+          "calldata_gas_16_per_byte": 25008,
+          "total_tx_gas_solidity": 1446008,
+          "unit": "EVM gas",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "Same EVM bytecode as Ethereum (ZKNox ETHFALCON = 1.4M gas, EPERVIER = 1.6M gas); standard EVM calldata = 1,563 * 16 = 25,008 gas (+21,000 base)."
+        },
+        "ml_dsa_44": {
+          "provenance": "literature",
+          "execution_gas_solidity": 1230000,
+          "precompile_gas_est": 4500,
+          "calldata_gas_16_per_byte": 59712,
+          "total_tx_gas_precompile": 85212,
+          "unit": "EVM gas",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "Fireblocks FIPS-204 Solidity = 1.23M gas; EIP-8051 precompile = 4,500 gas; standard calldata = 3,732 * 16 = 59,712 gas."
+        },
+        "ml_dsa_65": {
+          "provenance": "modelled",
+          "execution_gas_solidity_est": 1800000,
+          "precompile_gas_est": 7350,
+          "calldata_gas_16_per_byte": 84176,
+          "total_tx_gas_precompile": 112526,
+          "unit": "EVM gas",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "Scaled 1.63x ML-DSA-44 precompile (7,350 gas); 5,261 * 16 = 84,176 calldata gas."
+        },
+        "slh_dsa_128s": {
+          "provenance": "literature",
+          "execution_gas_solidity": 330000,
+          "precompile_gas_est": 66000,
+          "calldata_gas_16_per_byte": 126208,
+          "total_tx_gas_precompile": 213208,
+          "unit": "EVM gas",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "Keccak SPHINCS- Solidity = 96k-360k gas (330k typical); 7,888 * 16 = 126,208 calldata gas."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "execution_gas_solidity_est": 95000,
+          "precompile_gas_est": 12000,
+          "calldata_gas_16_per_byte": 38976,
+          "total_tx_gas_precompile": 71976,
+          "unit": "EVM gas",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "186 Keccak perms (~95k Solidity / 12k precompile) + 2,436 * 16 = 38,976 calldata gas."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "execution_gas_solidity_est": 2500000,
+          "precompile_gas_est": 4200,
+          "calldata_gas_16_per_byte": 29984,
+          "total_tx_gas_precompile": 55184,
+          "unit": "EVM gas",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "Precompile ~4,200 gas + 1,874 * 16 = 29,984 calldata gas."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "execution_gas_solidity_est": 25000000,
+          "precompile_gas_est": 150000,
+          "calldata_gas_16_per_byte": 3408,
+          "total_tx_gas_precompile": 174408,
+          "unit": "EVM gas",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "Precompile ~150,000 gas (2 ms CPU verify eats 0.45s block time budget); calldata only 3,408 gas."
+        }
+      },
+      "packet_or_cell_constraint": "0.45s Fermi block time (192,000 blocks/day) + 140M gas/block: VoteAttestation BLS (99 B) -> raw Falcon-512 (13.3 KB) adds 934 GB/yr (+109% archive growth); ML-DSA-44 (48.4 KB) adds 3.39 TB/yr (+398%).",
+      "domino_bottleneck_summary": "BSC's 0.45s Fermi block cadence (192,000 blocks/day) turns even its tiny 21-validator Fast Finality committee into a multi-terabyte storage domino under raw PQ VoteAttestations (3.39 TB/yr for ML-DSA-44) and pushes SLH-DSA-128s signing latency (615 ms) past the 450 ms block interval. Two-Track (raw Falcon hot + async epoch STARK pruning to 26.8 GB/yr) is required.",
+      "source_urls": [
+        "https://docs.bnbchain.org/",
+        "https://github.com/bnb-chain/BEPs",
+        "https://www.bnbchain.org/en/blog"
+      ]
+    },
+    {
+      "chain_id": "ton",
+      "name": "TON",
+      "category": "TVM Sharded L1 (Catchain BFT / Bag of Cells)",
+      "native_resource_unit": "TVM Gas + Bag-of-Cells (BoC) Cell Count (1,023 bits & 4 refs max/cell) + Forward/Storage Bits & Cells",
+      "block_resource_ceiling": "1,000,000 TVM gas/tx default (up to ~10M special); masterchain/workchain soft block limits (~1-2 MB / ~1,000+ txs/shard block)",
+      "tx_resource_ceiling_or_typical": "1,000,000 TVM gas max per standard contract execution; 65,535 B max external incoming message size; 1,023 bits (127 byte-aligned payload) & 4 refs per cell",
+      "block_time_s": 5.0,
+      "current_sig_scheme": "Ed25519 (64 B sig = 512 bits -> fits in 1 BoC Cell!)",
+      "current_sig_bytes": 64,
+      "current_verify_native_cost": "26 gas base (CHKSIGNU/CHKSIGNS free up to 10 checks/tx, +4,000 gas each after 10); 1 Cell (500 gas ENDC + 100 gas CTOS)",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "modelled",
+          "tvm_gas_native_est": 4000,
+          "boc_cells_sig_only": 6,
+          "boc_cells_sig_plus_pk": 13,
+          "boc_cell_build_load_gas": 7800,
+          "unit": "TVM gas + BoC Cells (127 B/cell byte-aligned; 1,023 bits/cell exact)",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "666 B sig = ceil(666/127) = 6 cells (sig+pk = 1,563 B = ceil(1563/127) = 13 cells, requiring a 2-level 4-ary BoC tree!). Cell ops alone cost 13*(500+100)=7,800 gas + ~4,000 native CHKSIGN_PQ or >1M TVM gas if run in FunC/Tact."
+        },
+        "ml_dsa_44": {
+          "provenance": "modelled",
+          "tvm_gas_native_est": 8000,
+          "boc_cells_sig_only": 20,
+          "boc_cells_sig_plus_pk": 30,
+          "boc_cell_build_load_gas": 18000,
+          "unit": "TVM gas + BoC Cells (127 B/cell; 19/30 cells at 1,023 bits bit-packed)",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "2,420 B sig = ceil(2420/127) = 20 cells (19 bit-packed at 1,023 b); sig+pk = 3,732 B = 30 cells (3-level 4-ary BoC tree!). Cell build+load = 30*600 = 18,000 TVM gas + ~8,000 native verify gas (unfeasible in pure TVM stack bytecode >1M gas)."
+        },
+        "ml_dsa_65": {
+          "provenance": "modelled",
+          "tvm_gas_native_est": 12000,
+          "boc_cells_sig_only": 27,
+          "boc_cells_sig_plus_pk": 42,
+          "boc_cell_build_load_gas": 25200,
+          "unit": "TVM gas + BoC Cells (127 B/cell; 26/42 cells at 1,023 bits bit-packed)",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "3,309 B sig = 27 cells (26 bit-packed); sig+pk = 5,261 B = 42 cells (3-level BoC tree). 42*600 = 25,200 gas just for cell serialization/deserialization + ~12,000 native verify gas."
+        },
+        "slh_dsa_128s": {
+          "provenance": "modelled",
+          "tvm_gas_native_est": 70000,
+          "boc_cells_sig_only": 62,
+          "boc_cells_sig_plus_pk": 63,
+          "boc_cell_build_load_gas": 37800,
+          "unit": "TVM gas + BoC Cells (127 B/cell; 62/62 cells at 1,023 bits bit-packed)",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "7,856 B sig = 62 cells; sig+pk = 7,888 B = 63 cells (3-level BoC tree). 63*600 = 37,800 cell gas + ~70,000 native SHA2 verify gas (or >1M gas in TVM)."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "tvm_gas_native_est": 20000,
+          "boc_cells_sig_only": 19,
+          "boc_cells_sig_plus_pk": 20,
+          "boc_cell_build_load_gas": 12000,
+          "unit": "TVM gas + BoC Cells",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "2,404 B sig = 19 cells; sig+pk = 2,436 B = 20 cells (3-level BoC tree). 20*600 = 12,000 cell gas + ~20,000 native Keccak verify gas."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "tvm_gas_native_est": 4000,
+          "boc_cells_sig_only": 4,
+          "boc_cells_sig_plus_pk": 15,
+          "boc_cell_build_load_gas": 9000,
+          "unit": "TVM gas + BoC Cells",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "454 B sig = 4 cells (fits in 1 root ref-only cell's 4 direct children!); sig+pk = 1,874 B = 15 cells (2-level BoC tree)."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "tvm_gas_native_est": 200000,
+          "boc_cells_sig_only": 2,
+          "boc_cells_sig_plus_pk": 2,
+          "boc_cell_build_load_gas": 1200,
+          "unit": "TVM gas + BoC Cells",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "148 B sig = 2 cells; sig+pk = 213 B = 2 cells (smallest PQ BoC footprint: only 2x Ed25519's 1 cell!), but 2 ms CPU verify (~200k TVM gas equivalent) consumes 20% of 1M tx gas limit."
+        }
+      },
+      "packet_or_cell_constraint": "TON Bag-of-Cells (BoC) hard 1,023-bit (127 B) + 4-ref/cell limit: Ed25519 fits in 1 cell (0.75x capacity), whereas Falcon-512 needs 6 cells (sig) / 13 cells (sig+pk), ML-DSA-44 needs 20/30 cells, and SLH-DSA-128s needs 62/63 cells (3-level BoC DAGs). All fit inside 65,535 B max external message size, but forward/storage cell fees multiply 13x-63x.",
+      "domino_bottleneck_summary": "TON's 1,023-bit BoC cell limit turns a single Ed25519 signature (1 cell) into a 13-cell (Falcon-512), 30-cell (ML-DSA-44), or 63-cell (SLH-DSA-128s) multi-level DAG. Because TVM charges 500 gas per cell build (ENDC) + 100 gas per CTOS + per-cell forward/storage rent across shardchains, cell-tree traversal and message-forwarding fees explode 13x-63x even with a native TVM PQ opcode.",
+      "source_urls": [
+        "https://docs.ton.org/develop/smart-contracts/fees",
+        "https://docs.ton.org/develop/data-formats/cell-boc",
+        "https://docs.ton.org/learn/tvm-instructions/instructions"
+      ]
+    },
+    {
+      "chain_id": "filecoin",
+      "name": "Filecoin",
+      "category": "FVM / Storage L1 (Expected Consensus + F3 GossiPBFT)",
+      "native_resource_unit": "FVM Gas (~10 gas/nanosecond execution target; FIP-0079 pairing + byte gas)",
+      "block_resource_ceiling": "10,000,000,000 (10B) FVM gas/block (tipset ~5 blocks average)",
+      "tx_resource_ceiling_or_typical": "10,000,000,000 FVM gas/block cap (~8B max practical bundle)",
+      "block_time_s": 30.0,
+      "current_sig_scheme": "BLS12-381 min_pk (96 B sig; consensus F3 FinalityCertificate n=851, k=556 + 105 B RLE+ bitmap = 201 B) + ECDSA secp256k1 (65 B user txs)",
+      "current_sig_bytes": 96,
+      "current_verify_native_cost": "8,299,302 gas per BLS12-381 pairing (FIP-0079 BLS_GAS_PER_PAIRING) + 7 gas/plaintext byte; ~0.72 ms BLS / ~45 us secp256k1",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "modelled",
+          "fvm_gas_per_sig": 124000,
+          "f3_cert_556_signers_gas_est": 68944000,
+          "unit": "FVM gas (at 10 gas/ns)",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "At Filecoin's 10 gas/ns target, 12.4 us Falcon-512 verify = ~124,000 FVM gas (67x cheaper than 1 BLS pairing at 8.3M gas!). F3 cert with k=556 signers = ~68.9M FVM gas (0.69% of 10B block gas) vs 370 KB wire."
+        },
+        "ml_dsa_44": {
+          "provenance": "modelled",
+          "fvm_gas_per_sig": 429000,
+          "f3_cert_556_signers_gas_est": 238524000,
+          "unit": "FVM gas (at 10 gas/ns)",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "42.93 us verify * 10 gas/ns = ~429,300 FVM gas/sig (~238.5M gas for 556 F3 signers, 1.35 MB cert)."
+        },
+        "ml_dsa_65": {
+          "provenance": "modelled",
+          "fvm_gas_per_sig": 701000,
+          "f3_cert_556_signers_gas_est": 389756000,
+          "unit": "FVM gas (at 10 gas/ns)",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "70.14 us verify * 10 gas/ns = ~701,400 FVM gas/sig (~389.8M gas for 556 F3 signers, 1.84 MB cert)."
+        },
+        "slh_dsa_128s": {
+          "provenance": "modelled",
+          "fvm_gas_per_sig": 6330000,
+          "f3_cert_556_signers_gas_est": 3519480000,
+          "unit": "FVM gas (at 10 gas/ns)",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "633.03 us verify * 10 gas/ns = ~6,330,000 FVM gas/sig (comparable to 1 BLS pairing); 556 F3 signers = ~3.52B gas (35% of 10B block ceiling) and 4.37 MB cert."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "fvm_gas_per_sig": 1860000,
+          "f3_cert_556_signers_stark_gas_est": 70000000,
+          "unit": "FVM gas (at 10 gas/ns)",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "Raw verify ~186 us = ~1.86M FVM gas/sig; aggregated leanVM STARK proof (~7 ms verify) = ~70M FVM gas total for all 556 F3 signers in 199 KB."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "fvm_gas_per_sig": 400000,
+          "f3_cert_556_signers_gas_est": 222400000,
+          "unit": "FVM gas (at 10 gas/ns)",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "40 us verify * 10 gas/ns = ~400,000 FVM gas/sig."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "fvm_gas_per_sig": 20000000,
+          "f3_cert_556_signers_gas_est": 11120000000,
+          "unit": "FVM gas (at 10 gas/ns)",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "2,000 us verify * 10 gas/ns = ~20,000,000 FVM gas/sig (2.4x a BLS pairing). 556 F3 signers = 11.12B FVM gas, EXCEEDING Filecoin's 10B block gas limit!"
+        }
+      },
+      "packet_or_cell_constraint": "10B FVM gas/block + FIP-0086 F3 FinalityCertificate CBOR (~400-2,000 B today at ~395 certs/day): raw Falcon inflates F3 certs 1,825x to 370 KB (53.4 GB/yr), while ML-DSA-44 inflates to 1.35 MB (194 GB/yr) and raw SQIsign F3 verification (11.1B gas) breaks the 10B block gas limit.",
+      "domino_bottleneck_summary": "Filecoin's 30s EC epoch and 395 F3 FinalityCertificates/day make F3 wire inflation (1,825x-6,629x for raw PQ) manageable for storage nodes (53-194 GB/yr) compared to sub-second BFT chains, or collapsible to 28.7 GB/yr via leanVM (~821 ms prove, 199 KB proof). Note that SQIsign's 2 ms verify translates to ~20M FVM gas/sig, breaking the 10B FVM block cap if used raw across 556 F3 signers.",
+      "source_urls": [
+        "https://github.com/filecoin-project/FIPs/blob/master/FIPS/fip-0079.md",
+        "https://github.com/filecoin-project/FIPs/blob/master/FIPS/fip-0086.md",
+        "https://github.com/filecoin-project/go-f3"
+      ]
+    },
+    {
+      "chain_id": "arbitrum_one",
+      "name": "Arbitrum One",
+      "category": "Optimistic Rollup (Nitro / EVM)",
+      "native_resource_unit": "ArbGas (L2 Execution Gas) + Ethereum L1 EIP-4844 Blob DA Fee (Brotli-compressed batch bytes)",
+      "block_resource_ceiling": "32,000,000 gas/block; 7 -> 10 Mgas/s baseline target (multi-tier scaling up to 60 Mgas/s) + Ethereum Pectra 6 target / 9 max blobs/12s L1 block",
+      "tx_resource_ceiling_or_typical": "32,000,000 gas/block; typical ETH transfer ~21,000 L2 gas + ~100 B Brotli-compressed L1 blob footprint",
+      "block_time_s": 0.25,
+      "current_sig_scheme": "ECDSA secp256k1 (65 B sig; high-entropy sig cannot compress well in Brotli)",
+      "current_sig_bytes": 65,
+      "current_verify_native_cost": "3,000 L2 gas (ecrecover); L1 Blob DA share ~10-25% of total tx fee post-EIP-4844 (vs >90% pre-Dencun calldata)",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 1400000,
+          "l2_exec_gas_precompile": 2000,
+          "l1_blob_bytes_sig_plus_pk": 1563,
+          "l1_da_byte_expansion_vs_ecdsa_x": 10.2,
+          "unit": "ArbGas + incompressible L1 Blob DA bytes",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "With ecrecover-style PQ precompile (~2k L2 gas), Brotli cannot compress random lattice bytes: total L1 tx bytes jump from ~160 B (ECDSA) to ~1,658 B (10.4x; sig alone 65->666 B = 10.2x), driving L1 Blob DA from ~15% back to >75-85% of user fees and consuming 10x L1 Pectra blob slots."
+        },
+        "ml_dsa_44": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 1230000,
+          "l2_exec_gas_precompile": 4500,
+          "l1_blob_bytes_sig_plus_pk": 3732,
+          "l1_da_byte_expansion_vs_ecdsa_x": 37.2,
+          "unit": "ArbGas + incompressible L1 Blob DA bytes",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "Sig grows 37.2x (65->2,420 B); sig+pk = 3,732 B (+~95 B tx body = ~3,827 B vs ~160 B = 23.9x total tx size). At 3.8 KB/tx, a full 128 KiB L1 blob holds only ~34 ML-DSA-44 txs (vs ~800 ECDSA txs), saturating Ethereum's 9-blob Pectra ceiling at ~25 TPS across all rollups!"
+        },
+        "ml_dsa_65": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 1800000,
+          "l2_exec_gas_precompile": 7350,
+          "l1_blob_bytes_sig_plus_pk": 5261,
+          "l1_da_byte_expansion_vs_ecdsa_x": 50.9,
+          "unit": "ArbGas + incompressible L1 Blob DA bytes",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "Sig grows 50.9x (65->3,309 B); ~5,356 B total tx fits ~24 txs per 128 KiB L1 blob (~18 TPS across all 9 Pectra blobs)."
+        },
+        "slh_dsa_128s": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 330000,
+          "l2_exec_gas_precompile": 66000,
+          "l1_blob_bytes_sig_plus_pk": 7888,
+          "l1_da_byte_expansion_vs_ecdsa_x": 120.9,
+          "unit": "ArbGas + incompressible L1 Blob DA bytes",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "Sig grows 120.9x (65->7,856 B); ~7,983 B total tx fits only ~16 txs per 128 KiB L1 blob (~12 TPS across 9 Pectra blobs)."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 95000,
+          "l2_exec_gas_precompile": 12000,
+          "l1_blob_bytes_sig_plus_pk": 2436,
+          "l1_da_byte_expansion_vs_ecdsa_x": 37.0,
+          "unit": "ArbGas + L1 Blob DA bytes",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "Sig grows 37.0x (65->2,404 B); however, an optimistic/ZK rollup sequencer can strip individual PQ sigs and post a single aggregated leanVM STARK proof (~200 KB) per batch!"
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 2500000,
+          "l2_exec_gas_precompile": 4200,
+          "l1_blob_bytes_sig_plus_pk": 1874,
+          "l1_da_byte_expansion_vs_ecdsa_x": 7.0,
+          "unit": "ArbGas + L1 Blob DA bytes",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "Sig grows 7.0x (65->454 B), though pk (1,420 B) brings total sig+pk to 1,874 B unless pk is registered/indexed in L2 state."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 25000000,
+          "l2_exec_gas_precompile": 150000,
+          "l1_blob_bytes_sig_plus_pk": 213,
+          "l1_da_byte_expansion_vs_ecdsa_x": 2.3,
+          "unit": "ArbGas + L1 Blob DA bytes",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "Sig grows only 2.3x (65->148 B), preserving L1 blob capacity (~425 txs/blob), at the cost of 50x higher L2 verify CPU (150k precompile gas)."
+        }
+      },
+      "packet_or_cell_constraint": "Ethereum L1 EIP-4844/Pectra Blob DA ceiling (6 target / 9 max blobs of 128 KiB per 12s L1 slot = 96 KiB/s max DA across ALL Ethereum rollups). Incompressible PQ signatures expand tx size 10x-50x, collapsing a 128 KiB blob from ~800 ECDSA txs to ~34 ML-DSA-44 or ~16 SLH-DSA-128s txs.",
+      "domino_bottleneck_summary": "For Arbitrum One, L2 execution is NOT the binding constraint once precompiles exist—Ethereum L1 Blob DA is. Because Brotli cannot compress high-entropy PQ signatures, growing sigs 10x (Falcon) to 37x (ML-DSA-44) explodes the L1-DA-bytes-to-L2-exec-gas ratio, dragging L1 blob DA back to >80-95% of user fees and exhausting Pectra's 9-blob ceiling unless signatures are stripped/SNARK-aggregated before L1 posting.",
+      "source_urls": [
+        "https://docs.arbitrum.io/how-arbitrum-works/gas-fees",
+        "https://eips.ethereum.org/EIPS/eip-4844",
+        "https://eips.ethereum.org/EIPS/eip-7691"
+      ]
+    },
+    {
+      "chain_id": "op_mainnet",
+      "name": "OP Mainnet",
+      "category": "Optimistic Rollup (OP Stack / EVM)",
+      "native_resource_unit": "OP Stack L2 Execution Gas + Ethereum L1 EIP-4844 Blob DA Fee (zlib/Brotli batch bytes)",
+      "block_resource_ceiling": "60,000,000 L2 gas/block (30 Mgas/s at 2s block time; Superchain scaling toward 50-200 Mgas/s) + Ethereum Pectra 6 target / 9 max blobs/12s slot",
+      "tx_resource_ceiling_or_typical": "60,000,000 block gas (16,777,216 tx cap in EIP-7825 profiles); 21,000 base L2 gas + L1 scalar blob fee",
+      "block_time_s": 2.0,
+      "current_sig_scheme": "ECDSA secp256k1 (65 B sig)",
+      "current_sig_bytes": 65,
+      "current_verify_native_cost": "3,000 L2 gas (ecrecover); L1 Blob DA ~10-25% of user tx fee post-EIP-4844",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 1400000,
+          "l2_exec_gas_precompile": 2000,
+          "l1_blob_bytes_sig_plus_pk": 1563,
+          "l1_da_byte_expansion_vs_ecdsa_x": 10.2,
+          "unit": "OP L2 Gas + L1 Blob DA bytes",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "Identical EVM precompile/Solidity costs to Arbitrum/Ethereum; ~1,658 B incompressible tx inflates L1 blob usage ~10.4x vs ~160 B ECDSA, shifting fee composition back to ~80% L1 blob DA."
+        },
+        "ml_dsa_44": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 1230000,
+          "l2_exec_gas_precompile": 4500,
+          "l1_blob_bytes_sig_plus_pk": 3732,
+          "l1_da_byte_expansion_vs_ecdsa_x": 37.2,
+          "unit": "OP L2 Gas + L1 Blob DA bytes",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "37.2x sig blowup (2,420 B) -> ~34 txs per 128 KiB L1 blob; L1 blob DA exceeds 90% of tx fee even at modest blob base fee."
+        },
+        "ml_dsa_65": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 1800000,
+          "l2_exec_gas_precompile": 7350,
+          "l1_blob_bytes_sig_plus_pk": 5261,
+          "l1_da_byte_expansion_vs_ecdsa_x": 50.9,
+          "unit": "OP L2 Gas + L1 Blob DA bytes",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "50.9x sig blowup (3,309 B) -> ~24 txs per 128 KiB L1 blob."
+        },
+        "slh_dsa_128s": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 330000,
+          "l2_exec_gas_precompile": 66000,
+          "l1_blob_bytes_sig_plus_pk": 7888,
+          "l1_da_byte_expansion_vs_ecdsa_x": 120.9,
+          "unit": "OP L2 Gas + L1 Blob DA bytes",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "120.9x sig blowup -> ~16 txs per 128 KiB L1 blob."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 95000,
+          "l2_exec_gas_precompile": 12000,
+          "l1_blob_bytes_sig_plus_pk": 2436,
+          "l1_da_byte_expansion_vs_ecdsa_x": 37.0,
+          "unit": "OP L2 Gas + L1 Blob DA bytes",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "37.0x raw sig blowup unless ZK-fault-proof / Validity-proof strips sigs from L1 batcher blobs."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 2500000,
+          "l2_exec_gas_precompile": 4200,
+          "l1_blob_bytes_sig_plus_pk": 1874,
+          "l1_da_byte_expansion_vs_ecdsa_x": 7.0,
+          "unit": "OP L2 Gas + L1 Blob DA bytes",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "7.0x sig blowup (454 B); ~1,969 B total with pk -> ~65 txs per 128 KiB L1 blob."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 25000000,
+          "l2_exec_gas_precompile": 150000,
+          "l1_blob_bytes_sig_plus_pk": 213,
+          "l1_da_byte_expansion_vs_ecdsa_x": 2.3,
+          "unit": "OP L2 Gas + L1 Blob DA bytes",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "2.3x sig blowup (148 B) preserves L1 blob DA efficiency (~425 txs/blob), shifting bottleneck to L2 sequencer verification CPU."
+        }
+      },
+      "packet_or_cell_constraint": "Ethereum L1 EIP-4844/Pectra shared blob market (6 target / 9 max blobs of 128 KiB per 12s L1 slot). OP Stack Ecotone/Fjord batcher posts compressed frames into L1 blobs, where PQ signatures are incompressible entropy.",
+      "domino_bottleneck_summary": "OP Mainnet faces the shared Superchain L1 blob DA bottleneck: naive PQ signatures expand L1 batch bytes 10x-121x per transaction, reversing EIP-4844's 90-99% fee reduction and triggering blob base-fee exponential spikes (+12.5%/block) across all OP Stack chains unless signatures are stripped via ZK validity proofs.",
+      "source_urls": [
+        "https://docs.optimism.io/stack/transactions/fees",
+        "https://eips.ethereum.org/EIPS/eip-4844"
+      ]
+    },
+    {
+      "chain_id": "base",
+      "name": "Base",
+      "category": "Optimistic Rollup (OP Stack / Flashblocks)",
+      "native_resource_unit": "OP Stack L2 Execution Gas (Mgas/s) + Ethereum L1 EIP-4844 Blob DA Fee",
+      "block_resource_ceiling": "40,000,000 gas/block at 5 blocks/s (200ms Flashblocks = 200 Mgas/s execution capacity) + shared Ethereum Pectra 6 target / 9 max blobs/12s slot",
+      "tx_resource_ceiling_or_typical": "16,777,216 gas/tx cap (EIP-7825 style); 21,000 base L2 gas + L1 blob DA scalar",
+      "block_time_s": 0.2,
+      "current_sig_scheme": "ECDSA secp256k1 (65 B sig)",
+      "current_sig_bytes": 65,
+      "current_verify_native_cost": "3,000 L2 gas (ecrecover); L1 Blob DA ~10-25% of fee today at hundreds of TPS",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 1400000,
+          "l2_exec_gas_precompile": 2000,
+          "l1_blob_bytes_sig_plus_pk": 1563,
+          "l1_da_byte_expansion_vs_ecdsa_x": 10.2,
+          "unit": "Base L2 Gas + L1 Blob DA bytes",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "At Base's high consumer TPS (e.g., 500 TPS), raw Falcon-512 requires ~829 KB/s of L1 blob DA — 8.6x Ethereum Pectra's ENTIRE 9-blob ceiling (96 KB/s)!"
+        },
+        "ml_dsa_44": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 1230000,
+          "l2_exec_gas_precompile": 4500,
+          "l1_blob_bytes_sig_plus_pk": 3732,
+          "l1_da_byte_expansion_vs_ecdsa_x": 37.2,
+          "unit": "Base L2 Gas + L1 Blob DA bytes",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "At 500 TPS, raw ML-DSA-44 demands ~1.91 MB/s of L1 DA — 20x Pectra's 9-blob global ceiling; Base alone maxes out all 9 Ethereum blobs at just ~25 TPS."
+        },
+        "ml_dsa_65": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 1800000,
+          "l2_exec_gas_precompile": 7350,
+          "l1_blob_bytes_sig_plus_pk": 5261,
+          "l1_da_byte_expansion_vs_ecdsa_x": 50.9,
+          "unit": "Base L2 Gas + L1 Blob DA bytes",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "At 5,356 B/tx, Base saturates all 9 Pectra blobs at ~18 TPS."
+        },
+        "slh_dsa_128s": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 330000,
+          "l2_exec_gas_precompile": 66000,
+          "l1_blob_bytes_sig_plus_pk": 7888,
+          "l1_da_byte_expansion_vs_ecdsa_x": 120.9,
+          "unit": "Base L2 Gas + L1 Blob DA bytes",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "At 7,983 B/tx, Base saturates all 9 Pectra blobs at ~12 TPS."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 95000,
+          "l2_exec_gas_precompile": 12000,
+          "l1_blob_bytes_sig_plus_pk": 2436,
+          "l1_da_byte_expansion_vs_ecdsa_x": 37.0,
+          "unit": "Base L2 Gas + L1 Blob DA bytes",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "Raw tx saturates Pectra blobs at ~38 TPS; ZK-rollup sig-stripping eliminates sigs from L1 blobs."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 2500000,
+          "l2_exec_gas_precompile": 4200,
+          "l1_blob_bytes_sig_plus_pk": 1874,
+          "l1_da_byte_expansion_vs_ecdsa_x": 7.0,
+          "unit": "Base L2 Gas + L1 Blob DA bytes",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "At ~1,969 B/tx, Base saturates all 9 Pectra blobs at ~49 TPS."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "l2_exec_gas_solidity": 25000000,
+          "l2_exec_gas_precompile": 150000,
+          "l1_blob_bytes_sig_plus_pk": 213,
+          "l1_da_byte_expansion_vs_ecdsa_x": 2.3,
+          "unit": "Base L2 Gas + L1 Blob DA bytes",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "At ~308 B/tx, Base can push ~311 TPS through Pectra blobs, while 200 Mgas/s Flashblocks handles ~1,333 SQIsign precompile checks/s (~266/Flashblock)."
+        }
+      },
+      "packet_or_cell_constraint": "200 Mgas/s L2 execution vs 96 KB/s Ethereum Pectra max L1 Blob DA (shared across all rollups). Base's high-TPS consumer flow hits the L1 blob wall immediately: 25 TPS of ML-DSA-44 or 58 TPS of Falcon-512 consumes 100% of Ethereum's 9-blob L1 capacity!",
+      "domino_bottleneck_summary": "Base is the clearest demonstration of the L2 PQ DA paradox: Base scaled L2 execution to 200 Mgas/s (200ms Flashblocks), which easily absorbs PQ precompile compute, yet Ethereum's 9-blob/slot Pectra DA ceiling caps raw PQ rollup throughput at ~12-58 TPS globally. Moving to PQ requires either L1 PeerDAS (Fusaka 48-128+ blobs), alt-DA (Celestia/EigenDA), or ZK validity proofs that strip user signatures before L1 posting.",
+      "source_urls": [
+        "https://docs.base.org/",
+        "https://www.base.org/",
+        "https://eips.ethereum.org/EIPS/eip-7691"
+      ]
+    },
+    {
+      "chain_id": "cosmos_hub",
+      "name": "Cosmos Hub",
+      "category": "CometBFT + Cosmos SDK L1",
+      "native_resource_unit": "Cosmos SDK Gas (TxSizeCostPerByte = 10 gas/byte + SigVerifyCost) + CometBFT Commit Bytes",
+      "block_resource_ceiling": "75,000,000 gas/block (consensus.block.max_gas target); 22 MB CometBFT max_bytes (typical block 10-50 KB)",
+      "tx_resource_ceiling_or_typical": "TxSizeCostPerByte = 10 gas/byte; SigVerifyCostSecp256k1 = 1,000 gas; SigVerifyCostED25519 = 590 gas; typical tx ~2,500-50,000 gas",
+      "block_time_s": 6.0,
+      "current_sig_scheme": "secp256k1 (64 B user txs) + Ed25519 (64 B CometBFT Commit.signatures, ~105 B protobuf CommitSig x 180 validators = 18.9 KB/block)",
+      "current_sig_bytes": 64,
+      "current_verify_native_cost": "1,000 gas (Secp256k1) / 590 gas (Ed25519) + 10 gas/byte tx size (~2,460 size gas + 1,000 verify = 3,460 gas); 2-4 ms batch 180 CommitSigs",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "modelled",
+          "sig_verify_cost_gas": 183,
+          "tx_size_gas_at_10_per_byte": 17130,
+          "total_tx_auth_gas": 17313,
+          "commit_180_validators_bytes": 119882,
+          "unit": "Cosmos SDK gas (10 gas/byte + scaled SigVerifyCost)",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "SigVerifyCost scaled from Ed25519 590 gas by CPU ratio (12.4/40 * 590 = 183 gas), but TxSizeCostPerByte=10 charges 1,713 B * 10 = 17,130 gas! Commit.signatures (n=180) grows 6.3x from 18.9 KB to 119.9 KB/block."
+        },
+        "ml_dsa_44": {
+          "provenance": "modelled",
+          "sig_verify_cost_gas": 633,
+          "tx_size_gas_at_10_per_byte": 38820,
+          "total_tx_auth_gas": 39453,
+          "commit_180_validators_bytes": 435602,
+          "unit": "Cosmos SDK gas",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "SigVerifyCost = (42.93/40)*590 = 633 gas; TxSizeCostPerByte=10 charges 3,882 B * 10 = 38,820 gas! Commit.signatures (n=180) grows 23x to 435.6 KB/block (2.3 TB/yr)."
+        },
+        "ml_dsa_65": {
+          "provenance": "modelled",
+          "sig_verify_cost_gas": 1034,
+          "tx_size_gas_at_10_per_byte": 54110,
+          "total_tx_auth_gas": 55144,
+          "commit_180_validators_bytes": 595620,
+          "unit": "Cosmos SDK gas",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "SigVerifyCost = (70.14/40)*590 = 1,034 gas; TxSizeCostPerByte=10 charges 5,411 B * 10 = 54,110 gas! Commit.signatures (n=180) reaches 595.6 KB/block."
+        },
+        "slh_dsa_128s": {
+          "provenance": "modelled",
+          "sig_verify_cost_gas": 9337,
+          "tx_size_gas_at_10_per_byte": 80380,
+          "total_tx_auth_gas": 89717,
+          "commit_180_validators_bytes": 1414080,
+          "unit": "Cosmos SDK gas",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "SigVerifyCost = (633.03/40)*590 = 9,337 gas; TxSizeCostPerByte=10 charges 8,038 B * 10 = 80,380 gas! Commit.signatures (n=180) hits 1.41 MB/block."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "sig_verify_cost_gas": 2744,
+          "tx_size_gas_at_10_per_byte": 25860,
+          "total_tx_auth_gas": 28604,
+          "commit_180_validators_bytes": 188623,
+          "unit": "Cosmos SDK gas",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "SigVerifyCost = (186/40)*590 = 2,744 gas; size gas = 25,860 gas. Consensus leanVM STARK reduces 180-validator Commit to 188.6 KB (303 ms prove)."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "sig_verify_cost_gas": 590,
+          "tx_size_gas_at_10_per_byte": 20240,
+          "total_tx_auth_gas": 20830,
+          "commit_180_validators_bytes": 81720,
+          "unit": "Cosmos SDK gas",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "SigVerifyCost ~590 gas; TxSizeCostPerByte=10 charges 20,240 gas."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "sig_verify_cost_gas": 29500,
+          "tx_size_gas_at_10_per_byte": 3630,
+          "total_tx_auth_gas": 33130,
+          "commit_180_validators_bytes": 26640,
+          "unit": "Cosmos SDK gas",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "TxSizeCostPerByte=10 charges only 3,630 gas, but 2 ms verify -> 29,500 SigVerifyCost gas (50x Ed25519)."
+        }
+      },
+      "packet_or_cell_constraint": "Cosmos SDK TxSizeCostPerByte = 10 gas/byte + CometBFT Commit.signatures across n=180 validators (18.9 KB today -> 120 KB Falcon-512 / 436 KB ML-DSA-44 / 1.41 MB SLH-DSA-128s per 6s block).",
+      "domino_bottleneck_summary": "In Cosmos Hub, TxSizeCostPerByte (10 gas/byte) dwarfs SigVerifyCost (590-1,000 gas) for all PQ schemes: ML-DSA-44 pays 38,820 gas in byte-size tax vs just 633 gas for verification, shrinking a 75M gas block by ~11x for simple transfers. Simultaneously, CometBFT Commit.signatures (n=180) swells from 18.9 KB to 436 KB/block (2.3 TB/yr) under raw ML-DSA-44.",
+      "source_urls": [
+        "https://docs.cosmos.network/main/build/modules/auth",
+        "https://docs.cometbft.com/v0.38/spec/core/data_structures",
+        "https://hub.cosmos.network/"
+      ]
+    },
+    {
+      "chain_id": "celestia",
+      "name": "Celestia",
+      "category": "Modular DA L1 (CometBFT + 2D Reed-Solomon Data Square)",
+      "native_resource_unit": "Cosmos/Celestia Gas (TxSizeCostPerByte = 10 + blob.GasPerBlobByte = 8) + Data Square Shares (512 B/share)",
+      "block_resource_ceiling": "8,388,608 bytes (8 MB max_bytes, scaling toward 128 MB Matcha roadmap); GovMaxSquareSize = 128 (128x128 shares); consensus block max_gas dynamic",
+      "tx_resource_ceiling_or_typical": "MsgPayForBlobs = fixed base gas + 8 gas/blob_byte (GasPerBlobByte=8) + 10 gas/tx_byte (TxSizeCostPerByte=10)",
+      "block_time_s": 6.0,
+      "current_sig_scheme": "secp256k1 (64 B user/PFB txs) + Ed25519 (64 B CometBFT Commit.signatures, ~105 B CommitSig x 95 validators = 9,975 B/block)",
+      "current_sig_bytes": 64,
+      "current_verify_native_cost": "1,000 gas (Secp256k1) + 10 gas/byte; 1.0-2.2 ms batch 95 Ed25519 CommitSigs",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "modelled",
+          "sig_verify_cost_gas": 183,
+          "tx_size_gas_at_10_per_byte": 17130,
+          "commit_95_validators_bytes": 63272,
+          "unit": "Celestia SDK gas + Data Square bytes",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "PFB tx auth gas = 17,313 gas (negligible vs large multi-hundred KB blobs, ~2x overhead on small 1 KB blobs). Consensus Commit (n=95) grows 6.3x from 10 KB to 63.3 KB/block (0.77% of 8 MB block)."
+        },
+        "ml_dsa_44": {
+          "provenance": "modelled",
+          "sig_verify_cost_gas": 633,
+          "tx_size_gas_at_10_per_byte": 38820,
+          "commit_95_validators_bytes": 229902,
+          "unit": "Celestia SDK gas + Data Square bytes",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "PFB tx auth gas = 39,453 gas; Commit (n=95) grows 23x to 229.9 KB/block (2.74% of 8 MB block, 1.21 TB/yr)."
+        },
+        "ml_dsa_65": {
+          "provenance": "modelled",
+          "sig_verify_cost_gas": 1034,
+          "tx_size_gas_at_10_per_byte": 54110,
+          "commit_95_validators_bytes": 314355,
+          "unit": "Celestia SDK gas + Data Square bytes",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "PFB tx auth gas = 55,144 gas; Commit (n=95) = 314.4 KB/block."
+        },
+        "slh_dsa_128s": {
+          "provenance": "modelled",
+          "sig_verify_cost_gas": 9337,
+          "tx_size_gas_at_10_per_byte": 80380,
+          "commit_95_validators_bytes": 746320,
+          "unit": "Celestia SDK gas + Data Square bytes",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "PFB tx auth gas = 89,717 gas; Commit (n=95) = 746.3 KB/block (8.9% of 8 MB block!)."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "sig_verify_cost_gas": 2744,
+          "tx_size_gas_at_10_per_byte": 25860,
+          "commit_95_validators_bytes": 176830,
+          "unit": "Celestia SDK gas + Data Square bytes",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "PFB tx auth gas = 28,604 gas; leanVM consensus Commit = 176.8 KB/block (177 ms prove)."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "sig_verify_cost_gas": 590,
+          "tx_size_gas_at_10_per_byte": 20240,
+          "commit_95_validators_bytes": 43130,
+          "unit": "Celestia SDK gas + Data Square bytes",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "PFB tx auth gas = 20,830 gas; Commit (n=95) = 43.1 KB/block."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "sig_verify_cost_gas": 29500,
+          "tx_size_gas_at_10_per_byte": 3630,
+          "commit_95_validators_bytes": 14060,
+          "unit": "Celestia SDK gas + Data Square bytes",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "PFB tx auth gas = 33,130 gas; Commit (n=95) = 14.1 KB/block (only 1.4x Ed25519!)."
+        }
+      },
+      "packet_or_cell_constraint": "8 MB Data Square (128x128 shares of 512 B) + 3s-6s CometBFT blocks: for rollup DA posting (100 KB-2 MB MsgPayForBlobs), a single 1.5-5 KB PQ PFB signature is <2% overhead, whereas CometBFT CommitSigs across n=95 validators consume 63 KB-746 KB of block header/storage per block.",
+      "domino_bottleneck_summary": "Celestia's large Data Square amortizes user PQ signature overhead on MsgPayForBlobs (8 gas/blob byte vs 10 gas/tx byte), making Celestia an attractive PQ DA escape hatch for Ethereum rollups. The internal domino is CometBFT Commit.signatures across n=95 validators (10 KB -> 230 KB ML-DSA-44 -> 1.2 TB/yr), especially as block time halves from 6s to 3s (v9).",
+      "source_urls": [
+        "https://docs.celestia.org/learn/how-celestia-works/data-availability-layer",
+        "https://github.com/celestiaorg/celestia-app",
+        "https://celestia.org/"
+      ]
+    },
+    {
+      "chain_id": "algorand",
+      "name": "Algorand",
+      "category": "AVM L1 (Pure Proof-of-Stake + Falcon-1024 State Proofs)",
+      "native_resource_unit": "AVM Opcode Cost Units (700/app call, 20,000/LogicSig) + Block Byte Limit (MaxTxnBytesPerBlock)",
+      "block_resource_ceiling": "5,242,880 bytes (5 MB MaxTxnBytesPerBlock); ~2.8s Dynamic Lambda block time; ~5,000+ sustained TPS",
+      "tx_resource_ceiling_or_typical": "700 opcode budget/app call (poolable via atomic group / inner tx), 20,000 opcode budget/LogicSig; 1,000 B typical tx cap",
+      "block_time_s": 2.8,
+      "current_sig_scheme": "Ed25519 (user txs & consensus, 64 B sig) + Falcon-1024 State Proofs (live every 256 blocks / ~18 min)",
+      "current_sig_bytes": 64,
+      "current_verify_native_cost": "1,900 AVM opcodes (ed25519verify); 1,700 AVM opcodes (falcon_verify 0x85 FalconDet1024 in AVM v12!)",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "literature",
+          "avm_opcode_cost_est": 900,
+          "avm_falcon1024_live_opcode_cost": 1700,
+          "unit": "AVM Opcode Cost Units (falcon_verify 0x85 = 1,700 for Falcon-1024)",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "AVM v12 ships live `falcon_verify` (0x85, FalconDet1024) at 1,700 opcodes — cheaper than ed25519verify (1,900)! Falcon-512 scaled ~0.53x Falcon-1024 (12.4/23.57) = ~900 opcodes (still >700 single app budget, needs 2-tx pool or LogicSig)."
+        },
+        "ml_dsa_44": {
+          "provenance": "modelled",
+          "avm_opcode_cost_est": 2040,
+          "unit": "AVM Opcode Cost Units",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "Scaled from ed25519verify (1,900) by CPU ratio (42.93/40 * 1,900 = 2,039 opcodes); 3,732 B sig+pk breaks typical 1 KB tx footprint and cuts 5 MB block max from ~50k Ed25519 txs to ~1,350 ML-DSA-44 txs."
+        },
+        "ml_dsa_65": {
+          "provenance": "modelled",
+          "avm_opcode_cost_est": 3330,
+          "unit": "AVM Opcode Cost Units",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "Scaled from ed25519verify (1,900) by CPU ratio (70.14/40 * 1,900 = 3,332 opcodes); ~970 txs per 5 MB block."
+        },
+        "slh_dsa_128s": {
+          "provenance": "modelled",
+          "avm_opcode_cost_est": 30070,
+          "unit": "AVM Opcode Cost Units",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "Scaled by CPU ratio (633.03/40 * 1,900 = 30,069 opcodes) — EXCEEDS even 20,000 LogicSig budget! Only ~650 txs per 5 MB block."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "avm_opcode_cost_est": 8835,
+          "unit": "AVM Opcode Cost Units",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "Scaled by 186 us verify ratio (186/40 * 1,900 = 8,835 opcodes); fits in 20k LogicSig budget, requires 13 pooled app calls."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "avm_opcode_cost_est": 1900,
+          "unit": "AVM Opcode Cost Units",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "40 us verify matches ed25519verify (1,900 opcodes)."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "avm_opcode_cost_est": 95000,
+          "unit": "AVM Opcode Cost Units",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "2,000 us verify = 50x Ed25519 (~95,000 opcodes), exceeding both 700 app and 20,000 LogicSig opcode budgets!"
+        }
+      },
+      "packet_or_cell_constraint": "5 MB (5,242,880 B) MaxTxnBytesPerBlock + 700 opcode single-app budget (20,000 LogicSig). Notably, AVM's live `falcon_verify` (Falcon-1024 = 1,700 opcodes) already proves Falcon verification is cheaper in AVM CPU than Ed25519 (1,900 opcodes), leaving 5 MB block byte capacity as the true limiter.",
+      "domino_bottleneck_summary": "Algorand already runs Falcon-1024 State Proofs live in consensus (every 256 blocks) and AVM v12 `falcon_verify` at 1,700 opcodes (cheaper than Ed25519's 1,900). The domino is the 700-opcode single-app budget (forcing atomic budget pooling for any PQ verify) and the 5 MB block byte ceiling, which shrinks peak throughput from ~5,000+ TPS (Ed25519) to ~1,100 TPS (Falcon-512) or ~480 TPS (ML-DSA-44).",
+      "source_urls": [
+        "https://developer.algorand.org/docs/get-details/dapps/avm/teal/opcodes/v12/",
+        "https://developer.algorand.org/docs/get-details/stateproofs/",
+        "https://github.com/algorand/go-algorand"
+      ]
+    },
+    {
+      "chain_id": "near",
+      "name": "NEAR",
+      "category": "Nightshade Sharded L1 (WASM Runtime)",
+      "native_resource_unit": "TGas (1 TGas = ~1 ms compute time; 10^12 gas units)",
+      "block_resource_ceiling": "1,000 TGas (1 PGas) per shard chunk (~1,000 ms compute budget/chunk)",
+      "tx_resource_ceiling_or_typical": "300 TGas legacy function-call limit -> 1,000 TGas (1 PGas) current cap/tx; 4 MB max tx size",
+      "block_time_s": 1.0,
+      "current_sig_scheme": "Ed25519 (64 B sig; optional ML-DSA-65 user keys live in Q2 2026 Upgrade 2.13)",
+      "current_sig_bytes": 64,
+      "current_verify_native_cost": "~1 TGas (ed25519_verify host function; <0.1 TGas native tx access-key check)",
+      "pq_verify_costs_verified_or_modelled": {
+        "falcon_512": {
+          "provenance": "modelled",
+          "tgas_native_est": 0.03,
+          "tgas_host_fn_est": 0.31,
+          "unit": "NEAR TGas (1 TGas ~ 1 ms compute)",
+          "sig_bytes": 666,
+          "pk_bytes": 897,
+          "assumption": "Native tx verify ~0.03 TGas (~12.4 us); WASM host function scaled from ~1 TGas ed25519_verify = ~0.31 TGas (tracked on NEAR roadmap post-ML-DSA-65)."
+        },
+        "ml_dsa_44": {
+          "provenance": "modelled",
+          "tgas_native_est": 0.06,
+          "tgas_host_fn_est": 1.07,
+          "unit": "NEAR TGas",
+          "sig_bytes": 2420,
+          "pk_bytes": 1312,
+          "assumption": "Native tx surcharge modelled ~0.06 TGas; host function ~1.07 TGas (42.93/40 * 1 TGas)."
+        },
+        "ml_dsa_65": {
+          "provenance": "literature",
+          "tgas_native_surcharge": 0.1,
+          "tgas_host_fn_est": 1.75,
+          "unit": "NEAR TGas (+100 Ggas = 0.1 TGas live Upgrade 2.13 surcharge)",
+          "sig_bytes": 3309,
+          "pk_bytes": 1952,
+          "assumption": "NEAR Upgrade 2.13 (Q2 2026) deployed ML-DSA-65 full-access keys with a +100 Ggas (0.1 TGas) verification surcharge; WASM host check ~1.75 TGas."
+        },
+        "slh_dsa_128s": {
+          "provenance": "modelled",
+          "tgas_native_est": 0.9,
+          "tgas_host_fn_est": 15.8,
+          "unit": "NEAR TGas",
+          "sig_bytes": 7856,
+          "pk_bytes": 32,
+          "assumption": "Scaled from 0.1 TGas ML-DSA-65 surcharge by CPU ratio (633.03/70.14 * 0.1 = 0.90 TGas native); host fn ~15.8 TGas."
+        },
+        "lean_xmss": {
+          "provenance": "modelled",
+          "tgas_native_est": 0.27,
+          "tgas_host_fn_est": 4.65,
+          "unit": "NEAR TGas",
+          "sig_bytes": 2404,
+          "pk_bytes": 32,
+          "assumption": "Scaled from ML-DSA-65 0.1 TGas surcharge by CPU ratio (186/70.14 * 0.1 = 0.27 TGas native)."
+        },
+        "mayo_1": {
+          "provenance": "modelled",
+          "tgas_native_est": 0.06,
+          "tgas_host_fn_est": 1.0,
+          "unit": "NEAR TGas",
+          "sig_bytes": 454,
+          "pk_bytes": 1420,
+          "assumption": "40 us verify matches Ed25519 host fn (~1.0 TGas) and ~0.06 TGas native check."
+        },
+        "sqisign": {
+          "provenance": "modelled",
+          "tgas_native_est": 2.85,
+          "tgas_host_fn_est": 50.0,
+          "unit": "NEAR TGas",
+          "sig_bytes": 148,
+          "pk_bytes": 65,
+          "assumption": "2,000 us verify consumes ~2.85 TGas native (or ~50 TGas in host fn budget), limiting a 1,000 TGas chunk to <=350 raw checks/s if unparallelized."
+        }
+      },
+      "packet_or_cell_constraint": "1,000 TGas (~1,000 ms) per shard chunk & 4 MB max tx size: Nightshade sharding distributes state across chunks, and Upgrade 2.13 (+100 Ggas / 0.1 TGas for ML-DSA-65) handles user auth cleanly; consensus-level PQ across Nightshade chunks is targeted for Dec 2027.",
+      "domino_bottleneck_summary": "NEAR's 1,000 TGas/chunk budget and live Upgrade 2.13 ML-DSA-65 support (+0.1 TGas surcharge) absorb PQ user-transaction verification well, though 5.2 KB ML-DSA-65 authenticators inflate chunk bandwidth ~50x and drive NEAR's interest in compact Falcon/FN-DSA ahead of its Dec 2027 PQ consensus milestone.",
+      "source_urls": [
+        "https://docs.near.org/concepts/protocol/gas",
+        "https://docs.near.org/blog",
+        "https://github.com/near/NEPs"
+      ]
+    }
+  ]
+}

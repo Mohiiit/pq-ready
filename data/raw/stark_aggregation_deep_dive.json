@@ -1,0 +1,841 @@
+{
+  "metadata": {
+    "title": "Deep Dive: STARK & SNARK Systems for Post-Quantum Consensus Signature Aggregation on Ethereum and BNB Smart Chain",
+    "generated_at": "2026-12-08T07:10:00Z",
+    "provenance_rules": {
+      "measured": "Directly measured in local benchmarks on Apple M3 Pro (11 cores, 18 GiB RAM, aarch64-apple-darwin) or extracted from local mainnet validator-bitset datasets.",
+      "literature": "Reported in published papers, official repos, or vendor benchmarks; always annotated with exact hardware context and source URL.",
+      "calc": "Deterministic arithmetic derived from measured and/or cited literature inputs, with explicit formulas documented."
+    },
+    "local_files_used": [
+      "/Users/mohit/Desktop/personal_projects/ntu-research/pq-bls-benchmark/results/leanvm_bench.json",
+      "/Users/mohit/Desktop/personal_projects/ntu-research/pq-bls-benchmark/results/raw_pq_bench.json",
+      "/Users/mohit/Desktop/personal_projects/ntu-research/pq-bls-benchmark/results/landscape_survey.json",
+      "/Users/mohit/Desktop/personal_projects/ntu-research/pq-bls-benchmark/results/chain_impact.json",
+      "/Users/mohit/Desktop/personal_projects/ntu-research/pq-bls-benchmark/results/zk_placement_study.json",
+      "/Users/mohit/Desktop/personal_projects/ntu-research/validator-bitset-compression/results/gossip_budget.json",
+      "/Users/mohit/Desktop/personal_projects/ntu-research/pq-bls-benchmark/repos/leanVM/README.md"
+    ],
+    "source_urls": [
+      "https://github.com/starkware-libs/stwo",
+      "https://starkware-libs.github.io/stwo/dev/bench/",
+      "https://starkware.co",
+      "https://github.com/Plonky3/Plonky3",
+      "https://eprint.iacr.org/2024/1586",
+      "https://github.com/leanEthereum/leanVM",
+      "https://leanvm.org",
+      "https://leanroadmap.org",
+      "https://binius.xyz",
+      "https://github.com/binius-zk/binius64",
+      "https://eprint.iacr.org/2023/1784",
+      "https://eprint.iacr.org/2024/504",
+      "https://eprint.iacr.org/2025/1187",
+      "https://eprint.iacr.org/2026/2863",
+      "https://eprint.iacr.org/2026/1161",
+      "https://ethereum-magicians.org/t/eip-8292-pq-attestation-aggregators/28778",
+      "https://eips.ethereum.org/EIPS/eip-7549",
+      "https://eips.ethereum.org/EIPS/eip-2537",
+      "https://ethproofs.org",
+      "https://ethresear.ch",
+      "https://poseidon-initiative.info",
+      "https://www.bnbchain.org",
+      "https://github.com/bnb-chain/BEPs"
+    ]
+  },
+  "prover_systems": [
+    {
+      "id": "cairo_stwo_circle_stark_m31",
+      "name": "Cairo STARK (Stwo Circle STARK M31)",
+      "arithmetization": "Circle AIR / Circle STARKs (logup lookups, Cairo VM trace & custom AIR components)",
+      "base_field": "Mersenne-31 (M31, p = 2^31 - 1) with complex/quartic extension towers CM31, QM31",
+      "pcs_or_commitment": "Circle FRI (twin-coset folding over circle group x^2 + y^2 = 1 mod p) with Merkle commitments",
+      "pq_secure": true,
+      "pq_security_reason": "Relies solely on hash-based Merkle commitments and Reed-Solomon proximity over M31/QM31; no discrete-log or elliptic-curve pairing assumptions (resistant to Shor's algorithm).",
+      "hash_options": {
+        "Poseidon2": {
+          "supported": true,
+          "role": "Native in-circuit algebraic hash (Poseidon2-M31 AIR & channel option poseidon252 for BN254 L1 verifier); ~300-400 AIR constraints per permutation.",
+          "provenance": "literature"
+        },
+        "Blake2s": {
+          "supported": true,
+          "role": "Default Stwo channel/Merkle hash (--channel_hash blake2s / blake2s_m31) plus explicit Blake2s compression AIR circuits with XOR lookup tables; thousands of constraints when proved in-circuit.",
+          "provenance": "literature"
+        },
+        "Keccak-256": {
+          "supported": true,
+          "role": "Supported as optional channel/EVM-friendly verifier transcript or Cairo/AIR precompile, but heavy in-circuit (~30,000+ constraints per permutation in 31-bit prime fields without binary GKR).",
+          "provenance": "literature"
+        },
+        "SHA-256": {
+          "supported": true,
+          "role": "Supported via bit-decomposition / lookup AIRs; very expensive in M31 prime field (tens of thousands of constraints per block) due to 32-bit modular additions and bitwise ops.",
+          "provenance": "literature"
+        }
+      },
+      "typical_proof_bytes": {
+        "compact_aggregation_target_bytes": "51200 to 204800 (50 KiB - 200 KiB for lightweight Circle STARK circuits)",
+        "cairo_vm_trace_benchmark_bytes": "980000 to 1011000 (~980 KB - 1,011 KB for standard n=256..1024 Cairo traces)",
+        "provenance": "literature",
+        "note": "Depends strongly on trace width, FRI blowup factor, and query count (e.g. 96-128 bit target)."
+      },
+      "prover_speed_notes": [
+        {
+          "metric": ">600,000 Poseidon2-M31 hashes/s (128-bit security)",
+          "hardware": "12-core Apple M3 Pro",
+          "provenance": "literature",
+          "source_url": "https://starkware.co"
+        },
+        {
+          "metric": ">500,000 Poseidon2-M31 hashes/s (128-bit security)",
+          "hardware": "4-core Intel Core i7",
+          "provenance": "literature",
+          "source_url": "https://starkware.co"
+        },
+        {
+          "metric": "~20 ms target for recursive Poseidon2/M31 verification layers; 2.1 GiB peak RAM (down from 13.9 GiB) for Starknet client-side transaction proofs",
+          "hardware": "Consumer laptop / mobile ARM NEON 32-bit SIMD",
+          "provenance": "literature",
+          "source_url": "https://starkware.co"
+        }
+      ],
+      "verifier_time_ms": {
+        "native_rust_or_recursive_cairo_ms": "10 to 20 (literature estimate for recursive Poseidon2/M31 layers; varies with query count and trace columns)",
+        "provenance": "literature"
+      },
+      "verifier_evm_gas": {
+        "range": "6,000,000 to 20,000,000+ gas in pure Solidity",
+        "bottleneck": "EVM lacks native Blake2s (only Blake2b EIP-152) and M31 SIMD; Blake2s costs ~3k-5k gas/compression and Poseidon2 t=8 costs ~100k+ gas in Solidity unless using Keccak-256 channels or wrapping in a non-PQ pairing SNARK.",
+        "provenance": "literature"
+      },
+      "iphone_or_consumer_viability": {
+        "viable": true,
+        "notes": "Strong consumer/mobile fit for M31 arithmetic: 31-bit field fits natively in ARM NEON 32-bit SIMD lanes, and StarkWare reduced client-side peak RAM from 13.9 GiB to 2.1 GiB, fitting inside 6 GB iPhone iOS Jetsam limits (~4-4.5 GB ceiling). Multi-hundred-sig PQ aggregation still requires ~seconds on mobile vs ~0.6s on 11-core M3 Pro.",
+        "provenance": "literature"
+      },
+      "strengths": [
+        "Fastest 31-bit prime arithmetic on CPU/ARM NEON via Mersenne reduction (2^31 - 1).",
+        "Mature production prover (Starknet / SHARP) with built-in Blake2s and Poseidon2-M31 AIRs.",
+        "Low consumer memory footprint (2.1 GiB optimized) suitable for client-side proving.",
+        "Post-quantum secure core without trusted setup."
+      ],
+      "weaknesses": [
+        "Keccak-256 and SHA-256 are ~100x heavier in-circuit than Poseidon2 over M31, making Keccak-based leanXMSS inefficient compared to binary-field GKR provers.",
+        "Large proof sizes (~100 KB to ~1 MB) and multi-million gas cost if verified directly on EVM without a non-PQ SNARK wrapper.",
+        "Circle FRI proofs are typically larger than WHIR proofs at equal security."
+      ],
+      "source_urls": [
+        "https://github.com/starkware-libs/stwo",
+        "https://starkware-libs.github.io/stwo/dev/bench/",
+        "https://starkware.co"
+      ]
+    },
+    {
+      "id": "plonkish_plonky3_fri_whir",
+      "name": "Plonkish STARK (Plonky3 BabyBear/KoalaBear + FRI/WHIR)",
+      "arithmetization": "Modular Plonkish / AIR + LogUp lookups (used by SP1, OpenVM, RISC0-like stacks, Whirlaway/Spartan-WHIR)",
+      "base_field": "BabyBear (p = 2^31 - 2^27 + 1) or KoalaBear (p = 2^31 - 2^24 + 1); also supports M31 and Goldilocks",
+      "pcs_or_commitment": "FRI (univariate Reed-Solomon) or WHIR / STIR (multilinear Reed-Solomon proximity with sumcheck folding, ePrint 2024/1586)",
+      "pq_secure": true,
+      "pq_security_reason": "Both FRI and WHIR rely exclusively on Reed-Solomon error-correcting codes and collision-resistant hash functions in the Random Oracle Model; no elliptic curves or pairing assumptions (unless wrapped in Groth16/PLONK BN254 for EVM, which breaks PQ security).",
+      "hash_options": {
+        "Poseidon2": {
+          "supported": true,
+          "role": "Primary internal AIR & Merkle commitment hash (p3-poseidon2); ~300-400 constraints/permutation in BabyBear/KoalaBear.",
+          "provenance": "literature"
+        },
+        "Blake2s": {
+          "supported": true,
+          "role": "Supported via p3-blake3 / Blake2/3 challenger & Merkle commitments (BLAKE3 preferred in Plonky3 for out-of-circuit speed); high constraint count if proven in-circuit.",
+          "provenance": "literature"
+        },
+        "Keccak-256": {
+          "supported": true,
+          "role": "Built-in p3-keccak AIR and EVM-compatible Keccak challenger (sol-whir-p3); ~30,000+ constraints per permutation inside 31-bit prime AIRs.",
+          "provenance": "literature"
+        },
+        "SHA-256": {
+          "supported": true,
+          "role": "Supported via bit-sliced / lookup AIRs (e.g., PSE SHA-256 micro-circuit); tens of thousands of constraints per compression block.",
+          "provenance": "literature"
+        }
+      },
+      "typical_proof_bytes": {
+        "whir_configuration_bytes": "51200 to 116736 (~50 KiB - 114 KiB; 63-100 KiB typical for 2^22 multilinear variables at ~100-bit security, ~100 KB in Spartan-WHIR)",
+        "fri_keccak_air_benchmark_bytes": "1905664 (~1,861 KiB for 1,365 Keccak-f permutations under default univariate FRI, binius.xyz benchmark)",
+        "sha256_micro_circuit_bytes": "1803551 (~1.72 MB in PSE client-side Plonky3 FRI benchmark)",
+        "provenance": "literature"
+      },
+      "prover_speed_notes": [
+        {
+          "metric": ">1,000,000 to 2,000,000 Poseidon2 hashes/s (small-field BabyBear/M31 STARK throughput)",
+          "hardware": "Apple Silicon M-series / multi-core cloud CPU",
+          "provenance": "literature",
+          "source_url": "https://polygon.technology"
+        },
+        {
+          "metric": "~75,000-100,000+ Poseidon2 constraints/s (CPU); ~1,000,000 hashes/s (RTX 4090 GPU) under Whirlaway/WHIR",
+          "hardware": "Standard CPU / NVIDIA RTX 4090 GPU",
+          "provenance": "literature",
+          "source_url": "https://ethresear.ch"
+        },
+        {
+          "metric": "1,365 Keccak-f permutations (FRI): 261-265 ms multi-threaded (3,920-6,550 ms single-threaded), 16.7-111 ms witness gen",
+          "hardware": "AWS c7i / c8g cloud instances (reported by binius.xyz)",
+          "provenance": "literature",
+          "source_url": "https://binius.xyz"
+        },
+        {
+          "metric": "PSE SHA-256 micro-circuit: 12.0 s prove",
+          "hardware": "Consumer laptop (PSE client-side benchmark)",
+          "provenance": "literature",
+          "source_url": "https://pse.dev"
+        }
+      ],
+      "verifier_time_ms": {
+        "whir_rust_native_ms": "0.3 to 0.6 (300-600 us for WHIR openings)",
+        "fri_1365_keccak_ms": "15 to 39 (AWS c7i/c8g FRI benchmark)",
+        "fri_sha256_micro_ms": "184.0 (PSE client-side benchmark)",
+        "provenance": "literature"
+      },
+      "verifier_evm_gas": {
+        "whir_native_sol_whir_p3_gas": "3,000,000 to 5,600,000 gas (standalone KoalaBear WHIR verifier in sol-whir-p3 / sol-spartan-whir)",
+        "note": "Production zkVMs (SP1, OpenVM) wrap Plonky3 STARKs in BN254 Groth16/PLONK for ~270k-300k gas, which sacrifices PQ security.",
+        "provenance": "literature"
+      },
+      "iphone_or_consumer_viability": {
+        "viable": true,
+        "notes": "BabyBear/KoalaBear (31-bit) vectorizes well on NEON/AVX2/AVX-512. Small circuits (1.5-4 GB RAM in SP1/OpenVM small workloads) run on laptops, though full EVM block proving requires multi-GPU clusters (16x RTX 5090 in SP1 Hypercube) and 10s-100s GB RAM; WHIR + small aggregation circuits fit consumer devices.",
+        "provenance": "literature"
+      },
+      "strengths": [
+        "Most modular, widely adopted STARK toolkit; powers SP1 Hypercube (real-time L1 EVM proving on 16x RTX 5090).",
+        "Pairing with WHIR yields the smallest hash-based STARK proofs (~50-114 KiB) and sub-millisecond Rust verification (0.3-0.6 ms).",
+        "Supports BabyBear/KoalaBear 2-adicity (2^27, 2^24) for fast radix-2 NTTs without circle-curve complexity."
+      ],
+      "weaknesses": [
+        "Bitwise hashes (Keccak-256, SHA-256) remain expensive in 31-bit prime fields (~30,000+ constraints/perm) compared to binary-field GKR.",
+        "Default FRI proofs are bulky (~1.7-1.9 MB in Keccak/SHA-256 benchmarks) unless compressed with WHIR.",
+        "On-chain EVM verification of PQ-secure WHIR costs ~3M-5.6M gas (too high for frequent consensus verification without L1 precompiles)."
+      ],
+      "source_urls": [
+        "https://github.com/Plonky3/Plonky3",
+        "https://eprint.iacr.org/2024/1586",
+        "https://binius.xyz",
+        "https://ethresear.ch",
+        "https://pse.dev"
+      ]
+    },
+    {
+      "id": "classic_plonk_kzg",
+      "name": "Classic PLONK (KZG over BN254 / BLS12-381)",
+      "arithmetization": "PLONKish gate constraints + copy-constraint grand-product permutation argument (+ optional Plookup)",
+      "base_field": "254-bit BN254 scalar field Fr (alt_bn128, ~100-bit classical security) or 255-bit BLS12-381 scalar field Fr (~128-bit classical security)",
+      "pcs_or_commitment": "KZG polynomial commitment over pairing-friendly elliptic curves (requires Universal Structured Reference String / trusted setup)",
+      "pq_secure": false,
+      "pq_security_reason": "EXPLICITLY NOT POST-QUANTUM SECURE. KZG relies on the Discrete Logarithm / q-SDH / Bilinear Diffie-Hellman assumptions over BN254 or BLS12-381; Shor's algorithm on a fault-tolerant quantum computer solves ECDLP in polynomial time, enabling arbitrary proof forgery.",
+      "hash_options": {
+        "Poseidon2": {
+          "supported": true,
+          "role": "Native 254/255-bit field arithmetic; ~200-350 PLONKish gates per permutation, widely used for recursive trees inside pairing circuits.",
+          "provenance": "literature"
+        },
+        "Blake2s": {
+          "supported": true,
+          "role": "Possible via bit-decomposition/lookup tables, but costly (~10k-20k+ gates); rarely used in-circuit except for Zcash Sapling/legacy gadgets.",
+          "provenance": "literature"
+        },
+        "Keccak-256": {
+          "supported": true,
+          "role": "Available as Fiat-Shamir transcript for EVM verifiers; in-circuit proving costs ~150,000-300,000+ gates per Keccak-f[1600] without custom lookups.",
+          "provenance": "literature"
+        },
+        "SHA-256": {
+          "supported": true,
+          "role": "Supported in gnark/halo2 stdlib; ~25,000-35,000+ constraints per compression block without lookup tables.",
+          "provenance": "literature"
+        }
+      },
+      "typical_proof_bytes": {
+        "bn254_bytes": "400 to 1500 (~400-800 B minimal PLONK-KZG; ~1,200-1,500 B in gnark with wire/opening evaluations)",
+        "bls12_381_bytes": "600 to 1200 (~1.5x BN254 due to 48 B G1 / 96 B G2 vs 32 B / 64 B)",
+        "provenance": "literature"
+      },
+      "prover_speed_notes": [
+        {
+          "metric": "Dominated by 254/381-bit MSMs + NTTs; BLS12-381 is ~1.5x-2.0x slower than BN254; proving 1,000+ Keccak-based PQ sigs (~186k Keccak perms for 1,000 leanXMSS sigs) requires tens of billions of constraints -> minutes on CPU, unusable for sub-12s PQ consensus aggregation.",
+          "hardware": "Multi-core CPU / GPU (gnark, halo2, snarkjs)",
+          "provenance": "literature"
+        }
+      ],
+      "verifier_time_ms": {
+        "native_cpu_ms": "5 to 15 (gnark Go backend over BN254; ~1.5x-2x higher for BLS12-381)",
+        "provenance": "literature"
+      },
+      "verifier_evm_gas": {
+        "bn254_gas": "250,000 to 300,000 (via EIP-196/197 precompiles; ~1.5M-2.1M deployment gas)",
+        "bls12_381_gas": "280,000 to 350,000+ (via EIP-2537 Pectra multi-pairing precompiles)",
+        "provenance": "literature"
+      },
+      "iphone_or_consumer_viability": {
+        "viable": false,
+        "notes": "Viable on mobile only for tiny privacy circuits (<2^16 gates, e.g., Semaphore/anon-Aadhaar). Completely unviable on consumer hardware (and conceptually pointless) for PQ consensus signature aggregation due to massive 256-bit MSM memory/latency and lack of PQ security.",
+        "provenance": "literature"
+      },
+      "strengths": [
+        "Tiny constant proof size (~0.4-1.5 KB), 100x-500x smaller than STARKs.",
+        "Cheap EVM verification (~250k-350k gas) using existing BN254/BLS12-381 precompiles.",
+        "Mature tooling (gnark, halo2, barretenberg) for L1 rollup SNARK wrappers today."
+      ],
+      "weaknesses": [
+        "NOT POST-QUANTUM SECURE (broken by Shor's algorithm on BN254/BLS12-381), making it self-defeating as the outer wrapper for a PQ consensus upgrade.",
+        "Requires a universal trusted setup (powers-of-tau ceremony).",
+        "Orders-of-magnitude slower prover on bit-heavy PQ hash signatures (Keccak/SHA-256) than small-field or binary-field STARKs."
+      ],
+      "source_urls": [
+        "https://eips.ethereum.org/EIPS/eip-2537",
+        "https://consensys.com",
+        "https://ethresear.ch"
+      ]
+    },
+    {
+      "id": "leanvm_gf2_128_keccak_gkr_whir",
+      "name": "leanVM (GF(2^128) + Keccak GKR + WHIR)",
+      "arithmetization": "Minimal 6-instruction zkVM (KECCAK, XOR, DEREF, SET, MUL, JUMP) + M3 bus/write-once memory + Hashcaster 2 Keccak GKR + ring switching",
+      "base_field": "128-bit binary field GF(2^128) (degree-2 tower over 64-bit binary field GF(2^64))",
+      "pcs_or_commitment": "WHIR / Ligerito PCS using affine combiners (ePrint 2024/1586, 2025/1187, 2026/2863); 125-bit classical ROM / 62-bit QROM soundness, zero proximity-gap conjecture",
+      "pq_secure": true,
+      "pq_security_reason": "Purely hash-based (Keccak-256) with binary-field Reed-Solomon WHIR commitments and formally verified security bounds (125-bit classical / 62-bit quantum ROM soundness); zero elliptic curves or trusted setup.",
+      "hash_options": {
+        "Poseidon2": {
+          "supported": false,
+          "role": "Not used; leanEthereum explicitly avoided Poseidon2 for L1 consensus in favor of traditional Keccak-256 proved via GKR.",
+          "provenance": "measured"
+        },
+        "Blake2s": {
+          "supported": false,
+          "role": "Not implemented in leanVM; architecture is specialized around Keccak-256 GKR.",
+          "provenance": "measured"
+        },
+        "Keccak-256": {
+          "supported": true,
+          "role": "First-class native instruction & Hashcaster 2 GKR precompile (869,028 Keccak perms/s on M4 Max); drives leanXMSS (186 perms/sig) and leanSPHINCS (515 perms/sig).",
+          "provenance": "measured"
+        },
+        "SHA-256": {
+          "supported": false,
+          "role": "Not natively implemented; could be added via binary-field AIR/GKR in principle.",
+          "provenance": "literature"
+        }
+      },
+      "typical_proof_bytes": {
+        "xmss_n21_rate2_measured_bytes": 163226,
+        "xmss_n100_rate2_measured_bytes": 174387,
+        "xmss_n512_rate2_measured_bytes": 197530,
+        "xmss_n1000_rate2_measured_bytes": 205722,
+        "xmss_n1000_rate1_measured_bytes": 284979,
+        "xmss_n1400_rate2_measured_bytes": 208077,
+        "recursion_2to1_xmss1000_measured_bytes": 254771,
+        "sphincs_n100_rate1_measured_bytes": 269210,
+        "sphincs_n1000_rate1_measured_bytes": 314368,
+        "leanbench_16to1_recursion_kib": 358.0,
+        "provenance": "measured_and_literature"
+      },
+      "prover_speed_notes": [
+        {
+          "metric": "n=21 leanXMSS (rate=2): 71.4 ms prove, 6.408 ms verify, 0.31 GiB RAM",
+          "hardware": "Apple M3 Pro (11 cores, 18 GiB RAM, experimental prover)",
+          "provenance": "measured"
+        },
+        {
+          "metric": "n=100 leanXMSS (rate=2): 188.0 ms (11t) / 940.0 ms (1t), 6.859 ms verify, 0.717 GiB RAM",
+          "hardware": "Apple M3 Pro (11 cores, 18 GiB RAM, experimental prover)",
+          "provenance": "measured"
+        },
+        {
+          "metric": "n=512 leanXMSS (rate=2): 743.0 ms prove, 7.602 ms verify, 2.11 GiB RAM",
+          "hardware": "Apple M3 Pro (11 cores, 18 GiB RAM, experimental prover)",
+          "provenance": "measured"
+        },
+        {
+          "metric": "n=1,000 leanXMSS (rate=2): 2,018.0 ms (11t) / 7,538.0 ms (1t), 7.797 ms verify, 3.832 GiB RAM; (rate=1): 1,027.0 ms prove, 8.146 ms verify, 3.216 GiB RAM",
+          "hardware": "Apple M3 Pro (11 cores, 18 GiB RAM, experimental prover)",
+          "provenance": "measured"
+        },
+        {
+          "metric": "n=1,400 leanXMSS (rate=2): 1,626.0 ms prove, 11.297 ms verify, 4.534 GiB RAM (861.2 sig/s)",
+          "hardware": "Apple M3 Pro (11 cores, 18 GiB RAM, experimental prover)",
+          "provenance": "measured"
+        },
+        {
+          "metric": "2->1 recursion over 1,000-sig leaves (rate=1): 208.0 ms prove, 11.22 ms verify, 254,771 B proof",
+          "hardware": "Apple M3 Pro (11 cores, 18 GiB RAM, experimental prover)",
+          "provenance": "measured"
+        },
+        {
+          "metric": "1,400 leanXMSS: 702 ms prove (1,994 sig/s), 5.416 ms verify, 203.6 KiB, 4.682 GiB RAM; 2->1 merge: 134 ms prove, 8.846 ms verify, 260.0 KiB; Keccak GKR: 869,028 perms/s (1,206.6 ms for 2^20 perms)",
+          "hardware": "Apple M4 Max MacBook Pro (12P+4E cores, 48 GB RAM, CPU-only)",
+          "provenance": "literature",
+          "source_url": "https://github.com/leanEthereum/leanVM"
+        },
+        {
+          "metric": "1,400 leanXMSS: 1,570 ms prove (4.04 GiB RAM, 248 KiB); 16->1 merge: 1,690 ms prove (5.25 GiB RAM, 358 KiB)",
+          "hardware": "Baseline server (Ryzen 7 PRO / Hetzner leanBench)",
+          "provenance": "literature",
+          "source_url": "https://leanvm.org"
+        }
+      ],
+      "verifier_time_ms": {
+        "m3_pro_measured_leaf_ms": "6.408 (n=21) to 11.297 (n=1,400)",
+        "m3_pro_measured_recursion_2to1_ms": "11.22 (xmss1000) to 12.456 (xmss100)",
+        "m4_max_literature_ms": "5.416 (1,400 sigs) to 8.846 (2->1 recursion)",
+        "provenance": "measured_and_literature"
+      },
+      "verifier_evm_gas": {
+        "estimate": "Not designed for L1 EVM smart contract verification; consensus clients verify natively in Rust/C++/Go in ~5-11 ms.",
+        "note": "Similar WHIR terminal verification in Solidity (sol-whir-p3) runs ~3M-5.6M gas over 31-bit fields; binary GF(2^128) field ops in EVM would cost multi-million gas without precompiles.",
+        "provenance": "literature"
+      },
+      "iphone_or_consumer_viability": {
+        "viable": true,
+        "notes": "Small batches (n=21..180 sigs) use only 0.31-1.09 GiB RAM and finish in 71-296 ms on M3 Pro, fitting mobile/laptop constraints. Large committee batches (n=1,000-1,400) need 3.8-4.7 GiB RAM, pushing right against 6 GB iPhone Jetsam ceilings (~4-4.5 GB) and targeting dedicated laptop/server aggregators (EIP-8292).",
+        "provenance": "measured"
+      },
+      "strengths": [
+        "Formally verified Lean 4 spec (125-bit ROM / 62-bit QROM soundness, no proximity-gap conjecture).",
+        "Proves standard Keccak-256 at ~869k perms/s on CPU via Hashcaster 2 GKR without algebraic hash assumptions.",
+        "Sub-second to ~1.6s leaf proving for 400-1,400 XMSS sigs and ~134-208 ms 2->1 recursion on consumer CPUs; 5-11 ms verification.",
+        "Unifies consensus sigs (leanXMSS), tx sigs (leanSPHINCS), and DA (leanDA) in one 6-instruction guest."
+      ],
+      "weaknesses": [
+        "Still experimental / pre-production ('not yet stable', Rust-to-Lean equivalence WIP).",
+        "High peak RAM (~3.8-5.3 GiB) for >=1,000-sig batches or 16->1 merges.",
+        "Proof sizes (~163-358 KiB) are ~2x-3x larger than Plonky3+WHIR Poseidon2 targets (~50-114 KiB).",
+        "Requires stateful key management if paired with leanXMSS (unless using heavier leanSPHINCS at ~6.5s / 1,000 sigs)."
+      ],
+      "source_urls": [
+        "https://github.com/leanEthereum/leanVM",
+        "https://leanvm.org",
+        "https://eprint.iacr.org/2024/1586",
+        "https://eprint.iacr.org/2025/1187"
+      ]
+    },
+    {
+      "id": "binius64",
+      "name": "Binius64 (Irreducible)",
+      "arithmetization": "Word-level 64-bit binary tower constraints + M3 arithmetization + ring switching (DP23 / DP24)",
+      "base_field": "64-bit / 128-bit binary tower fields (GF(2^1)..GF(2^64)..GF(2^128)); zero bit-packing embedding overhead",
+      "pcs_or_commitment": "Binary-field FRI / Brakedown-style small-field multilinear PCS with packed tower-field hashing",
+      "pq_secure": true,
+      "pq_security_reason": "Hash-based multilinear PCS over binary tower fields; no elliptic-curve discrete log or pairings.",
+      "hash_options": {
+        "Poseidon2": {
+          "supported": false,
+          "role": "Standard prime-field Poseidon2 does not fit binary fields; binary variants (Poseidonb / Poseidon2b) exist in literature but Binius64 targets standard bitwise hashes (Keccak-256, SHA-256).",
+          "provenance": "literature"
+        },
+        "Blake2s": {
+          "supported": true,
+          "role": "Native 32-bit/64-bit bitwise XOR/add/rotate operations align cleanly with Binius64 64-bit binary words.",
+          "provenance": "literature"
+        },
+        "Keccak-256": {
+          "supported": true,
+          "role": "Flagship hashsign XMSS+WOTS benchmark uses Keccak-256 with zero bitwise embedding overhead (native GF(2) XOR/AND).",
+          "provenance": "literature"
+        },
+        "SHA-256": {
+          "supported": true,
+          "role": "Flagship client-side & server circuit target (1.8-11.0 s in PSE micro-circuit bench vs 12.0 s for Plonky3; fast 64-bit word shifts/XORs).",
+          "provenance": "literature"
+        }
+      },
+      "typical_proof_bytes": {
+        "xmss_wots_16_validators_bytes": "329841 (322.11 KiB constant across all AWS configs in binius64 hashsign bench)",
+        "ecdsa_or_compact_agg_kib": "192256 (187.75 KiB reported on binius.xyz for ECDSA/compact sig agg)",
+        "sha256_micro_circuit_bytes": "486400 to 1887436 (475 KB - 1.8 MB in PSE client-side bench)",
+        "provenance": "literature"
+      },
+      "prover_speed_notes": [
+        {
+          "metric": "XMSS+WOTS (16 validators, tree height 13 = 8,192 sig capacity, Keccak-256): 627.53 ms prove + 337.79 ms witness gen (aarch64-mt c8g.16xlarge); 845.92 ms prove + 317.51 ms witness (x86-mt c7i.16xlarge); 5,553.5 ms (c7i.16xlarge st) / 8,698.4 ms (c8g.16xlarge st)",
+          "hardware": "AWS c7i.16xlarge (64 vCPU x86) & c8g.16xlarge (64 vCPU Graviton4 ARM64)",
+          "provenance": "literature",
+          "source_url": "https://binius.xyz"
+        },
+        {
+          "metric": "C7i.8xlarge (32 vCPU): 3,157 ms prove (mt) / 42,148 ms (st); C8g.8xlarge: 1,685.1 ms prove (mt) / 4,187.3 ms (st)",
+          "hardware": "AWS c7i.8xlarge / c8g.8xlarge",
+          "provenance": "literature",
+          "source_url": "https://binius.xyz"
+        },
+        {
+          "metric": "Compact sig agg benchmark: 258.45 ms (c7i.16xlarge x86-st) / 402.68 ms (c8g.16xlarge aarch64-st), 8-12 ms witness gen, 187.75 KiB proof",
+          "hardware": "AWS c7i.16xlarge & c8g.16xlarge",
+          "provenance": "literature",
+          "source_url": "https://binius.xyz"
+        },
+        {
+          "metric": "PSE SHA-256 micro-circuit: 1.8-11.0 s prove",
+          "hardware": "Consumer laptop (PSE client-side benchmark)",
+          "provenance": "literature",
+          "source_url": "https://pse.dev"
+        }
+      ],
+      "verifier_time_ms": {
+        "xmss_16_val_mt_ms": "135.34 (c8g.16xlarge mt) to 241.48 (c7i.16xlarge mt); 342.12 (c8g.8xlarge mt) to 790.28 (c7i.8xlarge mt); 1,027.6-10,795 ms single-threaded",
+        "compact_agg_ms": "15 to 34 (binius.xyz compact benchmark)",
+        "sha256_micro_ms": "187 to 244 (PSE client-side benchmark)",
+        "provenance": "literature"
+      },
+      "verifier_evm_gas": {
+        "estimate": "Impractical directly on EVM without precompiles (binary tower GF(2^64)/GF(2^128) multiplications lack native EVM opcodes, costing tens of millions of gas).",
+        "provenance": "literature"
+      },
+      "iphone_or_consumer_viability": {
+        "viable": false,
+        "notes": "In the hashsign XMSS+Keccak benchmark, single-threaded proving takes 4.19s-42.15s and verification takes 1.03s-10.80s even on AWS Graviton4/Xeon servers; fast proving (<1s) relies on 64-vCPU cloud servers (c7i.16xlarge / c8g.16xlarge). Less consumer-viable today for consensus aggregation than leanVM.",
+        "provenance": "literature"
+      },
+      "strengths": [
+        "Zero bit-packing overhead for bitwise standard hashes (Keccak-256, SHA-256, Blake2s) — motivated Ethereum's pivot away from Poseidon2.",
+        "Strong server multi-threaded CPU scaling (627 ms on 64-vCPU Graviton4 for 16-validator XMSS+WOTS Keccak).",
+        "Eliminates algebraic-hash cryptanalysis risk while keeping PQ security."
+      ],
+      "weaknesses": [
+        "Heavy verifier latency in the XMSS hashsign benchmark (135-790 ms multi-threaded, >1s single-threaded on servers) — 20x-100x slower verification than leanVM (5.4-11.3 ms) or Plonky3+WHIR (0.3-0.6 ms).",
+        "Large proof size in hashsign (322.11 KiB) and SHA-256 (475 KB-1.8 MB).",
+        "High single-threaded proving cost makes it poorly suited to solo/consumer nodes compared to leanVM or M31/BabyBear."
+      ],
+      "source_urls": [
+        "https://binius.xyz",
+        "https://github.com/binius-zk/binius64",
+        "https://eprint.iacr.org/2023/1784",
+        "https://eprint.iacr.org/2024/504",
+        "https://pse.dev"
+      ]
+    }
+  ],
+  "hash_primitive_tradeoffs": {
+    "overview": "STARK signature aggregation uses hashes in two distinct places: (1) inside the signature scheme itself (e.g., XMSS/WOTS/SPHINCS+ tree & chain hashing, which must be proved inside the AIR/zkVM circuit), and (2) outside the signature circuit for the STARK's own Merkle commitments and Fiat-Shamir transcript.",
+    "primitives": [
+      {
+        "name": "Poseidon2",
+        "constraints_per_hash": "~300-400 AIR constraints per permutation over M31/BabyBear (~200-350 gates over BN254)",
+        "m31_babybear_proving_speed": "Fastest in-circuit by ~50x-100x over bitwise hashes: >500k-600k Poseidon2-M31 hashes/s in Stwo (4-core i7 / 12-core M3 Pro); >1M-2M hashes/s in Plonky3 BabyBear/M31 (Apple Silicon / multi-core CPU) and ~1M hashes/s on RTX 4090.",
+        "security_margin_and_attacks": "Relies on young algebraic assumptions (low-degree power S-boxes x^alpha + MDS matrices). Subject to Ethereum Foundation's multi-year Poseidon Cryptanalysis Initiative; algebraic attacks (Groebner basis subspace trails, resultant polynomial solving, round-skipping, Graeffe root-finding) narrowed perceived safety margins on reduced-round/CICO instances. Binary-field adaptations (Poseidonb/Poseidon2b for Binius) also face specialized binary-tower algebraic scrutiny.",
+        "nist_status": "Not NIST-standardized (no FIPS standard).",
+        "provenance": "literature"
+      },
+      {
+        "name": "Blake2s",
+        "constraints_per_hash": "Thousands of constraints per compression block in M31/BabyBear (requires 32-bit modular addition & XOR lookup tables); native in Binius64.",
+        "m31_babybear_proving_speed": "Used primarily OUT-OF-CIRCUIT in Stwo (--channel_hash blake2s / blake2s_m31) for ultra-fast native CPU Merkle/transcript hashing; IN-CIRCUIT proving (Stwo Blake2s AIR) is ~10x-30x slower per hash than Poseidon2 over M31.",
+        "security_margin_and_attacks": "Conservative ARX (Add-Rotate-XOR) ChaCha-derived design with 10 rounds (Blake2s); decades of ARX cryptanalysis with no practical algebraic weaknesses. Note: EVM only has EIP-152 Blake2b precompile, NOT Blake2s.",
+        "nist_status": "IETF RFC 7693 (widely standardized, though not a NIST FIPS hash; derived from SHA-3 finalist BLAKE).",
+        "provenance": "literature"
+      },
+      {
+        "name": "Keccak-256",
+        "constraints_per_hash": "~30,000+ constraints per Keccak-f[1600] permutation in 31-bit prime fields (M31/BabyBear) and ~150k-300k+ gates in BN254 PLONK; BUT near-zero bitwise overhead in GF(2^128)/GF(2^64) binary fields (leanVM Hashcaster 2 GKR / Binius64).",
+        "m31_babybear_proving_speed": "Slow in prime-field STARKs without GKR: Plonky3 FRI proves 1,365 Keccak-f perms in 261-265 ms MT on AWS c7i/c8g (~5.1k perms/s). By contrast, leanVM (GF(2^128) + Hashcaster 2 GKR) reaches 869,028 Keccak perms/s on Apple M4 Max (1,206.6 ms for 1,048,576 perms) — closing the gap with Poseidon2.",
+        "security_margin_and_attacks": "Decades of public cryptanalysis since SHA-3 competition; immune to algebraic S-box/Groebner attacks targeting Poseidon2, strong quantum preimage/collision bounds.",
+        "nist_status": "Standardized in NIST FIPS 202 (SHA-3 family; Ethereum Keccak-256 uses original 0x01 padding vs FIPS 202 0x06).",
+        "provenance": "measured_and_literature"
+      },
+      {
+        "name": "SHA-256",
+        "constraints_per_hash": "Tens of thousands (~25,000-35,000+ constraints/block in PLONK/M31/BabyBear due to 32-bit carry-propagating modular additions and bitwise Ch/Maj/Sigma).",
+        "m31_babybear_proving_speed": "Slowest in prime-field STARKs: PSE SHA-256 micro-circuit takes 12.0 s prove / 184 ms verify / 1.72 MB in Plonky3 vs 1.8-11.0 s in Binius64 (which still benefits from 64-bit binary words).",
+        "security_margin_and_attacks": "Battle-tested ARX/Merkle-Damgard primitive with 25+ years of scrutiny; hardware-accelerated (SHA-NI / ARMv8 Crypto) outside circuits.",
+        "nist_status": "NIST FIPS 180-4 (mandatory federal/compliance standard).",
+        "provenance": "literature"
+      }
+    ],
+    "recommendation": {
+      "ethereum_l1_consensus": "Keccak-256 (or BLAKE3/SHA family) proved inside binary-field GKR/STARK architectures (leanVM / Binius64). Mid-2026 Ethereum Foundation / Justin Drake roadmap explicitly pivoted away from enshrining Poseidon2 at L1 due to algebraic cryptanalytic risk and technical debt, because Hashcaster 2 / Binius64 binary-field proving now achieves ~869k Keccak perms/s on CPU — fast enough for 4s-12s consensus aggregation without algebraic-hash assumptions.",
+      "starknet_l2_and_client_proving": "Hybrid split: Poseidon2-M31 inside Cairo/Stwo execution traces where minimum constraint count and consumer RAM (2.1 GiB on iPhone/laptop) matter most, paired with Blake2s (native CPU speed) or Keccak-256 (EVM L1 settlement) for the outer STARK channel/Merkle layer — keeping the option to migrate inner hashes if algebraic attacks advance.",
+      "provenance": "literature"
+    }
+  },
+  "ethereum_64_committee_walkthrough": {
+    "network_parameters": {
+      "attestation_subnets": 64,
+      "aggregators_per_committee": 16,
+      "nominal_aggregators_per_slot": 1024,
+      "measured_unique_aggregates_per_slot": 819.31,
+      "validators_per_committee_approx": 412,
+      "attestations_per_subnet_per_slot_measured": 411.79,
+      "committee_universe_median_n": 26414,
+      "active_signers_mean_k_slot": 24461,
+      "mean_signers_per_aggregate_k": 400.0,
+      "slot_duration_ms": 12000,
+      "attestation_propagation_deadline_ms": 4000,
+      "gossip_reach": 0.62708,
+      "gossip_copies_per_node": 3.07047,
+      "node_gossip_multiplier": 1.92544,
+      "expected_agg_msgs_received_per_node_slot": 1577.53,
+      "provenance": "measured",
+      "source_ref": "gossip_budget.json, landscape_survey.json, chain_impact.json"
+    },
+    "scenarios": {
+      "today_bls12_381": {
+        "pq_secure": false,
+        "proving_ms": {
+          "per_aggregator_ms": 0.15,
+          "note": "Zero ZK proving; BLS12-381 signature aggregation for k=400 is ~0.15 ms on 11-core M3 Pro (interpolated between 0.085 ms at n=180 and 0.178 ms at n=512).",
+          "provenance": "calc"
+        },
+        "verification_ms": {
+          "per_aggregate_11t_ms": 0.828,
+          "all_819_unique_aggs_sequential_ms": 678.4,
+          "typical_node_slot_bls_cost_ms": "47.5 to 106.6 (after vs before bitset/batch optimization in chain_impact.json)",
+          "block_attestations_k24461_note": "Fast pairing batching across ~1.2 near-full + 3.3 straggler aggregates per block; fits comfortably inside 4,000 ms deadline.",
+          "provenance": "measured_and_calc"
+        },
+        "wire_bytes_per_slot": {
+          "per_aggregate_sig_plus_dense_bitset_bytes": 148.0,
+          "per_aggregate_full_ssz_wire_bytes": 518.32,
+          "unique_agg_topic_bytes_slot_full_ssz": 424665,
+          "node_agg_topic_bytes_slot_full_ssz": 817669,
+          "node_total_all_topics_bytes_slot": 3166804,
+          "on_chain_block_attestations_bytes": 3093.6,
+          "provenance": "measured"
+        },
+        "gossip_propagation_notes": "Baseline Ethereum mainnet behavior: 817.7 KB/slot aggregate topic (25.8% of 3.17 MB/slot typical node gossip). Easily clears the 4,000 ms attestation deadline on home broadband.",
+        "deadline_4s_status": "PASSES_EASILY"
+      },
+      "raw_pq_no_zk": {
+        "pq_secure": true,
+        "variants": {
+          "falcon_512": {
+            "sig_bytes": 666,
+            "per_agg_k400_bytes": 266409.6,
+            "proving_ms": 0.0,
+            "verification_per_agg_11t_ms": 0.93,
+            "verification_all_819_aggs_11t_ms": 761.96,
+            "verification_block_k24461_11t_ms": 48.65,
+            "unique_agg_topic_mb_slot": 218.27,
+            "node_agg_topic_mb_slot": 420.27,
+            "on_chain_block_mb": 16.29,
+            "provenance": "measured_and_calc"
+          },
+          "ml_dsa_44": {
+            "sig_bytes": 2420,
+            "per_agg_k400_bytes": 968009.6,
+            "proving_ms": 0.0,
+            "verification_per_agg_11t_ms": 2.84,
+            "verification_all_819_aggs_11t_ms": 2326.84,
+            "verification_block_k24461_11t_ms": 158.34,
+            "unique_agg_topic_mb_slot": 793.1,
+            "node_agg_topic_mb_slot": 1527.07,
+            "on_chain_block_mb": 59.2,
+            "provenance": "measured_and_calc"
+          },
+          "lean_xmss_raw": {
+            "sig_bytes": 2404,
+            "per_agg_k400_bytes": 961609.6,
+            "proving_ms": 0.0,
+            "unique_agg_topic_mb_slot": 787.86,
+            "node_agg_topic_mb_slot": 1516.97,
+            "on_chain_block_raw_sigs_mb": 58.8,
+            "provenance": "calc"
+          }
+        },
+        "gossip_propagation_notes": "CPU verification of raw Falcon-512 (48.65 ms for 24,461 sigs) and ML-DSA-44 (158.34 ms) is FASTER than any STARK prover, but wire size explodes: 420.3 MB/slot (Falcon-512) to 1.53 GB/slot (ML-DSA-44 / leanXMSS) on aggregate gossip alone inside a 4s window (>840 Mbps to >3.05 Gbps sustained per node) plus 16.3-59.2 MB per beacon block (42.8-155.6 TB/year archival bloat).",
+        "deadline_4s_status": "FAILS_ON_BANDWIDTH"
+      },
+      "naive_per_aggregator_stark": {
+        "description": "All ~819.31 (up to 1,024 nominal) secret VRF aggregators independently generate and broadcast a STARK over k=400 signatures without reducing the 16-aggregators-per-committee topology.",
+        "pq_secure": true,
+        "proving_ms": {
+          "leanvm_xmss_r2_per_agg_11t_ms": 592.2,
+          "leanvm_xmss_r2_per_agg_1t_est_ms": 3000.0,
+          "plonky3_whir_poseidon2_est_ms": "~100 to 300 (literature range if Poseidon2-XMSS)",
+          "stwo_m31_poseidon2_est_ms": "~150 to 400 (literature range if Poseidon2-XMSS)",
+          "provenance": "measured_and_calc"
+        },
+        "verification_ms": {
+          "leanvm_per_agg_11t_ms": 7.337,
+          "leanvm_819_unique_aggs_sequential_ms": 6011.3,
+          "leanvm_1024_nominal_aggs_sequential_ms": 7513.1,
+          "note": "Even on 11 M3 Pro cores, verifying 819-1,024 unmerged STARKs sequentially takes 6.01-7.51 s, EXCEEDING the 4,000 ms attestation deadline! (Only Plonky3+WHIR at 0.3-0.6 ms/proof would verify 819 proofs in ~246-491 ms, while Stwo at ~10-20 ms would take 8.2-20.5 s.)",
+          "provenance": "calc"
+        },
+        "wire_bytes_per_slot": {
+          "leanvm_per_agg_bytes": 195435.7,
+          "leanvm_819_unique_mb_slot": 160.12,
+          "leanvm_819_node_mb_slot": 308.31,
+          "leanvm_1024_unique_mb_slot": 200.13,
+          "leanvm_1024_node_mb_slot": 385.33,
+          "whir_100kib_819_node_mb_slot": 161.5,
+          "provenance": "calc"
+        },
+        "gossip_propagation_notes": "Catastrophic anti-pattern: 308.3-385.3 MB/slot per node for leanVM (97.5x total node gossip blowup, 377.8x aggregate topic blowup vs 817.7 KB BLS) AND 6.0-7.5s sequential verification per node. Only shrinks slightly vs raw Falcon-512 (308.3 MB vs 420.3 MB) while adding ~0.6s proving latency per aggregator and missing the 4s verify deadline.",
+        "deadline_4s_status": "FAILS_ON_VERIFY_LATENCY_AND_BANDWIDTH"
+      },
+      "subnet_collapsed_1_per_committee_plus_tree_recursion": {
+        "description": "EIP-8292 / Lean Consensus architecture: collapse 16 VRF aggregators/committee to 1-2 designated prover-aggregators per subnet (64 committee leaf STARKs, k~400-412 each), then route leaves to merge provers executing a 2->1 (6 levels: 64->32->16->8->4->2->1) or 16->1 recursive tree merge to 1-4 slot root STARKs.",
+        "pq_secure": true,
+        "backend_comparison": {
+          "leanvm_gf2_128_keccak_gkr_whir": {
+            "leaf_k400_prove_m3pro_11t_ms": 592.2,
+            "leaf_k1400_prove_m3pro_11t_ms": 1626.0,
+            "leaf_k1400_prove_m4max_ms": 702.0,
+            "leaf_k1400_prove_hetzner_ryzen7pro_ms": 1570.0,
+            "merge_2to1_prove_m3pro_11t_ms": 208.0,
+            "merge_2to1_prove_m4max_ms": 134.0,
+            "merge_16to1_prove_hetzner_ms": 1690.0,
+            "total_tree_compute_64_to_1_m3pro_calc_ms": 1840.2,
+            "total_tree_compute_64_to_1_m4max_est_ms": "~1050 to 1200 (calc: ~300 ms k=400 leaf + 6 * 134 ms = ~1,104 ms)",
+            "single_machine_sequential_k24461_m3pro_ms": 32815.2,
+            "verification_root_proof_m3pro_ms": 11.22,
+            "verification_4_redundant_roots_m3pro_ms": 44.88,
+            "verification_root_proof_m4max_ms": 8.846,
+            "root_proof_bytes": 254771,
+            "global_agg_topic_1_root_reach1_mb_slot": 0.78,
+            "global_agg_topic_4_roots_reach1_mb_slot": 3.13,
+            "if_no_tree_merge_64_leaf_broadcast_mb_slot": 24.13,
+            "provenance": "measured_and_calc"
+          },
+          "plonky3_babybear_koalabear_whir": {
+            "leaf_proving_notes": "Fastest if using Poseidon2 signatures (>1M-2M hashes/s CPU, ~300-400 constraints/hash). For Keccak-256 XMSS without GKR, Plonky3 FRI takes 261-265 ms MT for 1,365 Keccak-f perms on AWS c7i/c8g (binius.xyz), whereas 400 leanXMSS sigs = 74,400 Keccak perms (~14.2 s if scaling linearly without GKR, showing why Keccak GKR is decisive).",
+            "merge_and_root_proof_bytes": "51200 to 116736 (~50-114 KiB with WHIR)",
+            "verification_root_proof_ms": "0.3 to 0.6 (Rust WHIR verifier)",
+            "global_agg_topic_1_root_reach1_mb_slot": "0.16 to 0.36 (calc: 51.2-116.7 KB * 3.07 copies)",
+            "provenance": "literature_and_calc"
+          },
+          "cairo_stwo_circle_stark_m31": {
+            "leaf_proving_notes": ">600k Poseidon2-M31 hashes/s on M3 Pro (>500k/s on 4-core i7); ~100-400 ms range for 400 Poseidon2-XMSS sigs, but Keccak-256 XMSS faces ~30k constraints/perm overhead (~100x slower than Poseidon2).",
+            "merge_and_root_proof_bytes": "51200 to 204800 (compact Circle STARK target) or ~980000 (standard Cairo VM trace)",
+            "verification_root_proof_ms": "~10 to 20 (recursive Poseidon2/M31 verification)",
+            "global_agg_topic_1_root_reach1_mb_slot": "0.16 to 0.63 (at 50-200 KiB) or ~3.01 (at 980 KiB)",
+            "provenance": "literature_and_calc"
+          }
+        },
+        "wire_bytes_per_slot": {
+          "global_agg_topic_1_root_leanvm_mb_slot": 0.78,
+          "global_agg_topic_4_roots_leanvm_mb_slot": 3.13,
+          "on_chain_block_leanvm_root_plus_elias_fano_bytes": 254964.1,
+          "remaining_raw_single_attestations_4_subnets_mb_slot": 13.62,
+          "remaining_raw_single_attestations_all_64_subnets_mb_slot": 217.88,
+          "provenance": "measured_and_calc"
+        },
+        "gossip_propagation_notes": "Global aggregate topic drops from 308.3 MB/slot (naive) down to 0.78-3.13 MB/slot (0.96x-3.8x of today's 817.7 KB/slot BLS aggregate topic), and block inclusion shrinks 63.9x-232.2x vs raw Falcon-512/ML-DSA-44 (249 KiB vs 16.3-59.2 MB). Single-machine proving (32.82 s) fails, so parallel 64-committee leaf provers + tree merge (~1.1-1.84 s compute + network fan-in) are mandatory to beat the 4s attestation deadline.",
+        "deadline_4s_status": "PASSES_WITH_PARALLEL_SUBNET_PROVERS_AND_RECURSION"
+      }
+    },
+    "when_stark_is_faster_vs_slower": {
+      "faster_than_raw_pq_sigs": [
+        "Verification CPU at slot/block scale (N >= 1,736 vs ML-DSA-44 and N >= 5,656 vs Falcon-512): verifying 1 root leanVM STARK takes 11.22 ms vs 48.65 ms (Falcon-512) and 158.34 ms (ML-DSA-44) for k=24,461 attestations on 11-core M3 Pro.",
+        "Network propagation & block inclusion bandwidth at scale: 249 KiB root STARK propagates across 10,000+ P2P nodes in milliseconds vs 16.3-59.2 MB raw PQ blocks (which miss 4s propagation on standard connections and add 42.8-155.6 TB/year storage)."
+      ],
+      "slower_than_raw_pq_sigs_and_bls": [
+        "End-to-end latency for N <= 1,000 signatures: raw Falcon-512 verifies 1,000 sigs in 1.99 ms and ML-DSA-44 in 6.74 ms (BLS12-381 agg+verify in 1.07-1.17 ms), whereas leanVM needs 1,027-2,018 ms proving + 7.8-8.1 ms verify (>150x-1,000x slower end-to-end).",
+        "Single-machine proving of full Ethereum slot (24,461 sigs): 32.82 s on 11-core M3 Pro vs 48.65 ms raw Falcon-512 verify.",
+        "Naive 16-per-committee STARK topology: 819-1,024 unmerged STARKs take 6.01-7.51 s just to verify sequentially, blowing past both raw sigs (0.76-2.33 s) and the 4s attestation deadline."
+      ]
+    }
+  },
+  "bnb_contrast_walkthrough": {
+    "network_parameters": {
+      "chain": "BNB Smart Chain (BSC) Fast Finality (BEP-126 / BEP-648 / Fermi BEP-619)",
+      "active_validators_n": 21,
+      "measured_signers_k_mean": 19.7405,
+      "measured_signers_k_median": 20.0,
+      "block_time_s": 0.45,
+      "block_time_ms": 450.0,
+      "fast_finality_latency_ms": "650 to 1100",
+      "certs_per_day_at_0_45s": 192000,
+      "stateless_bitmap_bytes_rle_plus": 2.51,
+      "stateless_bitmap_bytes_dense": 3.0,
+      "provenance": "measured",
+      "source_ref": "landscape_survey.json, chain_impact.json"
+    },
+    "scheme_comparison_n21": {
+      "today_bls12_381_min_pk": {
+        "pq_secure": false,
+        "wire_bytes": 99.0,
+        "agg_plus_verify_11t_ms": 0.7748,
+        "verify_1t_ms": 0.7329,
+        "gb_per_day": 0.019,
+        "provenance": "measured"
+      },
+      "raw_falcon_512": {
+        "pq_secure": true,
+        "wire_bytes_n21": 13986,
+        "wire_bytes_k20_plus_bitmap": 13322.5,
+        "proving_ms": 0.0,
+        "verify_11t_ms": 0.0902,
+        "verify_1t_ms": 0.2565,
+        "gb_per_day": 2.558,
+        "tb_per_year": 0.934,
+        "share_of_450ms_block_pct": 0.02,
+        "provenance": "measured"
+      },
+      "raw_ml_dsa_44": {
+        "pq_secure": true,
+        "wire_bytes_n21": 50820,
+        "wire_bytes_k20_plus_bitmap": 48402.5,
+        "proving_ms": 0.0,
+        "verify_11t_ms": 0.2243,
+        "verify_1t_ms": 0.9022,
+        "gb_per_day": 9.293,
+        "tb_per_year": 3.392,
+        "share_of_450ms_block_pct": 0.05,
+        "provenance": "measured"
+      },
+      "lemur_lattice_multisig_tau20": {
+        "pq_secure": true,
+        "wire_bytes": 146499.5,
+        "agg_plus_verify_11t_ms": 28.755,
+        "verify_only_11t_ms": 1.776,
+        "gb_per_day": 28.128,
+        "tb_per_year": 10.267,
+        "share_of_450ms_block_pct": 6.39,
+        "provenance": "measured"
+      },
+      "leanvm_xmss_stark_rate2": {
+        "pq_secure": true,
+        "wire_bytes_n21": 163226,
+        "wire_bytes_with_bitmap": 163228.5,
+        "proving_11t_ms": 71.4,
+        "verify_11t_ms": 6.408,
+        "total_e2e_11t_ms": 77.808,
+        "peak_ram_gib": 0.31,
+        "gb_per_day": 31.34,
+        "tb_per_year": 11.439,
+        "share_of_450ms_block_pct": 17.29,
+        "provenance": "measured"
+      },
+      "plonky3_whir_estimate": {
+        "pq_secure": true,
+        "wire_bytes_est": "51200 to 116736 (50-114 KiB WHIR floor)",
+        "verify_ms_est": "0.3 to 0.6 (plus ~tens to hundreds of ms proving)",
+        "gb_per_day_est": "9.83 to 22.41",
+        "provenance": "literature_and_calc"
+      },
+      "binius64_xmss_keccak_16val": {
+        "pq_secure": true,
+        "wire_bytes": 329841,
+        "prove_plus_witness_64vcpu_ms": "965.3 (627.5 prove + 337.8 witness on AWS c8g.16xlarge mt)",
+        "verify_64vcpu_ms": 135.34,
+        "total_e2e_64vcpu_ms": 1100.66,
+        "share_of_450ms_block_pct": 244.6,
+        "gb_per_day": 63.33,
+        "tb_per_year": 23.12,
+        "provenance": "literature_and_calc"
+      },
+      "classic_plonk_kzg": {
+        "pq_secure": false,
+        "note": "Broken by Shor's algorithm; 250k-350k EVM gas / 5-15 ms verify + heavy prover overhead makes it worse than BLS12-381 while offering zero PQ security.",
+        "provenance": "literature"
+      }
+    },
+    "why_stark_aggregation_hurts_bnb": {
+      "byte_overhead_penalty": "Because n=21 is far below the wire-size crossover thresholds (n=290 for Falcon-512 vs leanVM, n=75 for ML-DSA-44 vs leanVM), ANY STARK proof has an irreducible Merkle/FRI/WHIR floor of ~50-322 KiB. On BNB, leanVM (163.2 KB) is 12.25x LARGER than raw Falcon-512 (13.3 KB) and 3.37x LARGER than raw ML-DSA-44 (48.4 KB), bloating daily VoteAttestation bandwidth from 2.56 GB/day (Falcon) or 9.29 GB/day (ML-DSA-44) to 31.34 GB/day (leanVM) or 63.33 GB/day (Binius64). Even a best-case 50 KiB Plonky3+WHIR proof is ~3.8x larger than raw Falcon-512.",
+      "subsecond_latency_penalty": "On a 450 ms Fermi block interval (650-1,100 ms Fast Finality), raw Falcon-512 verifies all 21 signatures in 0.090 ms on 11 cores (0.257 ms single-core) and ML-DSA-44 in 0.224 ms (0.902 ms single-core) — under 0.2% of the block budget. By contrast, leanVM burns 77.8 ms (17.3% of the 450 ms block budget on an 11-core M3 Pro, and ~350-400 ms single-threaded), while Binius64 (16-validator XMSS+Keccak) takes 1,100.7 ms even on a 64-vCPU AWS Graviton4 server (2.45x the 450 ms block time, breaking sub-second finality).",
+      "architecture_recommendation": "For BNB Smart Chain (n=21, 0.45s blocks), keep raw PQ signatures (Falcon-512, or ML-DSA-44 / compact lattice multisig like DualMS-2.0 at ~8.86 KB if interactive rounds are tolerable) on the consensus hot path, and reserve STARK aggregation strictly for asynchronous epoch checkpoints / cross-chain bridges (Insertion Point 3)."
+    }
+  }
+}

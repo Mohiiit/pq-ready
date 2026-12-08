@@ -1,0 +1,346 @@
+{
+  "metadata": {
+    "title": "Forensic Layer-by-Layer Post-Quantum Audit: Starknet and Paradex (Madara)",
+    "generated_at": "2026-12-08",
+    "audit_scope": [
+      "1. Layer-by-layer cryptographic and PQ audit of Starknet through v0.14.0-v0.14.3",
+      "2. Exhaustive hash matrix (Pedersen, Poseidon, BLAKE2s, Keccak-256/sn_keccak, SHAKE-256)",
+      "3. Account Abstraction, Cairo Falcon-512 benchmarks, and SDK/wallet readiness",
+      "4. Stwo Circle STARKs, SHARP FRI Ethereum L1 verifier, and Ethereum L1 PQ inheritance bottlenecks",
+      "5. StarkWare 'Vault' / 'Starknet L1: Safe Ground for Money' (Dec 2026) vs Ethereum-settled L2",
+      "6. Forensic audit of Paradex Appchain on Madara (inheritance, exact deltas, onboarding key derivation, L2 vs PQ L1)"
+    ],
+    "key_verdict": "Starknet's proving core (Stwo Circle STARKs + pure hash-based SHARP FRI verifier on EVM) and native Account Abstraction (Cairo Falcon-512 proofs verified on mainnet) give it a structural PQ advantage over EOAs and pairing-wrapped rollups. However, claiming Starknet is 'PQ-ready' today is false: Shor-broken STARK-curve Pedersen hashing persists in contract trie leaves, contract address derivation, storage mapping slots, L1_HANDLER tx hashes, and SDK defaults; default wallets (Argent X/Ready, Braavos, OpenZeppelin) ship STARK-ECDSA/secp256r1 signers; and settling on Ethereum L1 inherits Shor-broken EIP-4844 KZG blobs, Beacon BLS12-381 consensus, and ECDSA L1 bridge/admin multisigs. Paradex (Madara) inherits Starknet's Pedersen/Poseidon state trie debt while introducing centralized sequencer/CLOB trust, off-chain Validium DAC availability, and mandatory EVM secp256k1 / STARK-ECDSA deterministic key-derivation onboarding.",
+    "source_urls": [
+      "https://docs.starknet.io/architecture-and-concepts/network-architecture/starknet-state/",
+      "https://docs.starknet.io/architecture-and-concepts/cryptography/",
+      "https://docs.starknet.io/architecture-and-concepts/smart-contracts/contract-address/",
+      "https://docs.starknet.io/architecture-and-concepts/smart-contracts/contract-storage/",
+      "https://docs.starknet.io/architecture-and-concepts/network-architecture/transactions/",
+      "https://docs.starknet.io/architecture-and-concepts/network-architecture/block-structure/",
+      "https://docs.starknet.io/architecture-and-concepts/network-architecture/data-availability/",
+      "https://docs.starknet.io/tools/important-addresses/",
+      "https://www.starknet.io/blog/starknet-v0-14-0/",
+      "https://www.starknet.io/blog/starknet-v0-14-1/",
+      "https://www.starknet.io/blog/starknet-v0-14-2/",
+      "https://www.starknet.io/blog/starknet-v0-14-3/",
+      "https://github.com/starkware-libs/stwo",
+      "https://github.com/OpenZeppelin/cairo-pq-verifiers",
+      "https://github.com/madara-alliance/madara",
+      "https://www.starknetjs.com/docs/guides/falcon512/",
+      "https://docs.paradex.trade/",
+      "https://docs.paradex.trade/api/authentication",
+      "https://docs.paradex.trade/risk/paraclear",
+      "https://l2beat.com/scaling/projects/paradex"
+    ]
+  },
+  "starknet_layers": [
+    {
+      "layer": "1. User Account Signatures & Native Account Abstraction (__validate__)",
+      "current_crypto": "Default production wallets (Argent X / Ready, Braavos, OpenZeppelin Account preset) sign transactions using STARK-curve ECDSA, secp256k1 ECDSA, or secp256r1 (WebAuthn/Secure Enclave hardware signers). Experimental/opt-in Cairo Falcon-512 accounts exist via OpenZeppelin cairo-pq-verifiers (oz-hint, oz-direct) and S2morrow.",
+      "pq_status": "capable_but_not_default",
+      "shor_broken": true,
+      "details": {
+        "native_aa_advantage": "Every Starknet account is a Cairo smart contract implementing __validate__ and __execute__. Individual accounts can upgrade or deploy Falcon-512 verification without a network hard fork or address change.",
+        "mainnet_default_reality": "Overwhelming majority of mainnet accounts (Argent X/Ready, Braavos, OZ defaults) still enforce STARK-curve ECDSA or secp256r1 in __validate__, both broken by Shor's algorithm once a CRQC exists.",
+        "cairo_falcon_512_benchmarks": {
+          "baseline_ecdsa_l2_gas": 31000,
+          "initial_oz_falcon_512_l2_gas": 48400000,
+          "optimized_falcon_512_l2_gas": "24100000-25900000",
+          "protocol_validation_caps": "1,000,000 Cairo steps / 100,000,000 L2 gas per __validate__",
+          "signature_payload_size_felts": "61-62 felts (canonical 29-felt base-Q pubkey encoding in NTT domain)",
+          "relative_gas_overhead_vs_ecdsa": "~780x-835x more L2 gas than STARK ECDSA (approx. $0.02-$0.03 per check depending on STRK/gas price)",
+          "hash_to_point_variants": {
+            "native_poseidon_nonstandard": "Cheapest in Cairo/Stwo using native hades_permutation builtin, but non-standard relative to NIST FN-DSA / FIPS 206.",
+            "shake_256_standards_compliant": "Interoperable with standard Falcon signers (e.g., falcon.py), but requires pure-Cairo Keccak-f[1600] unless SNIP-32 native keccak_f1600 syscall is used.",
+            "oz_hint_vs_oz_direct": "Hint-assisted variants unroll NTT/polynomial transforms via Cairo hints for lower gas; direct variants minimize trust surface by executing checks directly."
+          }
+        },
+        "stwo_proving_impact": "Stwo Circle STARKs over M31 absorb heavy Falcon-512 arithmetic traces dramatically faster than Stone, keeping L2 validation feasible under the 1M step cap, though every PQ transaction generates a substantially larger execution trace than ECDSA."
+      },
+      "remediation": "Wallets (Ready/Argent, Braavos) must ship default or seamless one-click hybrid/Falcon-512 (or hash-based) key rotation for existing accounts, standardize a Starknet SNIP for Falcon-512 (resolving SHAKE-256 vs Poseidon/BLAKE2s hash-to-point), and subsidize or compress PQ validation gas."
+    },
+    {
+      "layer": "2. Transaction Hashing & Legacy Formats",
+      "current_crypto": "User txs (INVOKE v3, DECLARE v3, DEPLOY_ACCOUNT v3) use Poseidon. L1_HANDLER transactions still use STARK-curve Pedersen. Legacy tx v0/v1/v2 used Pedersen (deprecated in v0.14.0 via SNIP-16).",
+      "pq_status": "mixed_partial_pq",
+      "shor_broken": true,
+      "details": {
+        "v3_transactions": "INVOKE v3, DECLARE v3, and DEPLOY_ACCOUNT v3 compute transaction hashes with Poseidon over sender address, resource bounds, tip, paymaster data, and calldata.",
+        "v0_v1_v2_deprecation": "Starknet v0.14.0 (Grinta) terminated support for legacy Pedersen-hashed tx versions 0, 1, and 2 per SNIP-16, though historical blocks retain those Pedersen hashes.",
+        "l1_handler_persistence": "L1_HANDLER transactions (triggered by Ethereum L1->L2 messages) still compute l1_handler_tx_hash = pedersen('l1_handler', version, contract_address, entry_point_selector, pedersen_array(calldata), 0, chain_id) — Shor-broken elliptic-curve Pedersen commitment!"
+      },
+      "remediation": "Migrate L1_HANDLER transaction hashing from Pedersen to Poseidon or BLAKE2s-256, and consider migrating v3 tx hashing to BLAKE2s-256 if eliminating algebraic hash exposure."
+    },
+    {
+      "layer": "3. State Commitment & Global State Tries",
+      "current_crypto": "Global state_commitment = Poseidon('STARKNET_STATE_V0', contract_trie_root, class_trie_root). Class Trie uses Poseidon leaves (mapping class_hash -> compiled_class_hash). Contract Trie leaves AND Contract Storage Tries use STARK-curve Pedersen.",
+      "pq_status": "shor_vulnerable_pedersen_persists",
+      "shor_broken": true,
+      "details": {
+        "global_root": "Poseidon('STARKNET_STATE_V0', contract_trie_root, class_trie_root) over two height-251 binary Merkle-Patricia tries.",
+        "contract_trie_leaf_pedersen": "Each contract leaf in the height-251 Contract Trie is computed via nested STARK-curve Pedersen hashes: hPed(hPed(hPed(class_hash, storage_root), nonce), 0). Even internal Merkle-Patricia node hashing in the Contract Trie and per-contract Storage Trie relies on Pedersen.",
+        "class_trie_poseidon": "Class Trie leaves encode hPos('CONTRACT_CLASS_LEAF_V0', compiled_class_hash), with compiled_class_hash itself migrated to BLAKE2s in v0.14.1 (SNIP-34) and existing classes gradually migrated via migrated_compiled_classes.",
+        "quantum_attack_surface": "Because Pedersen hash is defined as a discrete-log-binding commitment over the STARK elliptic curve, a CRQC running Shor's algorithm can find arbitrary collisions in Pedersen hashes (computing the discrete log relation between Pedersen generator points), enabling forged Merkle-Patricia state proofs, contract leaf collisions, and storage root collisions."
+      },
+      "remediation": "Execute the planned state trie migration (part of Starknet's PQ roadmap targeting 2027) replacing all Pedersen Merkle-Patricia node and leaf commitments in the Contract Trie and Storage Tries with BLAKE2s-256."
+    },
+    {
+      "layer": "4. Contract Identity, Class Hashes & Storage Addressing",
+      "current_crypto": "Contract address derivation uses 4-step STARK-curve Pedersen chain (+ Pedersen array hash of constructor calldata). Storage mapping/struct slots use sn_keccak + Pedersen chains. Sierra class_hash uses Poseidon; v0.14.1+ compiled_class_hash uses BLAKE2s; legacy Cairo 0 class_hash used Pedersen.",
+      "pq_status": "shor_vulnerable_pedersen_persists",
+      "shor_broken": true,
+      "details": {
+        "contract_address_derivation": "contract_address = pedersen(pedersen(pedersen(pedersen('STARKNET_CONTRACT_ADDRESS', deployer_address), salt), class_hash), computeHashOnElements_pedersen(constructor_calldata)). Because this uses STARK-curve Pedersen, a CRQC could collide contract addresses or spoof counterfactual deployments.",
+        "storage_slot_derivation": "Simple storage variables use sn_keccak(variable_name) (Keccak-256 truncated to 250 bits). Mappings (Map<K, V>) and nested storage nodes compute slots recursively via pedersen(sn_keccak(variable_name), key_1, ..., key_n). Only contracts explicitly using custom Poseidon syscalls bypass Pedersen slot hashing.",
+        "class_hashes": "Cairo 0 classes used Pedersen (compute_class_hash). Cairo 1+/Sierra classes use Poseidon ('CONTRACT_CLASS_V0.1.0', entrypoints, abi_hash, sierra_program_hash). Since v0.14.1 (SNIP-34), compiled_class_hash (CASM hash) switched from Poseidon to BLAKE2s (~8x faster in Stwo)."
+      },
+      "remediation": "Introduce a versioned contract address derivation prefix using BLAKE2s-256, deprecate Pedersen storage slot derivation in Cairo compiler/Scarb codegen in favor of BLAKE2s or Poseidon, and freeze/migrate legacy Cairo 0 class hashes."
+    },
+    {
+      "layer": "5. Starknet OS (SNOS) & Block Header Commitments",
+      "current_crypto": "As of Starknet v0.14.3 (July 2026 mainnet), SNOS program_hash and config_hash migrated from Pedersen to BLAKE2s-256. Block hashes and block commitments (transaction_commitment, receipt_commitment, event_commitment, state_diff_commitment) use Poseidon.",
+      "pq_status": "pq_hardened_os_poseidon_blocks",
+      "shor_broken": false,
+      "details": {
+        "v0_14_3_snos_migration": "Starknet v0.14.3 (Testnet June 2026, Mainnet July 2026) replaced Pedersen with BLAKE2s-256 for the Starknet OS program_hash and config_hash verified in the Starknet Core L1 contract.",
+        "block_commitments": "block_hash ('STARKNET_BLOCK_HASH') and block-level commitments (transactions, receipts, events, state diffs) use Poseidon over felt252.",
+        "caveat": "No Shor-broken elliptic curve primitives remain in v0.14.3 SNOS program/config hashes or block header commitments, though block commitments rely on Poseidon's algebraic security rather than BLAKE2s."
+      },
+      "remediation": "Optionally migrate block_hash and block commitments from Poseidon to BLAKE2s-256 to unify on non-algebraic, Stwo-native hashing and remove CICO/Groebner cryptanalysis exposure."
+    },
+    {
+      "layer": "6. Execution Proving & In-Protocol Proof Verification",
+      "current_crypto": "Stwo (Circle STARKs over Mersenne prime M31 = 2^31 - 1 with CM31/QM31 extension tower, FRI, BLAKE2s Merkle/Fiat-Shamir) replaced legacy Stone prover on mainnet. SNIP-36 (v0.14.2) enables native in-protocol Stwo proof verification.",
+      "pq_status": "pq_native",
+      "shor_broken": false,
+      "details": {
+        "stwo_circle_stark": "Purely hash-based (BLAKE2s natively in Rust) + FRI polynomial IOP of proximity over M31. Zero elliptic curves, zero bilinear pairings, zero trusted setups.",
+        "v0_14_2_snip_36": "Added in-protocol S-Two proof verification (supporting client-side proving and virtual OS blocks with Keccak builtins added in v0.14.3).",
+        "evm_channel_adapter_note": "Because Ethereum L1 lacks a BLAKE2s precompile (EIP-152 only provides BLAKE2b), EVM-facing Circle STARK/SHARP verifier adapters swap the prover channel hash to Keccak-256 to use Ethereum's cheap keccak256 opcode (~100x gas savings over pure-Solidity BLAKE2s)."
+      },
+      "remediation": "None required for PQ soundness of STARK proving itself; ensure any L1 settlement verifier uses pure FRI + Keccak-256/BLAKE2s without pairing wrappers."
+    },
+    {
+      "layer": "7. Decentralized Sequencer & L2 Consensus",
+      "current_crypto": "Starknet v0.14.0 (Grinta) introduced decentralized sequencing via Malachite BFT (Tendermint-style consensus), independent mempools, and ~6s block times.",
+      "pq_status": "transitional_consensus_risk",
+      "shor_broken": true,
+      "details": {
+        "malachite_bft_signatures": "Tendermint/Malachite BFT consensus engines default to classical elliptic-curve validator signatures (Ed25519 or secp256k1/STARK ECDSA) for pre-votes and pre-commits.",
+        "liveness_vs_safety": "STARK validity proofs prevent a compromised sequencer set from stealing funds or forging invalid state transitions, but a CRQC breaking sequencer BFT keys can equivocate, halt finality, or censor transactions/withdrawals."
+      },
+      "remediation": "Upgrade Malachite BFT consensus validator keys and P2P transport authentication to PQ signatures (e.g., ML-DSA, Falcon-512, or hash-based XMSS/STARK-aggregated signatures)."
+    },
+    {
+      "layer": "8. Ethereum L1 Settlement, Data Availability & Bridges",
+      "current_crypto": "SHARP GpsStatementVerifier / CpuVerifier (pure hash-based FRI + Keccak-256 on EVM — NO BN254 Groth16/KZG proof wrapper), BUT inherits Ethereum EIP-4844 KZG blobs (BLS12-381), Beacon Chain BLS12-381 consensus, and ECDSA L1 multisig/admin keys on Starknet.sol and StarkGate.",
+      "pq_status": "shor_broken_l1_inheritance",
+      "shor_broken": true,
+      "details": {
+        "sharp_fri_verifier_strength": "Unlike zkSync, Scroll, Linea, or Polygon zkEVM (which wrap proofs in BN254 Groth16/Plonk/KZG), Starknet's SHARP GpsStatementVerifier / CpuVerifier verifies FRI commitments purely with Keccak-256 hashes on EVM — the proof verifier itself is PQ-sound.",
+        "eip_4844_kzg_bottleneck": "Starknet publishes state diffs via EIP-4844 blobs and proves commitment equivalence inside Starknet OS using BLOBHASH and the EIP-4844 point_evaluation precompile. EIP-4844 relies on BLS12-381 KZG commitments with a discrete-log trusted setup (tau in G1), which is Shor-broken (a CRQC can extract tau and forge arbitrary KZG blob opening proofs).",
+        "beacon_bls12_381_bottleneck": "Ethereum L1 finality relies on >1M validators signing BLS12-381 attestations and sync committees (Shor-broken). A CRQC can forge L1 finality, reorg Starknet state roots, or censor forced exits.",
+        "l1_bridge_and_admin_ecdsa": "StarkGate (ETH/ERC-20 bridge) and Starknet.sol upgradeability/emergency governance rely on Ethereum L1 ECDSA (secp256k1) multisigs and EOA keys (Shor-broken), plus StarknetMessaging.sol Keccak-256 L1<->L2 message queues."
+      },
+      "remediation": "Either wait for Ethereum L1's multi-year PQ overhaul (~2029+ for Beam Chain / leanVM / PQ blobs & PQ accounts), or migrate settlement & DA off Ethereum to a sovereign hash-based PQ L1 such as StarkWare's proposed Starknet L1 ('Vault')."
+    }
+  ],
+  "hash_matrix": {
+    "pedersen": {
+      "construction": "Elliptic-curve Pedersen hash over the STARK curve (prime field felt252, ~251.9 bits)",
+      "pq_security_status": "SHOR-BROKEN",
+      "shor_broken": true,
+      "classical_security_bits": 126,
+      "quantum_security_bits": 0,
+      "why_broken": "Collision resistance reduces directly to the Elliptic Curve Discrete Logarithm Problem (ECDLP) between fixed generator points on the STARK curve; Shor's algorithm solves ECDLP in polynomial time on a CRQC, enabling arbitrary hash collisions.",
+      "where_it_persists": [
+        "Contract Trie leaves: hPed(hPed(hPed(class_hash, storage_root), nonce), 0)",
+        "Contract Trie & per-contract Storage Trie Merkle-Patricia internal nodes",
+        "Contract address derivation: 4-step Pedersen chain with 'STARKNET_CONTRACT_ADDRESS' + Pedersen array hash of constructor calldata",
+        "Contract storage variable slot calculation for Map<K, V> and nested structs: pedersen(sn_keccak(var_name), keys...)",
+        "L1_HANDLER transaction hash calculation",
+        "Legacy Cairo 0 class hashes and historical v0/v1/v2 transaction records (deprecated in v0.14.0)"
+      ],
+      "where_replaced": [
+        "User tx v3 hashes (replaced by Poseidon)",
+        "Global state_commitment & Class Trie (Poseidon)",
+        "Starknet OS program_hash and config_hash (replaced by BLAKE2s-256 in Starknet v0.14.3, July 2026)"
+      ]
+    },
+    "poseidon": {
+      "construction": "Arithmetization-oriented sponge permutation (Hades strategy, x^3 or x^5 S-boxes + MDS matrix) over felt252",
+      "pq_security_status": "PROVISIONALLY PQ-SAFE (WITH ALGEBRAIC CRYPTANALYSIS CAVEATS)",
+      "shor_broken": false,
+      "classical_security_bits": 128,
+      "quantum_security_bits_note": "~84-126 bits against BHT/Grover generic collision/preimage bounds depending on capacity/output truncation, but algebraic security depends on CICO resistance.",
+      "algebraic_cryptanalysis_caveats": "Unlike bit-oriented hash functions (BLAKE2s, SHA-3), Poseidon's low-degree polynomial structure over F_p exposes it to algebraic attacks: CICO (Constrained-Input, Constrained-Output) problem solving via Groebner bases (F4/F5), subspace-trail round skipping, and resultant/Graeffe-inspired univariate/multivariate solvers. Recent cryptanalysis (e.g., subspace-trail aided Groebner attacks) has tightened safety margins on specific reduced-round/sponge configurations, prompting ongoing security margin scrutiny compared to conservative hash-based designs.",
+      "where_used": [
+        "Global state_commitment = hPos('STARKNET_STATE_V0', contract_trie_root, class_trie_root)",
+        "Class Trie leaves: hPos('CONTRACT_CLASS_LEAF_V0', compiled_class_hash)",
+        "Sierra / Cairo 1+ class_hash ('CONTRACT_CLASS_V0.1.0')",
+        "Transaction v3 hashes (INVOKE, DECLARE, DEPLOY_ACCOUNT)",
+        "Block hash ('STARKNET_BLOCK_HASH') and block commitments (transactions, receipts, events, state diffs)",
+        "Optional storage slot syscalls & cheapest Falcon-512 hash-to-point variant in OpenZeppelin cairo-pq-verifiers"
+      ],
+      "where_replaced": [
+        "compiled_class_hash in DECLARE & Class Trie (replaced by BLAKE2s in Starknet v0.14.1 / SNIP-34 because BLAKE2s is ~8x faster to prove in Stwo over M31)"
+      ]
+    },
+    "blake2s": {
+      "construction": "BLAKE2s-256 (32-bit ARX compression function, bit-oriented symmetric cryptographic hash)",
+      "pq_security_status": "PQ-SECURE (SYMMETRIC HASH)",
+      "shor_broken": false,
+      "classical_security_bits": 128,
+      "quantum_security_bits": 85,
+      "quantum_note": "256-bit digest provides 128-bit preimage resistance under Grover and ~85-bit BHT / ~128-bit CNS (classical-memory) collision resistance; zero algebraic structure for Groebner/Shor attacks.",
+      "stwo_synergy": "Stwo operates over 31-bit Mersenne primes (M31) aligned with 32-bit SIMD/CPU operations, making 32-bit ARX operations in BLAKE2s roughly 8x cheaper to prove in Stwo than large 252-bit field Poseidon.",
+      "where_used": [
+        "compiled_class_hash (CASM hash) since Starknet v0.14.1 (SNIP-34)",
+        "Starknet OS program_hash and config_hash since Starknet v0.14.3 (July 2026)",
+        "Stwo native Circle STARK Merkle commitments and Fiat-Shamir transcript channels in Rust",
+        "Planned target for Starknet's full state trie and contract address migration (2027 PQ roadmap)"
+      ],
+      "evm_caveat": "Ethereum L1 precompile EIP-152 implements BLAKE2b (64-bit), NOT BLAKE2s (32-bit); hence EVM-facing Circle STARK verifiers swap to Keccak-256 to avoid pure-Solidity BLAKE2s gas overhead."
+    },
+    "keccak_256_and_sn_keccak": {
+      "construction": "Keccak-256 sponge; sn_keccak truncates Keccak-256 output to 250 bits (& (2^250 - 1)) to fit inside felt252",
+      "pq_security_status": "PQ-SECURE (SYMMETRIC HASH)",
+      "shor_broken": false,
+      "classical_security_bits": "128 (full Keccak-256) / 125 (sn_keccak 250-bit)",
+      "quantum_security_bits": "~83-125 (250-bit truncation) / ~85-128 (256-bit)",
+      "where_used": [
+        "sn_keccak: Entry point selectors (e.g., __validate__, __execute__) and base storage variable slot names",
+        "L1 <-> L2 messaging: StarknetMessaging.sol computes message hashes using full Keccak-256",
+        "Ethereum L1 SHARP FRI verifier (GpsStatementVerifier / CpuVerifier) & EVM Circle STARK adapters",
+        "Starknet v0.14.3 virtual OS blocks supporting Keccak builtins for client-side proving (SNIP-36)"
+      ]
+    },
+    "shake_256": {
+      "construction": "SHAKE-256 extendable-output function (Keccak-f[1600], NIST FIPS 202)",
+      "pq_security_status": "PQ-SECURE (SYMMETRIC XOF)",
+      "shor_broken": false,
+      "where_used": [
+        "Standards-compliant Falcon-512 (NIST FN-DSA) hash-to-point in OpenZeppelin cairo-pq-verifiers (expensive in pure Cairo without SNIP-32 keccak_f1600 syscall; often swapped for native Poseidon in gas-optimized PoCs)"
+      ]
+    }
+  },
+  "sdk_status": {
+    "starknet.js": {
+      "default_hash_and_signer": "Defaults to STARK-curve ECDSA Signer (Signer class) for standard OpenZeppelin/Argent/Braavos accounts, Pedersen hash helpers for legacy/contract address/storage slot calculation (hash.calculateContractAddressFromHash, hash.getSelectorFromName), and Poseidon for v3 tx hashes / Sierra class hashes.",
+      "pq_support": "Supports Falcon512Signer (configuring 'oz-hint' or 'oz-direct' modes compatible with OpenZeppelin Cairo Falcon-512 account contracts) for opt-in PQ accounts, plus BLAKE2s compiled class hash support for v0.14.1+.",
+      "pq_gap": "Standard developer quickstarts and Account defaults still generate STARK-ECDSA keys; contract address and storage key helpers still embed Pedersen."
+    },
+    "starknet-rs": {
+      "default_hash_and_signer": "starknet-signers::SigningKey and LocalWallet default to STARK-curve ECDSA; starknet-core::utils exposes get_contract_address (Pedersen) and get_storage_var_address (sn_keccak + Pedersen); starknet-crypto implements Pedersen, Poseidon, and BLAKE2s (v0.14.1+).",
+      "pq_support": "Tracks protocol BLAKE2s/v0.14.x updates; however, unlike starknet.js Falcon512Signer, first-class Falcon-512 signer traits in starknet-signers lag behind JS/Cairo PoCs and require custom Signer trait implementations.",
+      "pq_gap": "No out-of-the-box standardized PQ SigningKey/VerifyingKey in starknet-signers; Pedersen helpers remain primary for contract addresses and storage maps."
+    },
+    "cairo-lang": {
+      "default_hash_and_signer": "Legacy Python cairo-lang (Cairo 0) defaulted exclusively to Pedersen hashing (compute_class_hash, pedersen_hash) and ECDSA builtins. Modern Scarb + Cairo 1/2 compiler (Rust cairo-lang-compiler) compiles Sierra ('CONTRACT_CLASS_V0.1.0' Poseidon class hash) and CASM (BLAKE2s compiled_class_hash since v0.14.1/SNIP-34), while Scarb storage codegen still emits Pedersen chains for Map<K, V> slots.",
+      "pq_support": "Provides native Poseidon builtin (hades_permutation), Keccak builtin (virtual OS support in v0.14.3), and BLAKE2s syscalls/gadgets; Falcon-512 is implemented as external Cairo libraries.",
+      "pq_gap": "Default Cairo storage layout codegen (Map/StorageNode) still uses Pedersen rather than Poseidon or BLAKE2s."
+    },
+    "openzeppelin-cairo-contracts": {
+      "default_hash_and_signer": "Production AccountComponent / AccountUpgradeable presets default to STARK-curve ECDSA (Signature / StarknetAccount), with optional EthAccountComponent (secp256k1) — both Shor-broken.",
+      "pq_support": "Maintains separate experimental OpenZeppelin/cairo-pq-verifiers repo benchmarking Falcon-512 (native Poseidon vs SHAKE-256 hash-to-point, oz-hint vs oz-direct, canonical 29-felt base-Q pubkey encoding) under Starknet's 1M step / 100M gas __validate__ cap.",
+      "pq_gap": "Falcon-512 is NOT yet merged as the default production AccountComponent in openzeppelin-cairo-contracts, and major consumer wallets (Ready/Argent X, Braavos) still default to STARK-ECDSA + secp256r1 hardware signers on mainnet."
+    }
+  },
+  "paradex_madara_audit": {
+    "architecture": {
+      "stack": "Paradex Appchain (perpetual futures DEX) built on Madara — originally forked from Parity Substrate FRAME pallets, later refactored into a standalone pure-Rust Starknet client using RocksDB, bonsai-trie (Besu Bonsai Merkle-Patricia tries), StarkWare Blockifier, and CairoVM.",
+      "clearing_and_matching": "Hybrid exchange design: centralized off-chain Central Limit Order Book (CLOB) matching engine (<100ms latency, Standard/Retail RPI lane vs Pro/Fast lane) paired with Paraclear (on-chain Cairo clearing, margin, risk, liquidation, and privacy-preserving position/PnL contracts).",
+      "data_availability": "Categorized by L2BEAT as a Validium (off-chain Data Availability Committee / trusted attesters rather than publishing full state diffs to Ethereum L1 EIP-4844 blobs)."
+    },
+    "inheritance_from_starknet": [
+      "Native Account Abstraction model (Cairo smart contract accounts with __validate__ / isValidSignature / __execute__)",
+      "Identical Starknet Merkle-Patricia trie architecture via bonsai-trie: height-251 Contract Trie (Pedersen leaves/nodes), height-251 Storage Tries (sn_keccak + Pedersen), and Class Trie (Poseidon)",
+      "Identical Starknet Pedersen contract address derivation and Sierra/CASM class hashing semantics",
+      "Compatibility with CairoVM, Blockifier, Starknet v0.13.x-v0.14.x state commitment formats, and Stwo STARK proving"
+    ],
+    "exact_deltas_from_starknet": [
+      {
+        "delta": "Centralized Sequencer & Off-Chain CLOB",
+        "detail": "Unlike public Starknet v0.14.0 (Grinta) Malachite BFT decentralized sequencing, Paradex operates a centralized Madara sequencer and a centralized off-chain CLOB matching engine."
+      },
+      {
+        "delta": "Validium (Off-Chain DAC) vs Rollup (EIP-4844 Blobs)",
+        "detail": "Paradex keeps DA off-chain with a Data Availability Committee rather than posting state diffs to Ethereum EIP-4844 blobs. Paradoxically, this avoids EIP-4844 KZG polynomial commitment dependency in DA, but introduces centralized DAC data-withholding trust and DAC key-security exposure."
+      },
+      {
+        "delta": "Mandatory ECDSA L1 Wallet Onboarding & Deterministic Key Derivation",
+        "detail": "To eliminate Starknet wallet UX friction, Paradex onboards users via EVM wallets (SIWE / EIP-4361 personal_sign with PARADEX-EVM-SIGNATURE / PARADEX-SIWE-MESSAGE headers) or Starknet wallets (Argent X / Braavos EIP-712/SNIP-12 typed data). EVM onboarding maps uncompressed secp256k1 keys onto Argent v0.5.0 (Cairo 1, non-proxy) accounts or deterministically derives a local STARK-curve ECDSA keypair via KDF + grindKey rejection sampling, plus 5-minute JWTs and scoped ECDSA trading subkeys. Both the parent secp256k1 key and the derived STARK-curve ECDSA key are Shor-broken."
+      },
+      {
+        "delta": "USDC Bridge & L1 Settlement Coupling",
+        "detail": "Collateral (primarily USDC) bridges from Ethereum L1 via StarkGate / Layerswap into Paraclear, while STARK validity proofs settle through SHARP / Ethereum L1 verifier contracts governed by L1 ECDSA admin/operator multisigs."
+      }
+    ],
+    "layer_by_layer_pq_posture": {
+      "l1_onboarding_and_kdf": "SHOR-BROKEN (Ethereum secp256k1 personal_sign / SIWE + STARK-curve ECDSA grindKey derivation)",
+      "l2_account_signing_and_subkeys": "SHOR-BROKEN (Argent v0.5.0 Cairo 1 ECDSA accounts + ECDSA API trading subkeys; JWT auth relies on initial ECDSA signature)",
+      "state_tries_and_addresses": "SHOR-BROKEN (bonsai-trie Contract Trie leaves, Storage Tries, and contract addresses inherit Starknet Pedersen)",
+      "validity_proving": "PQ-NATIVE (STARK / Stwo-compatible execution proofs + hash-based FRI verifier)",
+      "da_and_sequencer": "CENTRALIZED / CLASSICAL AUTH (Centralized Madara sequencer + off-chain CLOB + Validium DAC)",
+      "l1_settlement_and_bridge": "SHOR-BROKEN INHERITANCE (Ethereum Beacon BLS12-381 finality + StarkGate/verifier L1 ECDSA multisigs)"
+    },
+    "paradex_l2_vs_pq_l1_comparison": {
+      "as_ethereum_settled_validium": "Suffers triple Shor exposure: (1) user L1 secp256k1 + derived L2 STARK-ECDSA keys, (2) Pedersen state tries/contract addresses, and (3) Ethereum L1 Beacon BLS12-381 finality + StarkGate/admin ECDSA multisigs (even though Validium avoids EIP-4844 KZG blobs). Additionally relies on centralized sequencer/CLOB/DAC.",
+      "if_migrated_to_starknet_pq_l1_vault": "Eliminates Ethereum L1 consensus (BLS12-381) and Ethereum L1 bridge ECDSA multisig inheritance. HOWEVER, Paradex would NOT become PQ-safe automatically: it must still (1) replace EVM secp256k1 SIWE onboarding and grindKey STARK-ECDSA derivation with PQ wallet signers (e.g., Falcon-512 / hash-based keys) and PQ-derived subkeys, (2) sync Madara/bonsai-trie with Starknet's BLAKE2s trie migration, and (3) upgrade sequencer/DAC attestations to PQ signatures."
+    }
+  },
+  "l2_vs_pq_l1_comparison": {
+    "starknet_as_ethereum_l2": {
+      "settlement_and_proving": "Stwo Circle STARK proofs verified via SHARP GpsStatementVerifier / CpuVerifier (pure hash-based FRI + Keccak-256 on EVM — no BN254 Groth16 or KZG proof wrapper).",
+      "inherited_l1_bottlenecks": [
+        "EIP-4844 Blob DA uses BLS12-381 KZG commitments (discrete-log trusted setup, Shor-broken; Starknet OS binds state diffs via BLOBHASH + point_evaluation precompile)",
+        "Ethereum Beacon Chain consensus uses BLS12-381 validator & sync-committee signatures (Shor-broken; CRQC can forge L1 finality / censor withdrawals)",
+        "StarkGate bridge & Starknet.sol core contract upgradeability/emergency keys rely on Ethereum L1 ECDSA (secp256k1) multisigs (Shor-broken)",
+        "Timeline dependency: Ethereum's full PQ consensus/DA/account roadmap (Beam Chain / leanVM / PQ blobs) extends toward ~2029+"
+      ]
+    },
+    "starkware_vault_pq_l1_proposal": {
+      "announcement": "Published Dec 3, 2026 by StarkWare CEO Eli Ben-Sasson ('Starknet L1: Safe Ground for Money'), following a >93% non-binding STRK governance poll.",
+      "architecture": "Minimalist, transfers-only sovereign base L1 ('Vault') with NO general-purpose smart contracts on L1 to minimize attack surface; STRK is the native asset (capped supply, no new token).",
+      "cryptography": "100% hash-based cryptography and hash-based signatures from genesis (zero elliptic curves, zero pairings, zero KZG); Stwo STARK proof verification for Starknet L2 settlement and hash-based DA.",
+      "security_controls": "No network-wide admin pause buttons or freeze backdoors; optional user-configured withdrawal delays and designated guardians to intercept suspicious transfers.",
+      "roadmap": "Public testnet targeted ~45 days post-announcement (Jan 2027), mainnet targeted Q1 2027 subject to binding STRK governance vote.",
+      "net_pq_impact": "Eliminates all Ethereum L1 inherited PQ bottlenecks (KZG blobs, BLS12-381 consensus, L1 ECDSA multisigs), leaving Starknet's remaining PQ gap entirely inside L2 (Pedersen tries/addresses, wallet ECDSA defaults, Malachite BFT consensus keys)."
+    },
+    "side_by_side_matrix": [
+      {
+        "dimension": "Proof Verifier",
+        "starknet_on_ethereum_l2": "Pure hash-based FRI + Keccak-256 (SHARP GpsStatementVerifier); PQ-sound",
+        "starknet_on_vault_pq_l1": "Native hash-based Stwo Circle STARK verification; PQ-sound"
+      },
+      {
+        "dimension": "Data Availability",
+        "starknet_on_ethereum_l2": "EIP-4844 blobs using BLS12-381 KZG commitments (Shor-broken)",
+        "starknet_on_vault_pq_l1": "Hash-based DA commitments (PQ-safe)"
+      },
+      {
+        "dimension": "L1 Consensus Finality",
+        "starknet_on_ethereum_l2": "Ethereum Beacon Chain BLS12-381 (Shor-broken; PQ target ~2029+)",
+        "starknet_on_vault_pq_l1": "Hash-based PQ L1 consensus & signatures from launch (Q1 2027 target)"
+      },
+      {
+        "dimension": "Bridge & Upgrade Governance",
+        "starknet_on_ethereum_l2": "StarkGate & Starknet.sol ECDSA multisigs (Shor-broken)",
+        "starknet_on_vault_pq_l1": "No smart contracts on L1, no admin pause/freeze backdoor; guardian withdrawal delays"
+      },
+      {
+        "dimension": "Remaining L2 Debt (Both Modes)",
+        "starknet_on_ethereum_l2": "Pedersen state tries/addresses/L1_HANDLER + default ECDSA wallets + Malachite BFT keys",
+        "starknet_on_vault_pq_l1": "Same L2 debt (Pedersen tries/addresses + default ECDSA wallets + Malachite BFT keys) must still be migrated"
+      }
+    ]
+  },
+  "cited_gaps": [
+    "Starknet v0.14.3 (July 2026) migrated SNOS program_hash and config_hash to BLAKE2s-256, and v0.14.1 (SNIP-34) migrated compiled_class_hash to BLAKE2s, but the exact SNIP number and mainnet activation date for migrating Contract Trie leaves, Storage Tries, and Contract Address derivation away from Pedersen is not yet finalized on mainnet.",
+    "StarkWare's 'Starknet L1: Safe Ground for Money' (Dec 3, 2026) specifies hash-based signatures from genesis, but exact signature scheme parameterization (e.g., XMSS/WOTS+/SPHINCS+/STARK-aggregated hash signatures), validator committee size, and binding governance vote outcome are pending the Jan 2027 testnet spec.",
+    "Public documentation for Paradex confirms Madara + Blockifier + CairoVM + Paraclear + Validium/DAC + EVM SIWE/Starknet onboarding, but exact internal Madara commit hashes, DAC quorum size/key algorithms, and whether Paradex has upgraded past v0.13.x/v0.14.x SNOS BLAKE2s hashes are closed/private operational details not published in public docs.",
+    "Exact mainnet percentage of active Starknet accounts using Falcon-512 vs STARK-ECDSA/secp256r1 is not published; consumer wallets (Ready/Argent X, Braavos) remain ECDSA-default in production as of late 2026.",
+    "Ethereum L1 SHARP verifier contracts (GpsStatementVerifier) verify Stone/SHARP FRI proofs via Keccak-256 today; native Stwo (Circle STARK) L1 Solidity verification has been demonstrated with Keccak-256 channel adaptation rather than BLAKE2s due to EVM lacking a BLAKE2s precompile."
+  ]
+}

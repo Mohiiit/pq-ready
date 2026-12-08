@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview &amp; Current PQ State — PQ-Ready Research Observatory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body data-page="home">
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">PQ</span>
+        <span>PQ-Ready Observatory</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a class="active" href="index.html">Overview</a>
+        <a class="" href="stark-zk.html">STARKs &amp; ZK/TEE</a>
+        <a class="" href="signatures.html">PQ Signatures</a>
+        <a class="" href="chains-impact.html">Chain Impact</a>
+        <a class="" href="readiness.html">Top-100 Readiness</a>
+        <a class="" href="playbook.html">What To Do</a>
+      </nav>
+      <button id="theme-toggle" class="theme-btn" type="button">◐ Dark Observatory</button>
+    </div>
+  </header>
+  <main class="container">
+    
+    <section class="hero blueprint-bg">
+      <span class="eyebrow">Post-Quantum Blockchain Research Observatory · Apple M3 Pro Benchmarks + 100-Chain Audit</span>
+      <h1>The State of Post-Quantum Crypto Readiness Across Chains, Signatures &amp; STARK Aggregation</h1>
+      <p class="lead">Can zero-knowledge STARK proofs make PQ consensus faster? What happens to EVM gas, Solana packets, TON cells, Cairo steps, Bitcoin blocks, and L2 blob fees when 65-byte signatures become 1.5–8 KB? And which of the <b>top 100 L1s &amp; L2s</b> are actually ready? Every number on this site comes directly from verified M3 Pro Rust benchmarks and primary protocol audits.</p>
+      <div class="kpi-grid">
+        <div class="kpi cobalt"><small>Chains Audited</small><b>100 Protocols</b><span>50 Layer-1s + 50 L2s/Rollups/Appchains (incl. Starknet &amp; Paradex)</span></div>
+        <div class="kpi emerald"><small>PQ Schemes Catalogued</small><b>40 Schemes</b><span>Across all 6 mathematical families (10 measured on M3 Pro)</span></div>
+        <div class="kpi crimson"><small>L2 Gravity Drag</small><b>36.38 → 16.78</b><span>Avg L2 drops -19.6 pts under ETH/BTC L1 inheritance; jumps to 33.82 on PQ L1</span></div>
+        <div class="kpi amber"><small>ETH 64-Committee STARK</small><b>1,840 ms / 11.22 ms</b><span>Tree-merged leanVM beats naive 819-agg STARKs (6,011 ms seq verify!)</span></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <span class="eyebrow">Four Core Findings at a Glance</span>
+      <h2>State, Action, Domino Impact &amp; Deep-Dive Modules</h2>
+      <div class="grid-4" style="margin-top:12px">
+        <a class="card-link" href="stark-zk.html">
+          <div class="tag-top">01 · Aggregation Verdict</div>
+          <h3>STARKs, Plonkish vs Cairo &amp; ZK/TEE Hybrids</h3>
+          <p>Why Classic PLONK (KZG) fails PQ, why 819 independent aggregator STARKs fail Ethereum's 4s slot, why a <b>64-leaf + 2→1 tree</b> passes (0.78 MB gossip), and why STARKs hurt BNB at n=21.</p>
+        </a>
+        <a class="card-link" href="signatures.html">
+          <div class="tag-top">02 · Signature Encyclopedia</div>
+          <h3>40 PQ Signatures Across 6 Families</h3>
+          <p>NIST ML-DSA, FN-DSA, SLH-DSA, Lemur, leanXMSS, MAYO, SQIsign &amp; MPC-in-the-Head — why tiny-sig schemes still hit PK/latency/assumption walls, and HAWK's July 2026 withdrawal.</p>
+        </a>
+        <a class="card-link" href="chains-impact.html">
+          <div class="tag-top">03 · Resource Domino Effects</div>
+          <h3>17 Heterogeneous Chains × Native Resources</h3>
+          <p>Exact native units (Ethereum EIP-7623/blobs, Solana 1,232→4,096 B MTU, TON 1,023-bit BoC cells, Bitcoin WU, Cairo steps) + normalized 4-axis cross-chain comparisons.</p>
+        </a>
+        <a class="card-link" href="readiness.html">
+          <div class="tag-top">04 · Top-100 Readiness Index</div>
+          <h3>50 L1s + 50 L2s (incl. Starknet &amp; Paradex)</h3>
+          <p>Standalone vs. Effective scores factoring L1 KZG/BLS inheritance, plus layer-by-layer proof that STARK-curve <b>Pedersen EC</b> still persists in Starknet/Madara tries &amp; SDKs.</p>
+        </a>
+      </div>
+      <div class="callout emerald" style="margin-top:16px"><b>What people &amp; protocol teams can do today:</b> Switch to <b>what-to-do checklists</b> on <a href="playbook.html">What To Do → Action Playbook</a> tailored to Holders, L1 Core Devs, L2 Rollup Teams, and Wallet/SDK maintainers.</div>
+    </section>
+
+    <section class="panel">
+      <div class="controls">
+        <div>
+          <span class="eyebrow">Live Readiness Snapshot</span>
+          <h2 style="margin-bottom:2px">Search Any of the 100 Audited Chains</h2>
+        </div>
+        <input id="home-chain-q" class="input" type="search" placeholder="Filter chain (e.g. Starknet, Paradex, Ethereum, Solana, QRL)...">
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th class="n">Rank</th><th>Chain &amp; Category</th><th class="n">Effective</th><th class="n">Standalone</th><th class="n">What-If PQ L1</th><th>L1 Inheritance &amp; Roadmap</th></tr></thead>
+        <tbody id="home-chain-result"></tbody>
+      </table></div>
+      <p class="muted">Showing top matches out of 100 chains. Open the full searchable/sortable database on <a href="readiness.html">Top-100 Readiness →</a>.</p>
+    </section>
+    
+  </main>
+  <footer class="site-footer">
+    PQ-Ready Research Observatory · Empirical benchmarks on Apple M3 Pro (11 cores / 18 GiB) + verified NIST FIPS 204/205/206 &amp; Top-100 protocol audits · Stateless static build
+  </footer>
+  <script src="data/home_data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
