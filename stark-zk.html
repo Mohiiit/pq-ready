@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script>(function(){var t=localStorage.getItem('pq-theme')||'light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;})();</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>STARKs, ZK Aggregation &amp; TEE Hybrids — PQ-Ready Research Observatory</title>
+  <title>STARK &amp; ZK/TEE Placement Lab — PQ-Ready Research Observatory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body data-page="stark-zk">
@@ -14,137 +15,132 @@
     <div class="nav-inner">
       <a class="brand" href="index.html">
         <span class="brand-mark">PQ</span>
-        <span>PQ-Ready Observatory</span>
+        <span class="brand-name">PQ-Ready Observatory</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a class="" href="index.html">Overview</a>
-        <a class="active" href="stark-zk.html">STARKs &amp; ZK/TEE</a>
-        <a class="" href="signatures.html">PQ Signatures</a>
+        <a class="" href="index.html">Observatory</a>
+        <a class="" href="readiness.html">Top-100 Index</a>
+        <a class="active" href="stark-zk.html">STARK &amp; ZK Lab</a>
+        <a class="" href="signatures.html">40 Signatures</a>
         <a class="" href="chains-impact.html">Chain Impact</a>
-        <a class="" href="readiness.html">Top-100 Readiness</a>
-        <a class="" href="playbook.html">What To Do</a>
+        <a class="" href="playbook.html">Playbook</a>
       </nav>
-      <button id="theme-toggle" class="theme-btn" type="button">◐ Dark Observatory</button>
+      <button id="theme-toggle" class="theme-btn" type="button">◐ Deep Ink</button>
     </div>
   </header>
   <main class="container">
     
-    <section class="hero blueprint-bg">
-      <span class="eyebrow">Module 01 · Prover Arithmetization, Committee Topology &amp; ZK/TEE Hybrids</span>
-      <h1>Cairo STARK vs. Plonkish STARK vs. leanVM vs. ZK/TEE Aggregation</h1>
-      <p class="lead">Replacing BLS aggregators with STARK proofs only beats raw PQ signatures when two conditions hold simultaneously: committee size exceeds ~300 signers AND the network collapses multiple aggregators per subnet into a recursive tree.</p>
+    <section class="band band--first">
+      <span class="eyebrow">Module 02 · Committee Topology, Arithmetization &amp; ZK/TEE Hybrids</span>
+      <h1>STARK Aggregation, <em class="serif-ital">Slot Budgets</em> &amp; Placement Lab</h1>
+      <p class="lead">STARK signature aggregation beats raw PQ signatures only when committees exceed ~300 signers and per-subnet aggregators collapse into a recursive tree. Toggle chains below to see exact latency and wire budgets.</p>
     </section>
 
-    <section class="panel">
-      <span class="eyebrow">1A · Prover Architecture Head-to-Head</span>
-      <h2>Cairo Circle STARK (<code>Stwo</code>) vs. Plonkish (<code>Plonky3+WHIR</code>) vs. Classic PLONK (KZG) vs. <code>leanVM</code> vs. <code>Binius64</code></h2>
-      <div class="svg-frame"><svg viewBox="0 0 920 295" aria-label="Comparison of Classic PLONK, Cairo Stwo, Plonky3 WHIR, leanVM, and Binius64">
-      <rect x="12" y="10" width="896" height="46" rx="8" fill="var(--crimson-soft)" stroke="var(--crimson)" stroke-width="1.2"/>
-      <text x="26" y="30" font-size="12.5" font-weight="700" fill="var(--crimson)">NOT PQ-SECURE: Classic PLONK / BN254 Groth16 (KZG Pairings)</text>
-      <text x="26" y="46" font-size="11.2" fill="var(--ink)">0.4–1.5 KB proof, ~300k EVM gas — BUT trusted setup + Shor breaks BN254/BLS12-381 pairings. A "PQ PLONK STARK" must replace KZG with FRI/WHIR.</text>
-
-      <g transform="translate(12,72)">
-        <rect width="214" height="210" rx="10" fill="var(--surface)" stroke="var(--cobalt)" stroke-width="1.5"/>
-        <rect width="214" height="28" rx="10" fill="var(--cobalt-soft)"/>
-        <text x="107" y="19" text-anchor="middle" font-size="12" font-weight="700" fill="var(--cobalt)">Cairo STARK (Stwo)</text>
-        <text x="12" y="46" font-size="11" font-weight="600" fill="var(--ink)">Field: Circle M31 (2^31 - 1)</text>
-        <text x="12" y="64" font-size="10.6" fill="var(--muted)">Arith: Cairo AIR + Circle STARK</text>
-        <text x="12" y="82" font-size="10.6" fill="var(--muted)">Hash: Poseidon2-M31 / BLAKE2s</text>
-        <text x="12" y="104" font-size="11" font-weight="600" fill="var(--emerald)">PQ Safe: Yes (FRI hash)</text>
-        <text x="12" y="122" font-size="10.6" fill="var(--ink)">Throughput: >600k Pos2/s (M3 Pro)</text>
-        <text x="12" y="140" font-size="10.6" fill="var(--ink)">RAM: 2.1 GiB (iPhone NEON ready)</text>
-        <text x="12" y="160" font-size="10.4" fill="var(--muted)">Proof: ~50–200 KB compact</text>
-        <text x="12" y="178" font-size="10.4" fill="var(--amber)">L1 EVM Verify: 6M–20M+ gas</text>
-        <text x="12" y="196" font-size="10.4" font-weight="600" fill="var(--cobalt)">Best for: Starknet / Appchains</text>
-      </g>
-
-      <g transform="translate(239,72)">
-        <rect width="214" height="210" rx="10" fill="var(--surface)" stroke="var(--teal)" stroke-width="1.5"/>
-        <rect width="214" height="28" rx="10" fill="var(--teal-soft)"/>
-        <text x="107" y="19" text-anchor="middle" font-size="12" font-weight="700" fill="var(--teal)">Plonkish STARK (Plonky3+WHIR)</text>
-        <text x="12" y="46" font-size="11" font-weight="600" fill="var(--ink)">Field: BabyBear / KoalaBear</text>
-        <text x="12" y="64" font-size="10.6" fill="var(--muted)">Arith: Plonkish custom gates+lookup</text>
-        <text x="12" y="82" font-size="10.6" fill="var(--muted)">PCS: FRI -> WHIR (~50-114 KiB)</text>
-        <text x="12" y="104" font-size="11" font-weight="600" fill="var(--emerald)">PQ Safe: Yes (unwrapped FRI/WHIR)</text>
-        <text x="12" y="122" font-size="10.6" fill="var(--ink)">Rust Verify: 0.3–0.6 ms (WHIR)</text>
-        <text x="12" y="140" font-size="10.6" fill="var(--ink)">EVM Verify: ~3M–5.6M gas (sol-whir)</text>
-        <text x="12" y="160" font-size="10.4" fill="var(--muted)">Trap: Rollups wrap in BN254!</text>
-        <text x="12" y="178" font-size="10.4" fill="var(--amber)">Keccak FRI: ~1,861 KiB w/o WHIR</text>
-        <text x="12" y="196" font-size="10.4" font-weight="600" fill="var(--teal)">Best for: Modular zkVMs (SP1/Miden)</text>
-      </g>
-
-      <g transform="translate(466,72)">
-        <rect width="214" height="210" rx="10" fill="var(--surface)" stroke="var(--emerald)" stroke-width="1.5"/>
-        <rect width="214" height="28" rx="10" fill="var(--emerald-soft)"/>
-        <text x="107" y="19" text-anchor="middle" font-size="12" font-weight="700" fill="var(--emerald)">leanVM (M3 Pro Measured)</text>
-        <text x="12" y="46" font-size="11" font-weight="600" fill="var(--ink)">Field: GF(2^128) + Keccak GKR</text>
-        <text x="12" y="64" font-size="10.6" fill="var(--muted)">Arith: Specialized XMSS ISA + WHIR</text>
-        <text x="12" y="82" font-size="10.6" fill="var(--muted)">Hash: Keccak-256 (NIST FIPS 202)</text>
-        <text x="12" y="104" font-size="11" font-weight="600" fill="var(--emerald)">PQ Safe: Yes (Lean 4 formal spec)</text>
-        <text x="12" y="122" font-size="10.6" fill="var(--ink)">M3 Pro N=1400: 1.63s / 208 KB / 11ms</text>
-        <text x="12" y="140" font-size="10.6" fill="var(--ink)">M4 Max: 702 ms (869k Keccak/s)</text>
-        <text x="12" y="160" font-size="10.4" fill="var(--muted)">2->1 Merge: 208 ms / 254.8 KB</text>
-        <text x="12" y="178" font-size="10.4" fill="var(--amber)">RAM: 3.8–4.5 GiB @ N=1000-1400</text>
-        <text x="12" y="196" font-size="10.4" font-weight="600" fill="var(--emerald)">Best for: Lean Ethereum L1 slots</text>
-      </g>
-
-      <g transform="translate(693,72)">
-        <rect width="215" height="210" rx="10" fill="var(--surface)" stroke="var(--amber)" stroke-width="1.5"/>
-        <rect width="215" height="28" rx="10" fill="var(--amber-soft)"/>
-        <text x="107" y="19" text-anchor="middle" font-size="12" font-weight="700" fill="var(--amber)">Binius64 (Binary Towers)</text>
-        <text x="12" y="46" font-size="11" font-weight="600" fill="var(--ink)">Field: 64-bit Binary Tower GF(2^k)</text>
-        <text x="12" y="64" font-size="10.6" fill="var(--muted)">Arith: Zero bit-packing overhead</text>
-        <text x="12" y="82" font-size="10.6" fill="var(--muted)">Hash: Native Keccak / SHA-256</text>
-        <text x="12" y="104" font-size="11" font-weight="600" fill="var(--emerald)">PQ Safe: Yes (Brakedown/FRI)</text>
-        <text x="12" y="122" font-size="10.6" fill="var(--ink)">16 XMSS proof: 322.1 KiB</text>
-        <text x="12" y="140" font-size="10.6" fill="var(--crimson)">64-vCPU Verify: 135.3 ms MT (&gt;1s 1t)</text>
-        <text x="12" y="160" font-size="10.4" fill="var(--muted)">1.10 s E2E (breaks 0.45s BNB block)</text>
-        <text x="12" y="178" font-size="10.4" fill="var(--amber)">RAM: High on consumer CPUs</text>
-        <text x="12" y="196" font-size="10.4" font-weight="600" fill="var(--amber)">Best for: Server Keccak zkVMs</text>
-      </g>
-    </svg></div>
-      <div class="table-wrap"><table>
-        <thead><tr><th>System</th><th>Field &amp; Arithmetization</th><th>PCS</th><th class="n">Proof Bytes</th><th>Verify Cost</th><th>Proving Speed</th><th>Consumer / iPhone</th></tr></thead>
-        <tbody><tr><td><b>Cairo STARK (Stwo Circle STARK M31)</b><br><span class="pill g">PQ Safe</span></td><td><code>Mersenne-31 (M31, p = 2^31 - 1) with complex/quartic extension towers CM31, QM31</code><br><span class="muted">Circle AIR / Circle STARKs (logup lookups, Cairo VM trace &amp; custom AIR components)</span></td><td>Circle FRI (twin-coset folding over circle group x^2 + y^2 = 1 mod p) with Merkle commitments</td><td class="n">compact aggregation target bytes: 51200 to 204800 (50 KiB - 200 KiB for lightweight Circle STARK circuits); cairo vm trace benchmark bytes: </td><td>native rust or recursive cairo ms: 10 to 20 (literature estimate for recursive Poseidon2/M31 layers; varies with qu<br><span class="muted">range: 6,000,000 to 20,000,000+ gas in pure Solidity; bottleneck: EVM lacks native Blake2s (only Blake2b EIP-152) a</span></td><td>&gt;600,000 Poseidon2-M31 hashes/s (128-bit security) (12-core Apple M3 Pro); &gt;500,000 Poseidon2-M31 hashes/s (128-bit security) (4-core Intel Core i7); ~20 ms target for recursive Poseidon2/M31 verification layer</td><td>Strong consumer/mobile fit for M31 arithmetic: 31-bit field fits natively in ARM NEON 32-bit SIMD lanes, and StarkWare reduced client-side peak RAM from 13.9 GiB to 2.1 GiB, f</td></tr><tr><td><b>Plonkish STARK (Plonky3 BabyBear/KoalaBear + FRI/WHIR)</b><br><span class="pill g">PQ Safe</span></td><td><code>BabyBear (p = 2^31 - 2^27 + 1) or KoalaBear (p = 2^31 - 2^24 + 1); also supports M31 and Goldilocks</code><br><span class="muted">Modular Plonkish / AIR + LogUp lookups (used by SP1, OpenVM, RISC0-like stacks, Whirlaway/Spartan-WHIR)</span></td><td>FRI (univariate Reed-Solomon) or WHIR / STIR (multilinear Reed-Solomon proximity with sumcheck folding, ePrint 2024/1586)</td><td class="n">whir configuration bytes: 51200 to 116736 (~50 KiB - 114 KiB; 63-100 KiB typical for 2^22 multilinear variables at ~100-bit security, ~100 K</td><td>whir rust native ms: 0.3 to 0.6 (300-600 us for WHIR openings); fri 1365 keccak ms: 15 to 39 (AWS c7i/c8g FRI bench<br><span class="muted">whir native sol whir p3 gas: 3,000,000 to 5,600,000 gas (standalone KoalaBear WHIR verifier in sol-whir-p3 / sol-sp</span></td><td>&gt;1,000,000 to 2,000,000 Poseidon2 hashes/s (small-field BabyBear/M31 STARK throughput) (Apple Silicon M-series / multi-core cloud CPU); ~75,000-100,000+ Poseidon2 constraints/s (CPU); ~1,000,000 hashes/s (RTX 4</td><td>BabyBear/KoalaBear (31-bit) vectorizes well on NEON/AVX2/AVX-512. Small circuits (1.5-4 GB RAM in SP1/OpenVM small workloads) run on laptops, though full EVM block proving req</td></tr><tr><td><b>Classic PLONK (KZG over BN254 / BLS12-381)</b><br><span class="pill r">NOT PQ-Safe</span></td><td><code>254-bit BN254 scalar field Fr (alt_bn128, ~100-bit classical security) or 255-bit BLS12-381 scalar field Fr (~128-bit classical security)</code><br><span class="muted">PLONKish gate constraints + copy-constraint grand-product permutation argument (+ optional Plookup)</span></td><td>KZG polynomial commitment over pairing-friendly elliptic curves (requires Universal Structured Reference String / trusted setup)</td><td class="n">bn254 bytes: 400 to 1500 (~400-800 B minimal PLONK-KZG; ~1,200-1,500 B in gnark with wire/opening evaluations); bls12 381 bytes: 600 to 1200</td><td>native cpu ms: 5 to 15 (gnark Go backend over BN254; ~1.5x-2x higher for BLS12-381); provenance: literature<br><span class="muted">bn254 gas: 250,000 to 300,000 (via EIP-196/197 precompiles; ~1.5M-2.1M deployment gas); bls12 381 gas: 280,000 to 3</span></td><td>Dominated by 254/381-bit MSMs + NTTs; BLS12-381 is ~1.5x-2.0x slower than BN254; proving 1,000+ Keccak-based PQ sigs (~186k Keccak perms for 1,000 leanXMSS sigs) requires tens of billions of constraints -&gt; minu</td><td>Viable on mobile only for tiny privacy circuits (&lt;2^16 gates, e.g., Semaphore/anon-Aadhaar). Completely unviable on consumer hardware (and conceptually pointless) for PQ conse</td></tr><tr><td><b>leanVM (GF(2^128) + Keccak GKR + WHIR)</b><br><span class="pill g">PQ Safe</span></td><td><code>128-bit binary field GF(2^128) (degree-2 tower over 64-bit binary field GF(2^64))</code><br><span class="muted">Minimal 6-instruction zkVM (KECCAK, XOR, DEREF, SET, MUL, JUMP) + M3 bus/write-once memory + Hashcaster 2 Keccak GKR + ring switching</span></td><td>WHIR / Ligerito PCS using affine combiners (ePrint 2024/1586, 2025/1187, 2026/2863); 125-bit classical ROM / 62-bit QROM soundness, zero proximity-gap conjecture</td><td class="n">xmss n21 rate2 measured bytes: 163226; xmss n100 rate2 measured bytes: 174387; xmss n512 rate2 measured bytes: 197530; xmss n1000 rate2 meas</td><td>m3 pro measured leaf ms: 6.408 (n=21) to 11.297 (n=1,400); m3 pro measured recursion 2to1 ms: 11.22 (xmss1000) to 1<br><span class="muted">estimate: Not designed for L1 EVM smart contract verification; consensus clients verify natively in Rust/C++/Go in </span></td><td>n=21 leanXMSS (rate=2): 71.4 ms prove, 6.408 ms verify, 0.31 GiB RAM (Apple M3 Pro (11 cores, 18 GiB RAM, experimental prover)); n=100 leanXMSS (rate=2): 188.0 ms (11t) / 940.0 ms (1t), 6.859 ms verify, 0.717 G</td><td>Small batches (n=21..180 sigs) use only 0.31-1.09 GiB RAM and finish in 71-296 ms on M3 Pro, fitting mobile/laptop constraints. Large committee batches (n=1,000-1,400) need 3.</td></tr><tr><td><b>Binius64 (Irreducible)</b><br><span class="pill g">PQ Safe</span></td><td><code>64-bit / 128-bit binary tower fields (GF(2^1)..GF(2^64)..GF(2^128)); zero bit-packing embedding overhead</code><br><span class="muted">Word-level 64-bit binary tower constraints + M3 arithmetization + ring switching (DP23 / DP24)</span></td><td>Binary-field FRI / Brakedown-style small-field multilinear PCS with packed tower-field hashing</td><td class="n">xmss wots 16 validators bytes: 329841 (322.11 KiB constant across all AWS configs in binius64 hashsign bench); ecdsa or compact agg kib: 192</td><td>xmss 16 val mt ms: 135.34 (c8g.16xlarge mt) to 241.48 (c7i.16xlarge mt); 342.12 (c8g.8xlarge mt) to 790.28 (c7i.8xl<br><span class="muted">estimate: Impractical directly on EVM without precompiles (binary tower GF(2^64)/GF(2^128) multiplications lack nat</span></td><td>XMSS+WOTS (16 validators, tree height 13 = 8,192 sig capacity, Keccak-256): 627.53 ms prove + 337.79 ms witness gen (aarch64-mt c8g.16xlarge); 845.92 ms prove + 317.51 ms witness (x86-mt c7i.16xlarge); 5,553.5 </td><td>In the hashsign XMSS+Keccak benchmark, single-threaded proving takes 4.19s-42.15s and verification takes 1.03s-10.80s even on AWS Graviton4/Xeon servers; fast proving (&lt;1s) re</td></tr></tbody>
-      </table></div>
-    </section>
-
-    <section class="panel">
-      <span class="eyebrow">1B · Concrete Chain Walkthroughs</span>
-      <h2>Ethereum 64-Committee Slot vs. BNB Smart Chain (n=21, 0.45s Fermi Block)</h2>
-      <div class="grid-2">
+    <section class="band">
+      <div class="toolbar" style="margin-top:0">
         <div>
-          <h3>Ethereum (64 Committees, ~819–1,024 Aggs, 4s Deadline)</h3>
-          <div class="table-wrap"><table>
-            <thead><tr><th>Architecture</th><th>PQ</th><th class="n">Prove</th><th class="n">Verify</th><th class="n">Wire</th><th>Verdict</th></tr></thead>
-            <tbody><tr><td><b>Today BLS12-381 (Ref)</b></td><td><span class="pill r">Broken</span></td><td class="n">0.15 ms agg</td><td class="n">0.828 ms / agg</td><td class="n">817.7 KB/slot</td><td><span class="pill g">PASS (baseline)</span></td></tr><tr><td><b>Raw Falcon-512 (819 aggs, no ZK)</b></td><td><span class="pill g">PQ</span></td><td class="n">0 ms</td><td class="n">48.65 ms block / 761.96 ms aggs</td><td class="n">420.27 MB/slot gossip</td><td><span class="pill a">Fails gossip bandwidth (514x BLS)</span></td></tr><tr><td><b>Raw ML-DSA-44 (819 aggs, no ZK)</b></td><td><span class="pill g">PQ</span></td><td class="n">0 ms</td><td class="n">158.34 ms block / 2326.84 ms aggs</td><td class="n">1527.07 MB/slot gossip</td><td><span class="pill r">Fails gossip bandwidth (1,868x BLS)</span></td></tr><tr><td><b>Naive 819-Agg STARKs (leanVM)</b></td><td><span class="pill g">PQ</span></td><td class="n">592.2 ms / agg</td><td class="n">6,011 ms seq verify!</td><td class="n">308.31 MB/slot gossip</td><td><span class="pill r">FAILS BOTH (&gt;4s verify + 308 MB)</span></td></tr><tr><td><b>Subnet-Collapsed Tree: leanVM</b></td><td><span class="pill g">PQ</span></td><td class="n">1,840 ms (64 par + 6 merges)</td><td class="n">11.22 ms block root</td><td class="n">248.8 KB root (0.78 MB node)</td><td><span class="pill g">PASS (EF Lean Consensus)</span></td></tr><tr><td><b>Subnet-Collapsed Tree: Plonky3+WHIR</b></td><td><span class="pill g">PQ</span></td><td class="n">Fastest if using Poseidon2 signatures (&gt;1M-2M hashes/s CPU</td><td class="n">0.3 to 0.6 (Rust WHIR verifier) ms Rust (3M-5.6M EVM)</td><td class="n">0.16 to 0.36 (calc: 51.2-116.7 KB * 3.07 copies) MB node</td><td><span class="pill g">PASS (with WHIR; no BN254 wrap)</span></td></tr><tr><td><b>Subnet-Collapsed Tree: Cairo Stwo</b></td><td><span class="pill g">PQ</span></td><td class="n">&gt;600k Poseidon2-M31 hashes/s on M3 Pro (&gt;500k/s on 4-core </td><td class="n">~10 to 20 (recursive Poseidon2/M31 verification) ms</td><td class="n">0.16 to 0.63 (at 50-200 KiB) or ~3.01 (at 980 KiB) MB node</td><td><span class="pill g">PASS (mobile M31)</span></td></tr></tbody>
-          </table></div>
+          <span class="eyebrow">Interactive Slot Budget Simulator</span>
+          <h2>Ethereum Mainnet vs. BNB Smart Chain</h2>
         </div>
-        <div>
-          <h3>BNB Smart Chain (21 Active Validators, 0.45s Block)</h3>
-          <div class="table-wrap"><table>
-            <thead><tr><th>Scheme</th><th>PQ</th><th class="n">Wire</th><th class="n">E2E ms</th><th class="n">% Block</th><th class="n">Disk/Day</th></tr></thead>
-            <tbody><tr><td><b>Today BLS12-381 (Ref)</b></td><td><span class="pill r">Broken</span></td><td class="n">99 B</td><td class="n">0.77 ms</td><td class="n"><span class="pill r">0.17% of 450ms</span></td><td class="n">0.02 GB/day</td></tr><tr><td><b>Raw FN-DSA-512 (Falcon)</b></td><td><span class="pill g">PQ</span></td><td class="n">13.0 KB</td><td class="n">0.09 ms</td><td class="n"><span class="pill g">0.02% of 450ms</span></td><td class="n">2.56 GB/day</td></tr><tr><td><b>Raw ML-DSA-44</b></td><td><span class="pill g">PQ</span></td><td class="n">47.3 KB</td><td class="n">0.22 ms</td><td class="n"><span class="pill g">0.05% of 450ms</span></td><td class="n">9.29 GB/day</td></tr><tr><td><b>Lemur Multi-Sig</b></td><td><span class="pill g">PQ</span></td><td class="n">143.1 KB</td><td class="n">28.8 ms</td><td class="n"><span class="pill a">6.39% of 450ms</span></td><td class="n">28.1 GB/day</td></tr><tr><td><b>leanVM XMSS STARK (rate=2)</b></td><td><span class="pill g">PQ</span></td><td class="n">159.4 KB</td><td class="n">77.8 ms</td><td class="n"><span class="pill a">17.29% of 450ms</span></td><td class="n">31.3 GB/day</td></tr><tr><td><b>Plonky3 + WHIR Est.</b></td><td><span class="pill g">PQ</span></td><td class="n">51200 to 116736 (50-114 KiB WHIR floor)</td><td class="n">0.3 to 0.6 (plus ~tens to hundreds of ms proving)</td><td class="n"><span class="pill">Est.</span></td><td class="n">9.83 to 22.41</td></tr><tr><td><b>Binius64 Keccak XMSS</b></td><td><span class="pill g">PQ</span></td><td class="n">322.1 KB</td><td class="n">1,100.7 ms</td><td class="n"><span class="pill r">244.60% of 450ms</span></td><td class="n">63.3 GB/day</td></tr><tr><td><b>Classic PLONK (KZG)</b></td><td><span class="pill r">Broken</span></td><td class="n">Broken by Shor&#x27;s algorithm; 250k-350k EV</td><td class="n">—</td><td class="n"><span class="pill r">Broken</span></td><td class="n">—</td></tr></tbody>
-          </table></div>
+        <div id="sim-chain-btns" class="segmented">
+          <button type="button" class="active" data-sim="ethereum">Ethereum Mainnet (64 Committees · 4,000 ms)</button>
+          <button type="button" data-sim="bnb">BNB Smart Chain (21 Validators · 450 ms)</button>
         </div>
       </div>
-      <h3>Hash Inside STARK Circuits: Poseidon2 vs. Blake2s vs. Keccak-256</h3>
+      <div id="sim-body" style="margin-top:12px"></div>
+    </section>
+
+    <section class="band">
+      <span class="eyebrow">5-Prover Architecture Comparison</span>
+      <h2>Cairo Stwo vs. Plonky3+WHIR vs. leanVM vs. Binius64 vs. Classic PLONK</h2>
+      <div class="grid-5" style="margin-top:16px">
+        <div class="card card--accent-left">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
+            <h3 style="margin:0">Cairo Stwo</h3>
+            <span class="badge g">PQ Safe</span>
+          </div>
+          <div style="display:grid;gap:6px;font-size:0.8rem">
+            <div><span class="muted">Field:</span><br><b>Circle M31 (2³¹−1)</b></div>
+            <div><span class="muted">Proof Size:</span><br><b class="num">50–200 KiB compact</b></div>
+            <div><span class="muted">Verify:</span><br><b>10–20 ms · 6M–20M+ gas</b></div>
+            <div><span class="muted">Mobile Fit:</span><br>Strong (2.1 GiB RAM, NEON)</div>
+            <div style="padding-top:6px;border-top:1px solid var(--border)"><span class="muted">Best Role:</span> <b>Starknet &amp; Cairo Appchains</b></div>
+          </div>
+        </div>
+        <div class="card card--accent-left">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
+            <h3 style="margin:0">Plonky3 + WHIR</h3>
+            <span class="badge g">PQ Safe</span>
+          </div>
+          <div style="display:grid;gap:6px;font-size:0.8rem">
+            <div><span class="muted">Field:</span><br><b>BabyBear / KoalaBear</b></div>
+            <div><span class="muted">Proof Size:</span><br><b class="num">50–114 KiB (WHIR)</b></div>
+            <div><span class="muted">Verify:</span><br><b>0.3–0.6 ms · 3M–5.6M gas</b></div>
+            <div><span class="muted">Mobile Fit:</span><br>Strong for small circuits</div>
+            <div style="padding-top:6px;border-top:1px solid var(--border)"><span class="muted">Best Role:</span> <b>Modular zkVMs (Miden / SP1)</b></div>
+          </div>
+        </div>
+        <div class="card card--crimson">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
+            <h3 style="margin:0">Classic PLONK</h3>
+            <span class="badge r">Not PQ-Safe</span>
+          </div>
+          <div style="display:grid;gap:6px;font-size:0.8rem">
+            <div><span class="muted">Field:</span><br><b>BN254 / BLS12-381</b></div>
+            <div><span class="muted">Proof Size:</span><br><b class="num">0.4–1.5 KB</b></div>
+            <div><span class="muted">Verify:</span><br><b>5–15 ms · ~300k EVM gas</b></div>
+            <div><span class="muted">Mobile Fit:</span><br>Tiny circuits only</div>
+            <div style="padding-top:6px;border-top:1px solid var(--border)"><span class="muted">Best Role:</span> <b>Non-PQ (Shor-broken KZG)</b></div>
+          </div>
+        </div>
+        <div class="card card--accent-left">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
+            <h3 style="margin:0">leanVM</h3>
+            <span class="badge g">PQ Safe</span>
+          </div>
+          <div style="display:grid;gap:6px;font-size:0.8rem">
+            <div><span class="muted">Field:</span><br><b>GF(2¹²⁸) + Keccak GKR</b></div>
+            <div><span class="muted">Proof Size:</span><br><b class="num">159–249 KiB (M3 Pro)</b></div>
+            <div><span class="muted">Verify:</span><br><b>6.4–11.3 ms Rust native</b></div>
+            <div><span class="muted">Mobile Fit:</span><br>0.31 GiB (n=21) · 3.8+ GiB (n=1k)</div>
+            <div style="padding-top:6px;border-top:1px solid var(--border)"><span class="muted">Best Role:</span> <b>Lean Ethereum L1 Slots</b></div>
+          </div>
+        </div>
+        <div class="card card--accent-left">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
+            <h3 style="margin:0">Binius64</h3>
+            <span class="badge g">PQ Safe</span>
+          </div>
+          <div style="display:grid;gap:6px;font-size:0.8rem">
+            <div><span class="muted">Field:</span><br><b>Binary Tower GF(2ᵏ)</b></div>
+            <div><span class="muted">Proof Size:</span><br><b class="num">322.1 KiB (16 XMSS)</b></div>
+            <div><span class="muted">Verify:</span><br><b>135.3 ms MT (64-vCPU)</b></div>
+            <div><span class="muted">Mobile Fit:</span><br>Low (4–42s 1t server)</div>
+            <div style="padding-top:6px;border-top:1px solid var(--border)"><span class="muted">Best Role:</span> <b>Server Keccak zkVMs</b></div>
+          </div>
+        </div></div>
+
+      <h3 style="margin-top:28px">In-Circuit Hash Tradeoffs: Poseidon2 vs. Blake2s vs. Keccak-256</h3>
       <div class="table-wrap"><table>
-        <thead><tr><th>Hash Primitive</th><th>Standard Status</th><th class="n">Prime-Field Constraints</th><th>STARK Prover Throughput</th><th>Security Margin &amp; Algebraic Risk</th></tr></thead>
-        <tbody><tr><td><b>Poseidon2</b></td><td>Not NIST-standardized (no FIPS standard).</td><td class="n">~300-400 AIR constraints per permutation over M31/BabyBear (~200-350 gates over BN254)</td><td>Fastest in-circuit by ~50x-100x over bitwise hashes: &gt;500k-600k Poseidon2-M31 hashes/s in Stwo (4-core i7 / 12-core M3 Pro); &gt;1M-2M hashes/s in Plonky3 BabyBear/M31 (Apple Silicon / multi-core CPU) and ~1M hashes/s on RTX 4090.</td><td>Relies on young algebraic assumptions (low-degree power S-boxes x^alpha + MDS matrices). Subject to Ethereum Foundation&#x27;s multi-year Poseidon Cryptanalysis Initiative; algebraic attacks (Groebner basis subspace trails, resultant polynomial solving, round-skipping, Graeffe root-finding) narrowed perceived safety margins on reduced-round/CICO instances. Binary-field adaptations (Poseidonb/Poseidon2b for Binius) also face specialized binary-tower algebraic scrutiny.</td></tr><tr><td><b>Blake2s</b></td><td>IETF RFC 7693 (widely standardized, though not a NIST FIPS hash; derived from SHA-3 finalist BLAKE).</td><td class="n">Thousands of constraints per compression block in M31/BabyBear (requires 32-bit modular addition &amp; XOR lookup tables); native in Binius64.</td><td>Used primarily OUT-OF-CIRCUIT in Stwo (--channel_hash blake2s / blake2s_m31) for ultra-fast native CPU Merkle/transcript hashing; IN-CIRCUIT proving (Stwo Blake2s AIR) is ~10x-30x slower per hash than Poseidon2 over M31.</td><td>Conservative ARX (Add-Rotate-XOR) ChaCha-derived design with 10 rounds (Blake2s); decades of ARX cryptanalysis with no practical algebraic weaknesses. Note: EVM only has EIP-152 Blake2b precompile, NOT Blake2s.</td></tr><tr><td><b>Keccak-256</b></td><td>Standardized in NIST FIPS 202 (SHA-3 family; Ethereum Keccak-256 uses original 0x01 padding vs FIPS 202 0x06).</td><td class="n">~30,000+ constraints per Keccak-f[1600] permutation in 31-bit prime fields (M31/BabyBear) and ~150k-300k+ gates in BN254 PLONK; BUT near-zero bitwise overhead in GF(2^128)/GF(2^64) binary fields (leanVM Hashcaster 2 GKR / Binius64).</td><td>Slow in prime-field STARKs without GKR: Plonky3 FRI proves 1,365 Keccak-f perms in 261-265 ms MT on AWS c7i/c8g (~5.1k perms/s). By contrast, leanVM (GF(2^128) + Hashcaster 2 GKR) reaches 869,028 Keccak perms/s on Apple M4 Max (1,206.6 ms for 1,048,576 perms) — closing the gap with Poseidon2.</td><td>Decades of public cryptanalysis since SHA-3 competition; immune to algebraic S-box/Groebner attacks targeting Poseidon2, strong quantum preimage/collision bounds.</td></tr><tr><td><b>SHA-256</b></td><td>NIST FIPS 180-4 (mandatory federal/compliance standard).</td><td class="n">Tens of thousands (~25,000-35,000+ constraints/block in PLONK/M31/BabyBear due to 32-bit carry-propagating modular additions and bitwise Ch/Maj/Sigma).</td><td>Slowest in prime-field STARKs: PSE SHA-256 micro-circuit takes 12.0 s prove / 184 ms verify / 1.72 MB in Plonky3 vs 1.8-11.0 s in Binius64 (which still benefits from 64-bit binary words).</td><td>Battle-tested ARX/Merkle-Damgard primitive with 25+ years of scrutiny; hardware-accelerated (SHA-NI / ARMv8 Crypto) outside circuits.</td></tr></tbody>
+        <thead><tr><th>Primitive</th><th>NIST Status</th><th class="n">Constraints / Hash</th><th>Prover Throughput</th><th>Algebraic / Security Notes</th></tr></thead>
+        <tbody><tr><td><b>Poseidon2</b></td><td>Not NIST-standardized</td><td class="n">~300-400 AIR constraints per permutation over…</td><td>Fastest in-circuit by ~50x-100x over bitwise hashes: &gt;500k-600k…</td><td class="muted">Relies on young algebraic assumptions</td></tr><tr><td><b>Blake2s</b></td><td>IETF RFC 7693</td><td class="n">Thousands of constraints per compression block…</td><td>Used primarily OUT-OF-CIRCUIT in Stwo</td><td class="muted">Conservative ARX</td></tr><tr><td><b>Keccak-256</b></td><td>Standardized in NIST FIPS 202</td><td class="n">~30,000+ constraints per Keccak-f[1600] permutation in…</td><td>Slow in prime-field STARKs without GKR: Plonky3 FRI…</td><td class="muted">Decades of public cryptanalysis since SHA-3 competition; immune to algebraic S-box/Groebner…</td></tr><tr><td><b>SHA-256</b></td><td>NIST FIPS 180-4</td><td class="n">Tens of thousands</td><td>Slowest in prime-field STARKs: PSE SHA-256 micro-circuit takes…</td><td class="muted">Battle-tested ARX/Merkle-Damgard primitive with 25+ years of scrutiny; hardware-accelerated</td></tr></tbody>
       </table></div>
     </section>
 
-    <section class="panel">
-      <span class="eyebrow">1C · Where ZK Proofs &amp; TEEs Fit in Consensus Aggregation</span>
-      <h2>Interactive Placement Explorer: Raw PQ vs. Multi-TEE (2-of-3) vs. Recursive STARK vs. Two-Speed ZK+TEE Hybrid</h2>
-      <div id="arch-chain-btns" class="tab-group" style="margin:10px 0 14px"><button class="tab active" data-aid="ethereum">Ethereum Mainnet</button><button class="tab" data-aid="sui">Fast BFT L1 (Sui Checkpoints)</button><button class="tab" data-aid="filecoin_f3">Mid-Scale Finality (Filecoin F3)</button></div>
-      <div id="arch-chain-detail"></div>
+    <section class="band">
+      <div class="toolbar" style="margin-top:0">
+        <div>
+          <span class="eyebrow">ZK / TEE / Hybrid Placement Explorer</span>
+          <h2>Raw PQ vs. Multi-TEE (2-of-3) vs. Recursive STARK vs. Two-Speed Hybrid</h2>
+        </div>
+        <div id="arch-chain-btns" class="tab-group"><button class="tab active" data-aid="ethereum">Ethereum Mainnet</button><button class="tab" data-aid="sui">Fast BFT L1 (Sui Checkpoints)</button><button class="tab" data-aid="filecoin_f3">Mid-Scale Finality (Filecoin F3)</button></div>
+      </div>
+      <div id="arch-chain-detail" style="margin-top:10px"></div>
     </section>
     
   </main>
   <footer class="site-footer">
-    PQ-Ready Research Observatory · Empirical benchmarks on Apple M3 Pro (11 cores / 18 GiB) + verified NIST FIPS 204/205/206 &amp; Top-100 protocol audits · Stateless static build
+    PQ-Ready Research Observatory · Measured on Apple M3 Pro (11 cores / 18 GiB) · Verified NIST FIPS 204/205/206 &amp; Top-100 Protocol Audits · <a href="playbook.html#open-data">Open JSON Data</a>
   </footer>
   <script src="data/stark_zk_data.js"></script>
   <script src="assets/app.js"></script>

@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script>(function(){var t=localStorage.getItem('pq-theme')||'light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;})();</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Overview &amp; Current PQ State — PQ-Ready Research Observatory</title>
+  <title>PQ-Ready Observatory — PQ-Ready Research Observatory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body data-page="home">
@@ -14,79 +15,101 @@
     <div class="nav-inner">
       <a class="brand" href="index.html">
         <span class="brand-mark">PQ</span>
-        <span>PQ-Ready Observatory</span>
+        <span class="brand-name">PQ-Ready Observatory</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a class="active" href="index.html">Overview</a>
-        <a class="" href="stark-zk.html">STARKs &amp; ZK/TEE</a>
-        <a class="" href="signatures.html">PQ Signatures</a>
+        <a class="active" href="index.html">Observatory</a>
+        <a class="" href="readiness.html">Top-100 Index</a>
+        <a class="" href="stark-zk.html">STARK &amp; ZK Lab</a>
+        <a class="" href="signatures.html">40 Signatures</a>
         <a class="" href="chains-impact.html">Chain Impact</a>
-        <a class="" href="readiness.html">Top-100 Readiness</a>
-        <a class="" href="playbook.html">What To Do</a>
+        <a class="" href="playbook.html">Playbook</a>
       </nav>
-      <button id="theme-toggle" class="theme-btn" type="button">◐ Dark Observatory</button>
+      <button id="theme-toggle" class="theme-btn" type="button">◐ Deep Ink</button>
     </div>
   </header>
   <main class="container">
     
-    <section class="hero blueprint-bg">
-      <span class="eyebrow">Post-Quantum Blockchain Research Observatory · Apple M3 Pro Benchmarks + 100-Chain Audit</span>
-      <h1>The State of Post-Quantum Crypto Readiness Across Chains, Signatures &amp; STARK Aggregation</h1>
-      <p class="lead">Can zero-knowledge STARK proofs make PQ consensus faster? What happens to EVM gas, Solana packets, TON cells, Cairo steps, Bitcoin blocks, and L2 blob fees when 65-byte signatures become 1.5–8 KB? And which of the <b>top 100 L1s &amp; L2s</b> are actually ready? Every number on this site comes directly from verified M3 Pro Rust benchmarks and primary protocol audits.</p>
-      <div class="kpi-grid">
-        <div class="kpi cobalt"><small>Chains Audited</small><b>100 Protocols</b><span>50 Layer-1s + 50 L2s/Rollups/Appchains (incl. Starknet &amp; Paradex)</span></div>
-        <div class="kpi emerald"><small>PQ Schemes Catalogued</small><b>40 Schemes</b><span>Across all 6 mathematical families (10 measured on M3 Pro)</span></div>
-        <div class="kpi crimson"><small>L2 Gravity Drag</small><b>36.38 → 16.78</b><span>Avg L2 drops -19.6 pts under ETH/BTC L1 inheritance; jumps to 33.82 on PQ L1</span></div>
-        <div class="kpi amber"><small>ETH 64-Committee STARK</small><b>1,840 ms / 11.22 ms</b><span>Tree-merged leanVM beats naive 819-agg STARKs (6,011 ms seq verify!)</span></div>
-      </div>
-    </section>
-
-    <section class="panel">
-      <span class="eyebrow">Four Core Findings at a Glance</span>
-      <h2>State, Action, Domino Impact &amp; Deep-Dive Modules</h2>
-      <div class="grid-4" style="margin-top:12px">
-        <a class="card-link" href="stark-zk.html">
-          <div class="tag-top">01 · Aggregation Verdict</div>
-          <h3>STARKs, Plonkish vs Cairo &amp; ZK/TEE Hybrids</h3>
-          <p>Why Classic PLONK (KZG) fails PQ, why 819 independent aggregator STARKs fail Ethereum's 4s slot, why a <b>64-leaf + 2→1 tree</b> passes (0.78 MB gossip), and why STARKs hurt BNB at n=21.</p>
-        </a>
-        <a class="card-link" href="signatures.html">
-          <div class="tag-top">02 · Signature Encyclopedia</div>
-          <h3>40 PQ Signatures Across 6 Families</h3>
-          <p>NIST ML-DSA, FN-DSA, SLH-DSA, Lemur, leanXMSS, MAYO, SQIsign &amp; MPC-in-the-Head — why tiny-sig schemes still hit PK/latency/assumption walls, and HAWK's July 2026 withdrawal.</p>
-        </a>
-        <a class="card-link" href="chains-impact.html">
-          <div class="tag-top">03 · Resource Domino Effects</div>
-          <h3>17 Heterogeneous Chains × Native Resources</h3>
-          <p>Exact native units (Ethereum EIP-7623/blobs, Solana 1,232→4,096 B MTU, TON 1,023-bit BoC cells, Bitcoin WU, Cairo steps) + normalized 4-axis cross-chain comparisons.</p>
-        </a>
-        <a class="card-link" href="readiness.html">
-          <div class="tag-top">04 · Top-100 Readiness Index</div>
-          <h3>50 L1s + 50 L2s (incl. Starknet &amp; Paradex)</h3>
-          <p>Standalone vs. Effective scores factoring L1 KZG/BLS inheritance, plus layer-by-layer proof that STARK-curve <b>Pedersen EC</b> still persists in Starknet/Madara tries &amp; SDKs.</p>
-        </a>
-      </div>
-      <div class="callout emerald" style="margin-top:16px"><b>What people &amp; protocol teams can do today:</b> Switch to <b>what-to-do checklists</b> on <a href="playbook.html">What To Do → Action Playbook</a> tailored to Holders, L1 Core Devs, L2 Rollup Teams, and Wallet/SDK maintainers.</div>
-    </section>
-
-    <section class="panel">
-      <div class="controls">
+    <section class="band band--first masthead">
+      <div class="masthead-grid">
         <div>
-          <span class="eyebrow">Live Readiness Snapshot</span>
-          <h2 style="margin-bottom:2px">Search Any of the 100 Audited Chains</h2>
+          <span class="eyebrow">Post-Quantum Blockchain Research Observatory · Apple M3 Pro + 100-Chain Audit</span>
+          <h1>Post-Quantum Readiness Across <em class="serif-ital">Chains, Signatures</em> &amp; STARK Aggregation</h1>
+          <p class="lead">Empirical Apple M3 Pro Rust benchmarks paired with a deterministic 100-protocol audit show why kilobyte signature wire size — not CPU verify speed — dominates blockchain migration, and when recursive STARK trees flip consensus economics.</p>
+          <div class="cta-row">
+            <a class="btn btn--primary" href="readiness.html">Explore Top-100 Leaderboard →</a>
+            <a class="btn" href="playbook.html">View Action Playbook</a>
+          </div>
         </div>
-        <input id="home-chain-q" class="input" type="search" placeholder="Filter chain (e.g. Starknet, Paradex, Ethereum, Solana, QRL)...">
+        <div class="card">
+          <svg id="spectrum-svg" viewBox="0 0 500 250" aria-label="Distribution of Effective PQ Readiness scores across 100 chains">
+      <text x="0" y="13" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">EFFECTIVE PQ READINESS DISTRIBUTION (N = 100 CHAINS)</text>
+      <g class="spec-bar" data-idx="0" style="cursor:pointer"><rect x="62" y="24" width="310" height="24" rx="3" fill="var(--surface-2)" stroke="var(--border)"/><rect x="62" y="24" width="17.2" height="24" rx="3" fill="var(--emerald)" opacity="0.88"/><text x="54" y="40" text-anchor="end" font-family="var(--font-mono)" font-size="11" fill="var(--ink)">80–100</text><text x="87.2" y="40" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">2 (2 L1 · 0 L2)</text></g><g class="spec-bar" data-idx="1" style="cursor:pointer"><rect x="62" y="62" width="310" height="24" rx="3" fill="var(--surface-2)" stroke="var(--border)"/><rect x="62" y="62" width="34.4" height="24" rx="3" fill="var(--emerald)" opacity="0.88"/><text x="54" y="78" text-anchor="end" font-family="var(--font-mono)" font-size="11" fill="var(--ink)">60–79</text><text x="104.4" y="78" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">4 (4 L1 · 0 L2)</text></g><g class="spec-bar" data-idx="2" style="cursor:pointer"><rect x="62" y="100" width="310" height="24" rx="3" fill="var(--surface-2)" stroke="var(--border)"/><rect x="62" y="100" width="206.7" height="24" rx="3" fill="var(--amber)" opacity="0.88"/><text x="54" y="116" text-anchor="end" font-family="var(--font-mono)" font-size="11" fill="var(--ink)">40–59</text><text x="276.7" y="116" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">24 (23 L1 · 1 L2)</text></g><g class="spec-bar" data-idx="3" style="cursor:pointer"><rect x="62" y="138" width="310" height="24" rx="3" fill="var(--surface-2)" stroke="var(--border)"/><rect x="62" y="138" width="292.8" height="24" rx="3" fill="var(--crimson)" opacity="0.88"/><text x="54" y="154" text-anchor="end" font-family="var(--font-mono)" font-size="11" fill="var(--ink)">20–39</text><text x="362.8" y="154" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">34 (21 L1 · 13 L2)</text></g><g class="spec-bar" data-idx="4" style="cursor:pointer"><rect x="62" y="176" width="310" height="24" rx="3" fill="var(--surface-2)" stroke="var(--border)"/><rect x="62" y="176" width="310.0" height="24" rx="3" fill="var(--crimson)" opacity="0.88"/><text x="54" y="192" text-anchor="end" font-family="var(--font-mono)" font-size="11" fill="var(--ink)">0–19</text><text x="380.0" y="192" font-family="var(--font-mono)" font-size="11" font-weight="600" fill="var(--ink)">36 (0 L1 · 36 L2)</text></g>
+      <text x="62" y="244" font-family="var(--font-mono)" font-size="10" fill="var(--muted)">Hover or click any score tier to inspect representative chains</text>
+    </svg>
+          <div id="spectrum-note" class="muted" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:0.8rem"></div>
+        </div>
       </div>
+
+      <div class="stat-strip">
+        <div class="stat-cell">
+          <span class="stat-cell__label">Protocols Audited</span>
+          <span class="stat-cell__val">100</span>
+          <span class="stat-cell__sub">50 Layer-1s + 50 L2s &amp; Rollups</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-cell__label">Signature Schemes</span>
+          <span class="stat-cell__val">40</span>
+          <span class="stat-cell__sub">6 math families · 10 M3 Pro measured</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-cell__label">L1 Avg vs L2 Effective</span>
+          <span class="stat-cell__val">45.78 / 16.78</span>
+          <span class="stat-cell__sub">L2 standalone 36.38 (-19.6 L1 drag)</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-cell__label">ETH 64-Tree Prove</span>
+          <span class="stat-cell__val">1,840 ms</span>
+          <span class="stat-cell__sub">11.22 ms root verify · 0.78 MB gossip</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="toolbar" style="margin-top:0">
+        <div>
+          <span class="eyebrow">Four Core Research Pillars</span>
+          <h2>Interactive Synthesis</h2>
+        </div>
+        <div id="pillar-tabs" class="tab-group">
+          <button class="tab active" data-pid="state">1. Current State</button>
+          <button class="tab" data-pid="crossover">2. STARK Aggregation Crossover</button>
+          <button class="tab" data-pid="domino">3. Chain Resource Domino</button>
+          <button class="tab" data-pid="action">4. What You Can Do Now</button>
+        </div>
+      </div>
+      <div id="pillar-body" style="margin-top:16px"></div>
+    </section>
+
+    <section class="band">
+      <div class="toolbar" style="margin-top:0">
+        <div>
+          <span class="eyebrow">Live Readiness Preview</span>
+          <h2>Top-10 Leaderboard &amp; Quick Search</h2>
+        </div>
+        <input id="home-chain-q" class="input" type="search" placeholder="Filter 100 chains (e.g. Ethereum, Starknet, QRL, Solana)...">
+      </div>
+      <div id="home-chain-count" class="muted" style="margin-bottom:8px"></div>
       <div class="table-wrap"><table>
-        <thead><tr><th class="n">Rank</th><th>Chain &amp; Category</th><th class="n">Effective</th><th class="n">Standalone</th><th class="n">What-If PQ L1</th><th>L1 Inheritance &amp; Roadmap</th></tr></thead>
+        <thead><tr><th class="n">#</th><th>Chain</th><th>Layer</th><th class="n">Effective Score</th><th class="n">Standalone</th><th class="n">What-If PQ L1</th><th>Inheritance &amp; Roadmap</th></tr></thead>
         <tbody id="home-chain-result"></tbody>
       </table></div>
-      <p class="muted">Showing top matches out of 100 chains. Open the full searchable/sortable database on <a href="readiness.html">Top-100 Readiness →</a>.</p>
+      <p class="muted" style="margin-top:10px">Open all 100 audited protocols with 7-dimension breakdowns and CSV/Markdown exports on <a href="readiness.html">Top-100 Index →</a></p>
     </section>
     
   </main>
   <footer class="site-footer">
-    PQ-Ready Research Observatory · Empirical benchmarks on Apple M3 Pro (11 cores / 18 GiB) + verified NIST FIPS 204/205/206 &amp; Top-100 protocol audits · Stateless static build
+    PQ-Ready Research Observatory · Measured on Apple M3 Pro (11 cores / 18 GiB) · Verified NIST FIPS 204/205/206 &amp; Top-100 Protocol Audits · <a href="playbook.html#open-data">Open JSON Data</a>
   </footer>
   <script src="data/home_data.js"></script>
   <script src="assets/app.js"></script>

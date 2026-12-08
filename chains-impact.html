@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <script>(function(){var t=localStorage.getItem('pq-theme')||'light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;})();</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>17-Chain Resource Domino &amp; Consensus Impact — PQ-Ready Research Observatory</title>
+  <title>17-Chain Resource Workbench — PQ-Ready Research Observatory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body data-page="chains-impact">
@@ -14,126 +15,50 @@
     <div class="nav-inner">
       <a class="brand" href="index.html">
         <span class="brand-mark">PQ</span>
-        <span>PQ-Ready Observatory</span>
+        <span class="brand-name">PQ-Ready Observatory</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        <a class="" href="index.html">Overview</a>
-        <a class="" href="stark-zk.html">STARKs &amp; ZK/TEE</a>
-        <a class="" href="signatures.html">PQ Signatures</a>
+        <a class="" href="index.html">Observatory</a>
+        <a class="" href="readiness.html">Top-100 Index</a>
+        <a class="" href="stark-zk.html">STARK &amp; ZK Lab</a>
+        <a class="" href="signatures.html">40 Signatures</a>
         <a class="active" href="chains-impact.html">Chain Impact</a>
-        <a class="" href="readiness.html">Top-100 Readiness</a>
-        <a class="" href="playbook.html">What To Do</a>
+        <a class="" href="playbook.html">Playbook</a>
       </nav>
-      <button id="theme-toggle" class="theme-btn" type="button">◐ Dark Observatory</button>
+      <button id="theme-toggle" class="theme-btn" type="button">◐ Deep Ink</button>
     </div>
   </header>
   <main class="container">
     
-    <section class="hero blueprint-bg">
-      <span class="eyebrow">Module 03 · Cross-Chain Native Resource Domino &amp; Consensus Impact</span>
-      <h1>How PQ Signatures Domino Through 17 Chains' Native Resources &amp; Network Budgets</h1>
-      <p class="lead">Replacing 65-byte ECDSA/BLS with kilobyte-scale PQ keys and signatures hits every VM's unique bottleneck: EVM gas &amp; EIP-7623 calldata, Solana CUs &amp; 1,232→4,096 B UDP MTU, Cairo L2 steps, Bitcoin WU, TON 1,023-bit BoC cells, L1 EIP-4844 blob fees, and Cosmos 10 gas/byte.</p>
+    <section class="band band--first">
+      <span class="eyebrow">Module 04 · 17 Heterogeneous Chains × 10 Consensus Networks</span>
+      <h1>Native Resource <em class="serif-ital">Domino Workbench</em></h1>
+      <p class="lead">Switching from 65-byte ECDSA/BLS to kilobyte PQ keys propagates through every layer's native meter: EVM gas, Solana UDP MTUs, TON BoC cells, Cairo steps, Bitcoin weight units, and L1 blob DA.</p>
     </section>
 
-    <section class="panel">
-      <span class="eyebrow">3A · End-to-End Failure Cascade</span>
-      <h2>Six-Stage Propagation: Wallet → Wire/Packet → VM Gas/CU/Steps → L1 Blob DA → Slot Gossip → Archival Storage</h2>
-      <div class="svg-frame"><svg viewBox="0 0 920 218" aria-label="Six-stage post-quantum signature domino cascade">
-      <defs>
-        <marker id="darw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--cobalt)"/>
-        </marker>
-      </defs>
-      <g transform="translate(8,20)">
-        <rect width="136" height="170" rx="9" fill="var(--cobalt-soft)" stroke="var(--cobalt)"/>
-        <text x="68" y="22" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--cobalt)">1. Wallet / Signer</text>
-        <text x="10" y="46" font-size="10.3" fill="var(--ink)">65B ECDSA / 96B Ed</text>
-        <text x="10" y="64" font-size="10.3" font-weight="600" fill="var(--crimson)">-> 1.56 KB Falcon</text>
-        <text x="10" y="80" font-size="10.3" font-weight="600" fill="var(--crimson)">-> 3.73 KB ML-DSA44</text>
-        <text x="10" y="96" font-size="10.3" font-weight="600" fill="var(--crimson)">-> 7.89 KB SLH-DSA</text>
-        <text x="10" y="122" font-size="9.8" fill="var(--muted)">XMSS state / HW RAM</text>
-        <text x="10" y="156" font-size="10.2" font-weight="600" fill="var(--ink)">+10x to +121x size</text>
-      </g>
-      <line x1="146" y1="105" x2="159" y2="105" stroke="var(--cobalt)" stroke-width="2" marker-end="url(#darw)"/>
-      <g transform="translate(162,20)">
-        <rect width="142" height="170" rx="9" fill="var(--surface)" stroke="var(--line-strong)"/>
-        <text x="71" y="22" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--ink)">2. Wire &amp; Packet</text>
-        <text x="10" y="46" font-size="10.3" fill="var(--amber)">Solana: 1,232B MTU</text>
-        <text x="10" y="62" font-size="9.8" fill="var(--muted)">Needs 4,096B Tx v1</text>
-        <text x="10" y="84" font-size="10.3" fill="var(--amber)">TON: 1,023-bit BoC</text>
-        <text x="10" y="100" font-size="9.8" fill="var(--muted)">1 -> 13..63 cells/tx</text>
-        <text x="10" y="122" font-size="10.3" fill="var(--amber)">Bitcoin: 4M WU</text>
-        <text x="10" y="138" font-size="9.8" fill="var(--muted)">13.2 -> 0.8..3.3 TPS</text>
-        <text x="10" y="156" font-size="10.2" font-weight="600" fill="var(--crimson)">Hard MTU / Cell Cliff</text>
-      </g>
-      <line x1="306" y1="105" x2="319" y2="105" stroke="var(--cobalt)" stroke-width="2" marker-end="url(#darw)"/>
-      <g transform="translate(322,20)">
-        <rect width="142" height="170" rx="9" fill="var(--surface)" stroke="var(--line-strong)"/>
-        <text x="71" y="22" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--ink)">3. VM Metering</text>
-        <text x="10" y="46" font-size="10.3" fill="var(--ink)">ETH Solidity: 1.4M gas</text>
-        <text x="10" y="62" font-size="10.3" fill="var(--emerald)">EIP-8051/52: 2k-4.5k</text>
-        <text x="10" y="84" font-size="10.3" fill="var(--ink)">Solana SBF: 140k CU</text>
-        <text x="10" y="102" font-size="10.3" fill="var(--ink)">Cairo: 9.5M L2 gas</text>
-        <text x="10" y="120" font-size="10.3" fill="var(--ink)">Cosmos: 10 gas/byte</text>
-        <text x="10" y="138" font-size="10.3" fill="var(--ink)">Algorand: 1,700 ops</text>
-        <text x="10" y="156" font-size="10.2" font-weight="600" fill="var(--amber)">Bytes dwarf compute</text>
-      </g>
-      <line x1="466" y1="105" x2="479" y2="105" stroke="var(--cobalt)" stroke-width="2" marker-end="url(#darw)"/>
-      <g transform="translate(482,20)">
-        <rect width="140" height="170" rx="9" fill="var(--surface)" stroke="var(--line-strong)"/>
-        <text x="70" y="22" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--ink)">4. L1 Blob DA</text>
-        <text x="10" y="46" font-size="10.3" fill="var(--ink)">Arb / OP / Base:</text>
-        <text x="10" y="64" font-size="9.8" fill="var(--muted)">PQ sigs are random</text>
-        <text x="10" y="80" font-size="9.8" fill="var(--muted)">&amp; incompressible!</text>
-        <text x="10" y="102" font-size="10.3" font-weight="600" fill="var(--crimson)">+10.2x..+121x DA</text>
-        <text x="10" y="122" font-size="10" fill="var(--ink)">9-blob Pectra ceiling</text>
-        <text x="10" y="138" font-size="10" fill="var(--ink)">saturates @ ~25 TPS</text>
-        <text x="10" y="156" font-size="10.2" font-weight="600" fill="var(--emerald)">Starknet: state diffs</text>
-      </g>
-      <line x1="624" y1="105" x2="637" y2="105" stroke="var(--cobalt)" stroke-width="2" marker-end="url(#darw)"/>
-      <g transform="translate(640,20)">
-        <rect width="136" height="170" rx="9" fill="var(--surface)" stroke="var(--line-strong)"/>
-        <text x="68" y="22" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--ink)">5. Gossip &amp; Slot</text>
-        <text x="10" y="46" font-size="10.3" fill="var(--ink)">ETH 64 committees:</text>
-        <text x="10" y="62" font-size="10" fill="var(--crimson)">Raw PQ: 420–1527 MB</text>
-        <text x="10" y="80" font-size="10" fill="var(--emerald)">STARK tree: 0.78 MB</text>
-        <text x="10" y="102" font-size="10.3" fill="var(--ink)">BNB 0.45s block:</text>
-        <text x="10" y="118" font-size="10" fill="var(--emerald)">Raw Falcon: 0.02%</text>
-        <text x="10" y="134" font-size="10" fill="var(--crimson)">STARK: 17.3%-244%</text>
-        <text x="10" y="156" font-size="10.2" font-weight="600" fill="var(--teal)">Split at N ~ 300</text>
-      </g>
-      <line x1="778" y1="105" x2="791" y2="105" stroke="var(--cobalt)" stroke-width="2" marker-end="url(#darw)"/>
-      <g transform="translate(794,20)">
-        <rect width="118" height="170" rx="9" fill="var(--amber-soft)" stroke="var(--amber)"/>
-        <text x="59" y="22" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--amber)">6. Disk &amp; Light</text>
-        <text x="8" y="46" font-size="10" fill="var(--ink)">Sui raw PQ:</text>
-        <text x="8" y="60" font-size="10.3" font-weight="600" fill="var(--crimson)">6.9–25 TB/yr</text>
-        <text x="8" y="82" font-size="10" fill="var(--ink)">BNB raw Falcon:</text>
-        <text x="8" y="96" font-size="10" fill="var(--ink)">0.93 TB/yr certs</text>
-        <text x="8" y="118" font-size="10" fill="var(--ink)">Light clients:</text>
-        <text x="8" y="132" font-size="10" fill="var(--emerald)">STARK/StateProof</text>
-        <text x="8" y="146" font-size="10" fill="var(--emerald)">verifies &lt;12 ms</text>
-      </g>
-    </svg></div>
-    </section>
-
-    <section class="panel">
-      <span class="eyebrow">3B · 17-Chain Heterogeneous Native Resource Explorer</span>
-      <h2>Select Any Chain for Native Metering + Normalized 4-Axis Domino Impact</h2>
-      <div id="res-chain-btns" class="tab-group" style="margin:10px 0 14px"><button class="tab active" data-cid="ethereum_l1">Ethereum L1</button><button class="tab" data-cid="solana">Solana</button><button class="tab" data-cid="starknet">Starknet</button><button class="tab" data-cid="paradex">Paradex (Madara)</button><button class="tab" data-cid="bitcoin">Bitcoin</button><button class="tab" data-cid="sui">Sui</button><button class="tab" data-cid="aptos">Aptos</button><button class="tab" data-cid="bnb_smart_chain">BNB Smart Chain</button><button class="tab" data-cid="ton">TON</button><button class="tab" data-cid="filecoin">Filecoin</button><button class="tab" data-cid="arbitrum_one">Arbitrum One</button><button class="tab" data-cid="op_mainnet">OP Mainnet</button><button class="tab" data-cid="base">Base</button><button class="tab" data-cid="cosmos_hub">Cosmos Hub</button><button class="tab" data-cid="celestia">Celestia</button><button class="tab" data-cid="algorand">Algorand</button><button class="tab" data-cid="near">NEAR</button></div>
+    <section class="band">
+      <span class="eyebrow">Interactive 17-Chain Resource Workbench</span>
+      <h2>Select a Chain for Native Metering &amp; 4-Axis Impact</h2>
+      <div id="res-chain-btns" class="tab-group" style="margin:12px 0 18px"><button class="tab active" data-cid="ethereum_l1">Ethereum</button><button class="tab" data-cid="solana">Solana</button><button class="tab" data-cid="starknet">Starknet</button><button class="tab" data-cid="paradex">Paradex</button><button class="tab" data-cid="bitcoin">Bitcoin</button><button class="tab" data-cid="sui">Sui</button><button class="tab" data-cid="aptos">Aptos</button><button class="tab" data-cid="bnb_smart_chain">BNB</button><button class="tab" data-cid="ton">TON</button><button class="tab" data-cid="filecoin">Filecoin</button><button class="tab" data-cid="arbitrum_one">Arbitrum One</button><button class="tab" data-cid="op_mainnet">OP Mainnet</button><button class="tab" data-cid="base">Base</button><button class="tab" data-cid="cosmos_hub">Cosmos Hub</button><button class="tab" data-cid="celestia">Celestia</button><button class="tab" data-cid="algorand">Algorand</button><button class="tab" data-cid="near">NEAR</button></div>
       <div id="res-chain-detail"></div>
     </section>
 
-    <section class="panel">
-      <span class="eyebrow">3C · 10-Chain Consensus Bandwidth, Storage &amp; Finality Explorer</span>
-      <h2>Validator Certificate Sizes, TB/yr Archival Growth &amp; Slot Schedule Fit (<code>network_implications.json</code>)</h2>
-      <div id="net-chain-btns" class="tab-group" style="margin:10px 0 14px"><button class="tab active" data-nid="ethereum">Ethereum (26,414)</button><button class="tab" data-nid="bnb">BNB Smart Chain (21)</button><button class="tab" data-nid="aptos">Aptos (84)</button><button class="tab" data-nid="sui">Sui (126)</button><button class="tab" data-nid="filecoin_f3">Filecoin F3 (851)</button><button class="tab" data-nid="celo">Celo L1 (pre-2025) (110)</button><button class="tab" data-nid="cosmoshub">Cosmos Hub (180)</button><button class="tab" data-nid="celestia">Celestia (95)</button><button class="tab" data-nid="osmosis">Osmosis (66)</button><button class="tab" data-nid="dydx">dYdX v4 (21)</button></div>
+    <section class="band">
+      <span class="eyebrow">Six-Stage Propagation Cascade</span>
+      <h2>From Signer Payload to Archival Disk &amp; Light Clients</h2>
+      <div class="svg-wrap" style="margin-top:14px"><svg viewBox="0 0 1192 210" style="min-width:860px" aria-label="Six-stage post-quantum signature domino cascade"><defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)"/></marker></defs><g transform="translate(8,14)"><rect width="178" height="182" rx="4" fill="var(--surface)" stroke="var(--border-strong)"/><line x1="0" y1="36" x2="178" y2="36" stroke="var(--border)"/><text x="12" y="23" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--cobalt)">1. WALLET &amp; SIGNER</text><text x="12" y="62" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">65 B ECDSA -&gt; 1.56 KB Falcon</text><text x="12" y="92" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">3.73 KB ML-DSA-44</text><text x="12" y="122" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">7.89 KB SLH-DSA-128s</text><text x="12" y="152" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">+10x to +121x key+sig</text></g><line x1="188" y1="105" x2="204" y2="105" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arr)"/><g transform="translate(208,14)"><rect width="178" height="182" rx="4" fill="var(--surface)" stroke="var(--border-strong)"/><line x1="0" y1="36" x2="178" y2="36" stroke="var(--border)"/><text x="12" y="23" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--amber)">2. WIRE &amp; PACKET</text><text x="12" y="62" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">Solana: 1,232 B MTU cliff</text><text x="12" y="92" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">Needs 4,096 B Tx v1</text><text x="12" y="122" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">TON: 1 -&gt; 13..63 BoC cells</text><text x="12" y="152" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">Bitcoin: 13.2 -&gt; 0.8..3.3 TPS</text></g><line x1="388" y1="105" x2="404" y2="105" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arr)"/><g transform="translate(408,14)"><rect width="178" height="182" rx="4" fill="var(--surface)" stroke="var(--border-strong)"/><line x1="0" y1="36" x2="178" y2="36" stroke="var(--border)"/><text x="12" y="23" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--ink)">3. VM METERING</text><text x="12" y="62" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">ETH Solidity: ~1.4M gas</text><text x="12" y="92" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">EIP-8051/52: 2k–4.5k gas</text><text x="12" y="122" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">Solana SBF: ~140k CU</text><text x="12" y="152" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">Cosmos: 10 gas / byte</text></g><line x1="588" y1="105" x2="604" y2="105" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arr)"/><g transform="translate(608,14)"><rect width="178" height="182" rx="4" fill="var(--surface)" stroke="var(--border-strong)"/><line x1="0" y1="36" x2="178" y2="36" stroke="var(--border)"/><text x="12" y="23" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--crimson)">4. L1 BLOB DA</text><text x="12" y="62" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">PQ sigs are incompressible</text><text x="12" y="92" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">Arb / OP / Base: 10x–121x DA</text><text x="12" y="122" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">9-blob cap @ ~25 TPS</text><text x="12" y="152" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">State-diff ZKVs mitigate</text></g><line x1="788" y1="105" x2="804" y2="105" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arr)"/><g transform="translate(808,14)"><rect width="178" height="182" rx="4" fill="var(--surface)" stroke="var(--border-strong)"/><line x1="0" y1="36" x2="178" y2="36" stroke="var(--border)"/><text x="12" y="23" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--emerald)">5. SLOT GOSSIP</text><text x="12" y="62" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">ETH 64 raw: 420–1,527 MB</text><text x="12" y="92" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">STARK tree: 0.78 MB root</text><text x="12" y="122" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">BNB n=21 raw Falcon: 0.02%</text><text x="12" y="152" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">Crossover at N ~ 300</text></g><line x1="988" y1="105" x2="1004" y2="105" stroke="var(--border-strong)" stroke-width="1.6" marker-end="url(#arr)"/><g transform="translate(1008,14)"><rect width="178" height="182" rx="4" fill="var(--surface)" stroke="var(--border-strong)"/><line x1="0" y1="36" x2="178" y2="36" stroke="var(--border)"/><text x="12" y="23" font-family="var(--font-mono)" font-size="11.5" font-weight="600" fill="var(--amber)">6. DISK &amp; LIGHT</text><text x="12" y="62" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">Sui raw PQ: 6.9–25 TB/yr</text><text x="12" y="92" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">BNB Falcon: 0.93 TB/yr</text><text x="12" y="122" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">STARK/StateProof light</text><text x="12" y="152" font-family="var(--font-sans)" font-size="11.2" fill="var(--ink)">verifies in &lt;12 ms</text></g></svg></div>
+    </section>
+
+    <section class="band">
+      <span class="eyebrow">10-Chain Consensus Bandwidth &amp; Disk Explorer</span>
+      <h2>Validator Certificate Sizes &amp; Schedule Fit</h2>
+      <div id="net-chain-btns" class="tab-group" style="margin:12px 0 16px"><button class="tab active" data-nid="ethereum">Ethereum (26,414)</button><button class="tab" data-nid="bnb">BNB Smart Chain (21)</button><button class="tab" data-nid="aptos">Aptos (84)</button><button class="tab" data-nid="sui">Sui (126)</button><button class="tab" data-nid="filecoin_f3">Filecoin F3 (851)</button><button class="tab" data-nid="celo">Celo L1 (pre-2025) (110)</button><button class="tab" data-nid="cosmoshub">Cosmos Hub (180)</button><button class="tab" data-nid="celestia">Celestia (95)</button><button class="tab" data-nid="osmosis">Osmosis (66)</button><button class="tab" data-nid="dydx">dYdX v4 (21)</button></div>
       <div id="net-chain-detail"></div>
     </section>
     
   </main>
   <footer class="site-footer">
-    PQ-Ready Research Observatory · Empirical benchmarks on Apple M3 Pro (11 cores / 18 GiB) + verified NIST FIPS 204/205/206 &amp; Top-100 protocol audits · Stateless static build
+    PQ-Ready Research Observatory · Measured on Apple M3 Pro (11 cores / 18 GiB) · Verified NIST FIPS 204/205/206 &amp; Top-100 Protocol Audits · <a href="playbook.html#open-data">Open JSON Data</a>
   </footer>
   <script src="data/chains_impact_data.js"></script>
   <script src="assets/app.js"></script>
