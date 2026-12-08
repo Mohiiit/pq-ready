@@ -1,94 +1,306 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>(function(){var t=localStorage.getItem('pq-theme')||'light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;})();</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>40 PQ Signature Schemes — PQ-Ready Research Observatory</title>
+  <title>PQ Signatures — PQ-Ready Research Observatory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body data-page="signatures">
-  <header class="site-header">
-    <div class="nav-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-mark">PQ</span>
-        <span class="brand-name">PQ-Ready Observatory</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a class="" href="index.html">Observatory</a>
-        <a class="" href="readiness.html">Top-100 Index</a>
-        <a class="" href="stark-zk.html">STARK &amp; ZK Lab</a>
-        <a class="active" href="signatures.html">40 Signatures</a>
-        <a class="" href="chains-impact.html">Chain Impact</a>
-        <a class="" href="playbook.html">Playbook</a>
-      </nav>
-      <button id="theme-toggle" class="theme-btn" type="button">◐ Deep Ink</button>
+  <div class="page-shell">
+    
+    <header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-pq">PQ</span>
+      <span class="brand-ready">READY</span>
+    </a>
+    <nav class="nav-wide" aria-label="Primary navigation">
+      <a class="nav-link" href="index.html">Overview</a>
+        <a class="nav-link" href="stark-zk.html">STARKs &amp; ZK/TEE</a>
+        <a class="nav-link is-active" href="signatures.html">PQ Signatures</a>
+        <a class="nav-link" href="chains-impact.html">Chain Impact</a>
+        <a class="nav-link" href="readiness.html">Top-100 Readiness</a>
+        <a class="nav-link" href="playbook.html">What To Do</a>
+    </nav>
+    <div class="header-meta-wide">
+      <span class="date-pill"><span class="orange-sq"></span>DEC 2026</span>
+      <button type="button" class="toolkit-trigger" data-open-toolkit aria-label="Open Help Kit Drawer">? Toolkit</button>
     </div>
-  </header>
-  <main class="container">
+    <div class="header-narrow">
+      <span class="active-mob-label">PQ Signatures</span>
+      <button type="button" class="toolkit-trigger toolkit-trigger--sm" data-open-toolkit aria-label="Open Help Kit Drawer">?</button>
+      <button type="button" id="mob-menu-btn" class="mob-menu-btn" aria-expanded="false" aria-controls="mob-drawer" aria-label="Toggle navigation menu">≡</button>
+    </div>
+  </div>
+  <nav id="mob-drawer" class="mob-drawer" hidden aria-label="Mobile navigation">
+    <a class="mob-nav-row" href="index.html"><span>Overview</span><span class="mob-idx">00</span></a>
+        <a class="mob-nav-row" href="stark-zk.html"><span>STARKs &amp; ZK/TEE</span><span class="mob-idx">01</span></a>
+        <a class="mob-nav-row is-active" href="signatures.html"><span>PQ Signatures</span><span class="mob-idx">02</span></a>
+        <a class="mob-nav-row" href="chains-impact.html"><span>Chain Impact</span><span class="mob-idx">03</span></a>
+        <a class="mob-nav-row" href="readiness.html"><span>Top-100 Readiness</span><span class="mob-idx">04</span></a>
+        <a class="mob-nav-row" href="playbook.html"><span>What To Do</span><span class="mob-idx">05</span></a>
+  </nav>
+</header>
+    <main class="main-wrap">
+      
+    <section class="page-hero">
+      <span class="section-kicker">MODULE 02 · COMPLETE 6-FAMILY POST-QUANTUM SIGNATURE ENCYCLOPEDIA</span>
+      <h1>40 PQ Signature Schemes + Apple M3 Pro Measured Sweeps</h1>
+      <p>Every major hash-based, lattice (FIPS 204/206 + multi-sig/threshold), multivariate MQ, code-based, MPC-in-the-Head, and isogeny signature compared by public key size, signature bytes, signing/verification latency, stateful traps, and why schemes like MAYO or SQIsign stall on chains.</p>
+    </section>
+
+    <section class="band" style="border-top:0;padding-top:16px">
+      <div class="band-head-title" style="margin-bottom:20px">
+        <span class="section-kicker">2A · LOCAL MEASURED BASELINES (APPLE M3 PRO, 11 CORES, RELEASE+NATIVE) <button type="button" class="info-btn" data-info="M3 Pro Provenance" aria-label="Explain term: M3 Pro Provenance">i</button> <button type="button" class="info-btn" data-info="BDS08 State" aria-label="Explain term: BDS08 State">i</button></span>
+        <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Measured single &amp; N=1,000 batch timings</h2>
+      </div>
+      <div class="sig-measured-wrap">
+        <div class="sig-measured-grid">
+          <div class="sig-m-head">
+            <span>Scheme</span><span class="r">PK</span><span class="r">Sig</span><span class="r">Sign</span><span class="r">Verify</span><span class="r">N=1k · 11t</span><span class="r">N=1k · 1t</span>
+          </div>
+          <div class="sig-m-row">
+              <div style="display:flex;gap:8px;align-items:center">
+                <span style="width:8px;height:8px;flex:none;background:#141413"></span>
+                <span style="font-weight:600">bls12_381_min_pk</span>
+              </div>
+              <span class="r">48 B</span>
+              <span class="r">96 B</span>
+              <span class="r">237.3 µs</span>
+              <span class="r" style="font-weight:600">727.2 µs</span>
+              <span class="r">0.89 ms</span>
+              <span class="r muted">1.08 ms</span>
+            </div><div class="sig-m-row">
+              <div style="display:flex;gap:8px;align-items:center">
+                <span style="width:8px;height:8px;flex:none;background:#141413"></span>
+                <span style="font-weight:600">bls12_381_min_sig</span>
+              </div>
+              <span class="r">96 B</span>
+              <span class="r">48 B</span>
+              <span class="r">104.1 µs</span>
+              <span class="r" style="font-weight:600">631.7 µs</span>
+              <span class="r">0.94 ms</span>
+              <span class="r muted">1.51 ms</span>
+            </div><div class="sig-m-row">
+              <div style="display:flex;gap:8px;align-items:center">
+                <span style="width:8px;height:8px;flex:none;background:#FF5A1F"></span>
+                <span style="font-weight:600">ml_dsa_44</span>
+              </div>
+              <span class="r">1,312 B</span>
+              <span class="r">2,420 B</span>
+              <span class="r">164.9 µs</span>
+              <span class="r" style="font-weight:600">42.9 µs</span>
+              <span class="r">6.74 ms</span>
+              <span class="r muted">43.98 ms</span>
+            </div><div class="sig-m-row">
+              <div style="display:flex;gap:8px;align-items:center">
+                <span style="width:8px;height:8px;flex:none;background:#FF5A1F"></span>
+                <span style="font-weight:600">ml_dsa_65</span>
+              </div>
+              <span class="r">1,952 B</span>
+              <span class="r">3,309 B</span>
+              <span class="r">279.3 µs</span>
+              <span class="r" style="font-weight:600">70.1 µs</span>
+              <span class="r">10.61 ms</span>
+              <span class="r muted">71.06 ms</span>
+            </div><div class="sig-m-row">
+              <div style="display:flex;gap:8px;align-items:center">
+                <span style="width:8px;height:8px;flex:none;background:#FF5A1F"></span>
+                <span style="font-weight:600">fn_dsa_512</span>
+              </div>
+              <span class="r">897 B</span>
+              <span class="r">666 B</span>
+              <span class="r">120.0 µs</span>
+              <span class="r" style="font-weight:600">12.4 µs</span>
+              <span class="r">1.99 ms</span>
+              <span class="r muted">12.68 ms</span>
+            </div><div class="sig-m-row">
+              <div style="display:flex;gap:8px;align-items:center">
+                <span style="width:8px;height:8px;flex:none;background:#FF5A1F"></span>
+                <span style="font-weight:600">fn_dsa_1024</span>
+              </div>
+              <span class="r">1,793 B</span>
+              <span class="r">1,280 B</span>
+              <span class="r">237.7 µs</span>
+              <span class="r" style="font-weight:600">23.6 µs</span>
+              <span class="r">3.76 ms</span>
+              <span class="r muted">24.85 ms</span>
+            </div><div class="sig-m-row">
+              <div style="display:flex;gap:8px;align-items:center">
+                <span style="width:8px;height:8px;flex:none;background:#FF5A1F"></span>
+                <span style="font-weight:600">slh_dsa_sha2_128s</span>
+              </div>
+              <span class="r">32 B</span>
+              <span class="r">7,856 B</span>
+              <span class="r">615,175.9 µs</span>
+              <span class="r" style="font-weight:600">633.0 µs</span>
+              <span class="r">85.36 ms</span>
+              <span class="r muted">607.65 ms</span>
+            </div><div class="sig-m-row">
+              <div style="display:flex;gap:8px;align-items:center">
+                <span style="width:8px;height:8px;flex:none;background:#FF5A1F"></span>
+                <span style="font-weight:600">slh_dsa_sha2_128f</span>
+              </div>
+              <span class="r">32 B</span>
+              <span class="r">17,088 B</span>
+              <span class="r">29,372.6 µs</span>
+              <span class="r" style="font-weight:600">1,777.7 µs</span>
+              <span class="r">263.67 ms</span>
+              <span class="r muted">1762.74 ms</span>
+            </div>
+        </div>
+      </div>
+      <p class="mono muted" style="margin:12px 0 0;font-size:12px">Source: raw_pq_bench.json · ■ black = classical BLS reference</p>
+    </section>
+
+    <section class="band">
+      <div class="band-head">
+        <div class="band-head-title">
+          <span class="section-kicker">2B · SIZE VS. LATENCY LANDSCAPE <button type="button" class="info-btn" data-info="Solana 1,232 B MTU" aria-label="Explain term: Solana 1,232 B MTU">i</button></span>
+          <h2>PK + signature footprint vs. single verification latency</h2>
+        </div>
+        <p>Shaded band marks Solana's legacy 1,232 B UDP packet limit; only BLS and SQIsign fit natively without Tx v1 (4,096 B). Ringed dots are M3 Pro measurements.</p>
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;font:400 12px var(--font-mono);color:var(--ink-soft)"><span style="display:flex;gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#FF5A1F"></span>Lattice</span><span style="display:flex;gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#1E7A4F"></span>Hash-based</span><span style="display:flex;gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#C99A1A"></span>Multivariate</span><span style="display:flex;gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#6B5BD6"></span>Code / MPCitH / Isogeny</span><span style="display:flex;gap:6px;align-items:center"><span style="width:10px;height:10px;border-radius:50%;background:#141413"></span>Classical</span></div>
+      <div class="scatter-layout">
+        <div class="scatter-svg-box"><svg id="sig-scatter-svg" viewBox="0 0 760 440" role="img" aria-label="Log-log scatter plot of PQ signature PK plus signature bytes versus single verify latency">
+  <rect x="62" y="24" width="211.4" height="368" fill="rgba(30,122,79,0.08)"/>
+  <rect x="273.4" y="24" width="101.1" height="368" fill="rgba(30,122,79,0.04)"/>
+  <line x1="273.4" y1="24" x2="273.4" y2="392" stroke="#1E7A4F" stroke-dasharray="4 3"/>
+  <line x1="374.5" y1="24" x2="374.5" y2="392" stroke="#9C998E" stroke-dasharray="4 3"/>
+  <text x="68" y="38" font-family="Geist Mono, monospace" font-size="10" font-weight="500" fill="#1E7A4F">≤1,232 B SOLANA MTU</text>
+  <text x="279.4" y="38" font-family="Geist Mono, monospace" font-size="10" font-weight="500" fill="#55534C">≤4,096 B TX v1</text>
+  <line x1="62.0" y1="24" x2="62.0" y2="392" stroke="#E1DDD2" stroke-width="1"/><text x="62.0" y="410" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="#55534C">100 B</text><line x1="255.8" y1="24" x2="255.8" y2="392" stroke="#E1DDD2" stroke-width="1"/><text x="255.8" y="410" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="#55534C">1 KB</text><line x1="449.7" y1="24" x2="449.7" y2="392" stroke="#E1DDD2" stroke-width="1"/><text x="449.7" y="410" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="#55534C">10 KB</text><line x1="643.5" y1="24" x2="643.5" y2="392" stroke="#E1DDD2" stroke-width="1"/><text x="643.5" y="410" text-anchor="middle" font-family="Geist Mono, monospace" font-size="11" fill="#55534C">100 KB</text><line x1="62" y1="371.1" x2="736" y2="371.1" stroke="#E1DDD2" stroke-width="1"/><text x="54" y="375.1" text-anchor="end" font-family="Geist Mono, monospace" font-size="11" fill="#55534C">10µs</text><line x1="62" y1="301.7" x2="736" y2="301.7" stroke="#E1DDD2" stroke-width="1"/><text x="54" y="305.7" text-anchor="end" font-family="Geist Mono, monospace" font-size="11" fill="#55534C">100µs</text><line x1="62" y1="232.3" x2="736" y2="232.3" stroke="#E1DDD2" stroke-width="1"/><text x="54" y="236.3" text-anchor="end" font-family="Geist Mono, monospace" font-size="11" fill="#55534C">1ms</text><line x1="62" y1="162.8" x2="736" y2="162.8" stroke="#E1DDD2" stroke-width="1"/><text x="54" y="166.8" text-anchor="end" font-family="Geist Mono, monospace" font-size="11" fill="#55534C">10ms</text><line x1="62" y1="93.4" x2="736" y2="93.4" stroke="#E1DDD2" stroke-width="1"/><text x="54" y="97.4" text-anchor="end" font-family="Geist Mono, monospace" font-size="11" fill="#55534C">100ms</text><line x1="62" y1="24.0" x2="736" y2="24.0" stroke="#E1DDD2" stroke-width="1"/><text x="54" y="28.0" text-anchor="end" font-family="Geist Mono, monospace" font-size="11" fill="#55534C">1s</text>
+  <line x1="62" y1="24" x2="62" y2="392" stroke="#141413" stroke-width="1"/>
+  <line x1="62" y1="392" x2="736" y2="392" stroke="#141413" stroke-width="1"/>
+  <circle cx="429.7" cy="246.0" r="8.5" fill="none" stroke="#141413" stroke-width="1.5"/><circle class="scatter-dot" data-sid="slh_dsa_sha2_128s" cx="429.7" cy="246.0" r="5.5" fill="#1E7A4F" stroke="#FBFAF6" stroke-width="1.5"><title>SLH-DSA-128s · 7,888 B · 0.633 ms</title></circle><circle cx="494.9" cy="214.9" r="8.5" fill="none" stroke="#141413" stroke-width="1.5"/><circle class="scatter-dot" data-sid="slh_dsa_sha2_128f" cx="494.9" cy="214.9" r="5.5" fill="#1E7A4F" stroke="#FBFAF6" stroke-width="1.5"><title>SLH-DSA-128f · 17,120 B · 1.778 ms</title></circle><circle class="scatter-dot" data-sid="slh_dsa_sha2_192s" cx="490.7" cy="237.2" r="5.5" fill="#1E7A4F" stroke="#FBFAF6" stroke-width="1.5"><title>SLH-DSA-192s · 16,272 B · 0.85 ms</title></circle><circle class="scatter-dot" data-sid="slh_dsa_sha2_256s" cx="541.8" cy="226.8" r="5.5" fill="#1E7A4F" stroke="#FBFAF6" stroke-width="1.5"><title>SLH-DSA-256s · 29,856 B · 1.2 ms</title></circle><circle cx="428.5" cy="166.3" r="8.5" fill="none" stroke="#141413" stroke-width="1.5"/><circle class="scatter-dot" data-sid="lean_sphincs" cx="428.5" cy="166.3" r="5.5" fill="#1E7A4F" stroke="#FBFAF6" stroke-width="1.5"><title>leanSPHINCS · 7,772 B · 8.92 ms</title></circle><circle class="scatter-dot" data-sid="sphincs_plus_c_128s" cx="411.3" cy="253.2" r="5.5" fill="#1E7A4F" stroke="#FBFAF6" stroke-width="1.5"><title>SPHINCS+C · 6,336 B · 0.5 ms</title></circle><circle class="scatter-dot" data-sid="xmss_sha2_10_256" cx="335.2" cy="253.2" r="5.5" fill="#1E7A4F" stroke="#FBFAF6" stroke-width="1.5"><title>XMSS · 2,568 B · 0.5 ms</title></circle><circle class="scatter-dot" data-sid="xmss_mt_sha2_20_2_256" cx="391.8" cy="232.3" r="5.5" fill="#1E7A4F" stroke="#FBFAF6" stroke-width="1.5"><title>XMSS^MT · 5,031 B · 1.0 ms</title></circle><circle class="scatter-dot" data-sid="lms_hss_sha256_m32_h10" cx="334.8" cy="259.9" r="5.5" fill="#1E7A4F" stroke="#FBFAF6" stroke-width="1.5"><title>LMS / HSS · 2,556 B · 0.4 ms</title></circle><circle class="scatter-dot" data-sid="lean_xmss_poseidon2" cx="351.7" cy="268.6" r="5.5" fill="#1E7A4F" stroke="#FBFAF6" stroke-width="1.5"><title>leanXMSS-Poseidon2 · 3,122 B · 0.3 ms</title></circle><circle cx="330.8" cy="170.3" r="8.5" fill="none" stroke="#141413" stroke-width="1.5"/><circle class="scatter-dot" data-sid="lean_xmss_keccak" cx="330.8" cy="170.3" r="5.5" fill="#1E7A4F" stroke="#FBFAF6" stroke-width="1.5"><title>leanXMSS-Keccak · 2,436 B · 7.797 ms</title></circle><circle cx="366.7" cy="327.1" r="8.5" fill="none" stroke="#141413" stroke-width="1.5"/><circle class="scatter-dot" data-sid="ml_dsa_44" cx="366.7" cy="327.1" r="5.5" fill="#FF5A1F" stroke="#FBFAF6" stroke-width="1.5"><title>ML-DSA-44 · 3,732 B · 0.043 ms</title></circle><circle cx="395.6" cy="312.4" r="8.5" fill="none" stroke="#141413" stroke-width="1.5"/><circle class="scatter-dot" data-sid="ml_dsa_65" cx="395.6" cy="312.4" r="5.5" fill="#FF5A1F" stroke="#FBFAF6" stroke-width="1.5"><title>ML-DSA-65 · 5,261 B · 0.07 ms</title></circle><circle class="scatter-dot" data-sid="ml_dsa_87" cx="422.2" cy="280.8" r="5.5" fill="#FF5A1F" stroke="#FBFAF6" stroke-width="1.5"><title>ML-DSA-87 · 7,219 B · 0.2 ms</title></circle><circle cx="293.4" cy="365.6" r="8.5" fill="none" stroke="#141413" stroke-width="1.5"/><circle class="scatter-dot" data-sid="fn_dsa_512" cx="293.4" cy="365.6" r="5.5" fill="#FF5A1F" stroke="#FBFAF6" stroke-width="1.5"><title>FN-DSA-512 · 1,563 B · 0.012 ms</title></circle><circle cx="350.3" cy="344.7" r="8.5" fill="none" stroke="#141413" stroke-width="1.5"/><circle class="scatter-dot" data-sid="fn_dsa_1024" cx="350.3" cy="344.7" r="5.5" fill="#FF5A1F" stroke="#FBFAF6" stroke-width="1.5"><title>FN-DSA-1024 · 3,073 B · 0.024 ms</title></circle><circle class="scatter-dot" data-sid="hawk_512" cx="294.3" cy="310.8" r="5.5" fill="#FF5A1F" stroke="#FBFAF6" stroke-width="1.5"><title>HAWK-512 · 1,579 B · 0.074 ms</title></circle><circle class="scatter-dot" data-sid="hawk_1024" cx="365.1" cy="289.5" r="5.5" fill="#FF5A1F" stroke="#FBFAF6" stroke-width="1.5"><title>HAWK-1024 · 3,661 B · 0.15 ms</title></circle><circle class="scatter-dot" data-sid="raccoon_128" cx="476.7" cy="237.9" r="5.5" fill="#FF5A1F" stroke="#FBFAF6" stroke-width="1.5"><title>Raccoon-128 · 13,780 B · 0.83 ms</title></circle><circle cx="627.6" cy="221.5" r="8.5" fill="none" stroke="#141413" stroke-width="1.5"/><circle class="scatter-dot" data-sid="lemur" cx="627.6" cy="221.5" r="5.5" fill="#FF5A1F" stroke="#FBFAF6" stroke-width="1.5"><title>Lemur · 82,816 B · 1.429 ms</title></circle><circle class="scatter-dot" data-sid="squirrel" cx="592.1" cy="124.2" r="5.5" fill="#FF5A1F" stroke="#FBFAF6" stroke-width="1.5"><title>Squirrel · 54,272 B · 36.0 ms</title></circle><circle class="scatter-dot" data-sid="traccoon" cx="494.3" cy="239.0" r="5.5" fill="#FF5A1F" stroke="#FBFAF6" stroke-width="1.5"><title>TRaccoon · 16,999 B · 0.8 ms</title></circle><circle class="scatter-dot" data-sid="falcon_512_plus_labrador" cx="293.4" cy="51.6" r="5.5" fill="#FF5A1F" stroke="#FBFAF6" stroke-width="1.5"><title>Falcon-512 + LaBRADOR · 1,563 B · 400.0 ms</title></circle><circle class="scatter-dot" data-sid="mayo_1" cx="308.7" cy="317.1" r="5.5" fill="#C99A1A" stroke="#FBFAF6" stroke-width="1.5"><title>MAYO-1 · 1,874 B · 0.06 ms</title></circle><circle class="scatter-dot" data-sid="mayo_3" cx="365.2" cy="295.7" r="5.5" fill="#C99A1A" stroke="#FBFAF6" stroke-width="1.5"><title>MAYO-3 · 3,667 B · 0.122 ms</title></circle><circle class="scatter-dot" data-sid="uov_ov_ip" cx="573.8" cy="305.5" r="5.5" fill="#C99A1A" stroke="#FBFAF6" stroke-width="1.5"><title>UOV · 43,704 B · 0.088 ms</title></circle><circle class="scatter-dot" data-sid="snova_24_5_4" cx="275.6" cy="296.2" r="5.5" fill="#C99A1A" stroke="#FBFAF6" stroke-width="1.5"><title>SNOVA · 1,264 B · 0.12 ms</title></circle><circle class="scatter-dot" data-sid="qr_uov_l1" cx="525.0" cy="268.6" r="5.5" fill="#C99A1A" stroke="#FBFAF6" stroke-width="1.5"><title>QR-UOV · 24,455 B · 0.3 ms</title></circle><circle class="scatter-dot" data-sid="cross_rsdp_128_small" cx="468.5" cy="235.1" r="5.5" fill="#6B5BD6" stroke="#FBFAF6" stroke-width="1.5"><title>CROSS · 12,509 B · 0.91 ms</title></circle><circle class="scatter-dot" data-sid="less_252_45" cx="642.5" cy="163.4" r="5.5" fill="#6B5BD6" stroke="#FBFAF6" stroke-width="1.5"><title>LESS · 98,813 B · 9.83 ms</title></circle><circle class="scatter-dot" data-sid="sdith_l1_short" cx="368.0" cy="197.2" r="5.5" fill="#6B5BD6" stroke="#FBFAF6" stroke-width="1.5"><title>SDitH · 3,791 B · 3.2 ms</title></circle><circle class="scatter-dot" data-sid="faest_128s" cx="383.2" cy="221.5" r="5.5" fill="#6B5BD6" stroke="#FBFAF6" stroke-width="1.5"><title>FAEST-128s · 4,538 B · 1.43 ms</title></circle><circle class="scatter-dot" data-sid="faest_128f" cx="406.1" cy="279.3" r="5.5" fill="#6B5BD6" stroke="#FBFAF6" stroke-width="1.5"><title>FAEST-128f · 5,956 B · 0.21 ms</title></circle><circle class="scatter-dot" data-sid="mqom2_l1_short" cx="346.0" cy="172.7" r="5.5" fill="#6B5BD6" stroke="#FBFAF6" stroke-width="1.5"><title>MQOM · 2,920 B · 7.2 ms</title></circle><circle class="scatter-dot" data-sid="sqisign2d_west_l1" cx="125.7" cy="175.8" r="5.5" fill="#6B5BD6" stroke="#FBFAF6" stroke-width="1.5"><title>SQIsign · 213 B · 6.5 ms</title></circle><circle cx="92.7" cy="241.9" r="8.5" fill="none" stroke="#141413" stroke-width="1.5"/><circle class="scatter-dot" data-sid="bls12_381_classical_ref" cx="92.7" cy="241.9" r="5.5" fill="#141413" stroke="#FBFAF6" stroke-width="1.5"><title>BLS12-381 · 144 B · 0.727 ms</title></circle>
+  <text x="439.7" y="250.0" text-anchor="start" font-family="Geist Mono, monospace" font-size="10.5" font-weight="500" fill="#141413" pointer-events="none">SLH-DSA-128s</text><text x="504.9" y="205.9" text-anchor="start" font-family="Geist Mono, monospace" font-size="10.5" font-weight="500" fill="#141413" pointer-events="none">SLH-DSA-128f</text><text x="319.8" y="160.3" text-anchor="end" font-family="Geist Mono, monospace" font-size="10.5" font-weight="500" fill="#141413" pointer-events="none">leanXMSS-Keccak</text><text x="376.7" y="331.1" text-anchor="start" font-family="Geist Mono, monospace" font-size="10.5" font-weight="500" fill="#141413" pointer-events="none">ML-DSA-44</text><text x="303.4" y="369.6" text-anchor="start" font-family="Geist Mono, monospace" font-size="10.5" font-weight="500" fill="#141413" pointer-events="none">FN-DSA-512</text><text x="637.6" y="212.5" text-anchor="start" font-family="Geist Mono, monospace" font-size="10.5" font-weight="500" fill="#141413" pointer-events="none">Lemur</text><text x="303.4" y="55.6" text-anchor="start" font-family="Geist Mono, monospace" font-size="10.5" font-weight="500" fill="#141413" pointer-events="none">Falcon-512 + LaBRADOR</text><text x="318.7" y="321.1" text-anchor="start" font-family="Geist Mono, monospace" font-size="10.5" font-weight="500" fill="#141413" pointer-events="none">MAYO-1</text><text x="634.5" y="167.4" text-anchor="end" font-family="Geist Mono, monospace" font-size="10.5" font-weight="500" fill="#141413" pointer-events="none">LESS</text><text x="135.7" y="179.8" text-anchor="start" font-family="Geist Mono, monospace" font-size="10.5" font-weight="500" fill="#141413" pointer-events="none">SQIsign</text><text x="102.7" y="245.9" text-anchor="start" font-family="Geist Mono, monospace" font-size="10.5" font-weight="500" fill="#141413" pointer-events="none">BLS12-381</text>
+  <text x="736" y="434" text-anchor="end" font-family="Geist Mono, monospace" font-size="10" fill="#55534C">PK + SIG BYTES (LOG) →</text>
+  <text x="62" y="14" font-family="Geist Mono, monospace" font-size="10" fill="#55534C">↑ VERIFY LATENCY (LOG)</text>
+</svg></div>
+        <aside id="sig-inspector" class="inspector-card"></aside>
+      </div>
+    </section>
+
+    <section class="band band--last">
+      <div class="band-head-title" style="margin-bottom:24px">
+        <span class="section-kicker">2C · FILTERABLE SCHEME DATABASE</span>
+        <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Complete 6-family comparison (40 schemes)</h2>
+      </div>
+      <div class="sig-table-wrap" id="sig-table" data-featured="0">
+  <div class="st-toolbar">
+    <div class="chip-row" id="st-fam-chips"></div>
+    <input id="st-search" class="arch-input" type="search" placeholder="Search scheme, FIPS, MAYO, HAWK…">
+  </div>
+  <div class="st-head">
+    <span>Scheme</span>
+    <span>Family</span>
+    <span>Status</span>
+    <span>PK + Sig (log, 100 B–100 KB) <button type="button" class="info-btn" data-info="Solana 1,232 B MTU" aria-label="Explain term: Solana 1,232 B MTU">i</button></span>
+    <span>Verify, 1 op (log)</span>
+    <span class="r">Source <button type="button" class="info-btn" data-info="M3 Pro Provenance" aria-label="Explain term: M3 Pro Provenance">i</button></span>
+  </div>
+  <div id="st-rows" class="st-rows"></div>
+  <div class="st-footnote">┃ 1,232 B = Solana legacy UDP packet limit · orange = over the limit · M3 PRO = measured on Apple M3 Pro, LIT = literature · click any row for adoption &amp; rationale</div>
+</div>
+    </section>
     
-    <section class="band band--first">
-      <span class="eyebrow">Module 03 · 6-Family Post-Quantum Signature Encyclopedia</span>
-      <h1>40 Signature Schemes &amp; <em class="serif-ital">Apple M3 Pro</em> Sweeps</h1>
-      <p class="lead">Compares every major hash-based, lattice (FIPS 204/206 + threshold), multivariate MQ, code-based, MPC-in-the-Head, and isogeny signature by wire footprint, latency, statefulness, and deployment blockers.</p>
-    </section>
-
-    <section class="band">
-      <span class="eyebrow">Interactive Size vs. Verification Landscape</span>
-      <h2>Wire Footprint vs. Single Verify Latency (Log-Log)</h2>
-      <p class="muted" style="margin-bottom:14px">Hover or click any scheme dot to populate the inspector. Dark-ringed dots indicate empirical Apple M3 Pro measurements.</p>
-      <div class="grid-asymmetric">
-        <div class="svg-wrap"><svg id="sig-scatter-svg" viewBox="0 0 680 410" aria-label="PQ signature size vs verification latency scatter plot">
-      <rect x="64" y="24" width="592" height="340" rx="3" fill="var(--bg)" stroke="var(--border)"/>
-      <rect x="64" y="24" width="201.1" height="340" fill="var(--emerald-soft)"/><line x1="265.1" y1="24" x2="265.1" y2="364" stroke="var(--emerald)" stroke-dasharray="4,3"/><text x="260.1" y="38" text-anchor="end" font-family="var(--font-mono)" font-size="9.5" font-weight="600" fill="var(--emerald)">1,232 B MTU</text><line x1="346.3" y1="24" x2="346.3" y2="364" stroke="var(--amber)" stroke-dasharray="4,3"/><text x="351.3" y="38" text-anchor="start" font-family="var(--font-mono)" font-size="9.5" font-weight="600" fill="var(--amber)">4,096 B Tx v1</text>
-      <line x1="95.2" y1="24" x2="95.2" y2="364" stroke="var(--border)" stroke-dasharray="3,4"/><text x="95.2" y="380" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">100 B</text><line x1="250.9" y1="24" x2="250.9" y2="364" stroke="var(--border)" stroke-dasharray="3,4"/><text x="250.9" y="380" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">1 KB</text><line x1="406.7" y1="24" x2="406.7" y2="364" stroke="var(--border)" stroke-dasharray="3,4"/><text x="406.7" y="380" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">10 KB</text><line x1="562.5" y1="24" x2="562.5" y2="364" stroke="var(--border)" stroke-dasharray="3,4"/><text x="562.5" y="380" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">100 KB</text><line x1="636.9" y1="24" x2="636.9" y2="364" stroke="var(--border)" stroke-dasharray="3,4"/><text x="636.9" y="380" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">300 KB</text><line x1="64" y1="351.4" x2="656" y2="351.4" stroke="var(--border)" stroke-dasharray="3,4"/><text x="56" y="355.4" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">10 µs</text><line x1="64" y1="288.4" x2="656" y2="288.4" stroke="var(--border)" stroke-dasharray="3,4"/><text x="56" y="292.4" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">100 µs</text><line x1="64" y1="225.5" x2="656" y2="225.5" stroke="var(--border)" stroke-dasharray="3,4"/><text x="56" y="229.5" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">1 ms</text><line x1="64" y1="162.5" x2="656" y2="162.5" stroke="var(--border)" stroke-dasharray="3,4"/><text x="56" y="166.5" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">10 ms</text><line x1="64" y1="99.6" x2="656" y2="99.6" stroke="var(--border)" stroke-dasharray="3,4"/><text x="56" y="103.6" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">100 ms</text><line x1="64" y1="36.6" x2="656" y2="36.6" stroke="var(--border)" stroke-dasharray="3,4"/><text x="56" y="40.6" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">1 s</text>
-      <g class="sc-pt" data-id="slh_dsa_sha2_128s" data-fam="Hash-Based Stateless" style="cursor:pointer"><circle cx="390.7" cy="238.0" r="5.8" fill="#D9381E" stroke="var(--ink)" stroke-width="1.2" opacity="0.92"/><text x="398.7" y="242.0" text-anchor="start" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">SLH-128s</text></g><g class="sc-pt" data-id="slh_dsa_sha2_128f" data-fam="Hash-Based Stateless" style="cursor:pointer"><circle cx="443.1" cy="209.7" r="5.8" fill="#D9381E" stroke="var(--ink)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="slh_dsa_sha2_192s" data-fam="Hash-Based Stateless" style="cursor:pointer"><circle cx="439.7" cy="229.9" r="4.2" fill="#D9381E" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="slh_dsa_sha2_256s" data-fam="Hash-Based Stateless" style="cursor:pointer"><circle cx="480.7" cy="220.5" r="4.2" fill="#D9381E" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="lean_sphincs" data-fam="Hash-Based Stateless" style="cursor:pointer"><circle cx="389.7" cy="165.6" r="5.8" fill="#D9381E" stroke="var(--ink)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="sphincs_plus_c_128s" data-fam="Hash-Based Stateless" style="cursor:pointer"><circle cx="375.9" cy="244.4" r="4.2" fill="#D9381E" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="xmss_sha2_10_256" data-fam="Hash-Based Stateful" style="cursor:pointer"><circle cx="314.8" cy="244.4" r="4.2" fill="#B45309" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="xmss_mt_sha2_20_2_256" data-fam="Hash-Based Stateful" style="cursor:pointer"><circle cx="360.3" cy="225.5" r="4.2" fill="#B45309" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="lms_hss_sha256_m32_h10" data-fam="Hash-Based Stateful" style="cursor:pointer"><circle cx="314.4" cy="250.5" r="4.2" fill="#B45309" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="lean_xmss_poseidon2" data-fam="Hash-Based Stateful" style="cursor:pointer"><circle cx="328.0" cy="258.4" r="4.2" fill="#B45309" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="lean_xmss_keccak" data-fam="Hash-Based Stateful" style="cursor:pointer"><circle cx="311.2" cy="169.3" r="5.8" fill="#B45309" stroke="var(--ink)" stroke-width="1.2" opacity="0.92"/><text x="319.2" y="163.3" text-anchor="start" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">leanXMSS</text></g><g class="sc-pt" data-id="ml_dsa_44" data-fam="Lattice Standardized &amp; NIST Round 2" style="cursor:pointer"><circle cx="340.0" cy="311.5" r="5.8" fill="#1447E6" stroke="var(--ink)" stroke-width="1.2" opacity="0.92"/><text x="348.0" y="306.5" text-anchor="start" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">ML-DSA-44</text></g><g class="sc-pt" data-id="ml_dsa_65" data-fam="Lattice Standardized &amp; NIST Round 2" style="cursor:pointer"><circle cx="363.3" cy="298.2" r="5.8" fill="#1447E6" stroke="var(--ink)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="ml_dsa_87" data-fam="Lattice Standardized &amp; NIST Round 2" style="cursor:pointer"><circle cx="384.7" cy="269.5" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="fn_dsa_512" data-fam="Lattice Standardized &amp; NIST Round 2" style="cursor:pointer"><circle cx="281.2" cy="346.4" r="5.8" fill="#1447E6" stroke="var(--ink)" stroke-width="1.2" opacity="0.92"/><text x="289.2" y="358.4" text-anchor="start" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">FN-DSA-512</text></g><g class="sc-pt" data-id="fn_dsa_1024" data-fam="Lattice Standardized &amp; NIST Round 2" style="cursor:pointer"><circle cx="326.9" cy="327.5" r="5.8" fill="#1447E6" stroke="var(--ink)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="hawk_512" data-fam="Lattice Standardized &amp; NIST Round 2" style="cursor:pointer"><circle cx="281.9" cy="296.7" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="hawk_1024" data-fam="Lattice Standardized &amp; NIST Round 2" style="cursor:pointer"><circle cx="338.8" cy="277.4" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="raccoon_128" data-fam="Lattice Standardized &amp; NIST Round 2" style="cursor:pointer"><circle cx="428.4" cy="230.6" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="lemur" data-fam="Lattice Multi-Sig &amp; Threshold" style="cursor:pointer"><circle cx="549.8" cy="215.7" r="5.8" fill="#0D7A5F" stroke="var(--ink)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="squirrel" data-fam="Lattice Multi-Sig &amp; Threshold" style="cursor:pointer"><circle cx="521.2" cy="127.5" r="4.2" fill="#0D7A5F" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="traccoon" data-fam="Lattice Multi-Sig &amp; Threshold" style="cursor:pointer"><circle cx="442.6" cy="231.6" r="4.2" fill="#0D7A5F" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="falcon_512_plus_labrador" data-fam="Lattice Multi-Sig &amp; Threshold" style="cursor:pointer"><circle cx="281.2" cy="61.6" r="4.2" fill="#0D7A5F" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="mayo_1" data-fam="Multivariate MQ (NIST Round 2)" style="cursor:pointer"><circle cx="293.4" cy="302.4" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/><text x="285.4" y="296.4" text-anchor="end" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">MAYO-1</text></g><g class="sc-pt" data-id="mayo_3" data-fam="Multivariate MQ (NIST Round 2)" style="cursor:pointer"><circle cx="338.9" cy="283.0" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="uov_ov_ip" data-fam="Multivariate MQ (NIST Round 2)" style="cursor:pointer"><circle cx="506.5" cy="291.9" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="snova_24_5_4" data-fam="Multivariate MQ (NIST Round 2)" style="cursor:pointer"><circle cx="266.8" cy="283.5" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="qr_uov_l1" data-fam="Multivariate MQ (NIST Round 2)" style="cursor:pointer"><circle cx="467.2" cy="258.4" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="cross_rsdp_128_small" data-fam="Code-Based, MPC-in-the-Head &amp; Isogeny (NIST Round 2)" style="cursor:pointer"><circle cx="421.9" cy="228.1" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="less_252_45" data-fam="Code-Based, MPC-in-the-Head &amp; Isogeny (NIST Round 2)" style="cursor:pointer"><circle cx="561.7" cy="163.0" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="sdith_l1_short" data-fam="Code-Based, MPC-in-the-Head &amp; Isogeny (NIST Round 2)" style="cursor:pointer"><circle cx="341.1" cy="193.7" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="faest_128s" data-fam="Code-Based, MPC-in-the-Head &amp; Isogeny (NIST Round 2)" style="cursor:pointer"><circle cx="353.3" cy="215.7" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="faest_128f" data-fam="Code-Based, MPC-in-the-Head &amp; Isogeny (NIST Round 2)" style="cursor:pointer"><circle cx="371.7" cy="268.2" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="mqom2_l1_short" data-fam="Code-Based, MPC-in-the-Head &amp; Isogeny (NIST Round 2)" style="cursor:pointer"><circle cx="323.4" cy="171.5" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="sqisign2d_west_l1" data-fam="Code-Based, MPC-in-the-Head &amp; Isogeny (NIST Round 2)" style="cursor:pointer"><circle cx="146.3" cy="174.3" r="4.2" fill="#1447E6" stroke="var(--surface)" stroke-width="1.2" opacity="0.92"/></g><g class="sc-pt" data-id="bls12_381_classical_ref" data-fam="Classical Reference (Non-PQ)" style="cursor:pointer"><circle cx="119.8" cy="234.2" r="5.8" fill="#5C646D" stroke="var(--ink)" stroke-width="1.2" opacity="0.92"/><text x="127.8" y="238.2" text-anchor="start" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">BLS12-381</text></g>
-      <text x="360.0" y="402" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--ink)">Signature + Public Key Wire Footprint (Bytes, log scale)</text>
-      <text x="16" y="194.0" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--ink)" transform="rotate(-90 16 194.0)">Single Verify Time (ms, log scale)</text>
-    </svg></div>
-        <div id="sig-inspector" class="card"></div>
+    </main>
+    <footer class="site-footer">
+  <div class="footer-inner">
+    <span>PQ-Ready Research Observatory · Empirical benchmarks on Apple M3 Pro (11 cores / 18 GiB) + verified NIST FIPS 204/205/206 &amp; Top-100 protocol audits</span>
+    <span>Stateless archival build</span>
+  </div>
+</footer>
+  </div>
+  <div id="toolkit-backdrop" class="tk-backdrop" hidden></div>
+<aside id="toolkit-drawer" class="tk-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="tk-title">
+  <div class="tk-head">
+    <div>
+      <div class="mono-kicker">USER HELP KIT</div>
+      <h2 id="tk-title" class="tk-title">Field Guide &amp; Visual Key</h2>
+    </div>
+    <button type="button" id="tk-close" class="tk-close" aria-label="Close Toolkit">×</button>
+  </div>
+  <div class="tk-tabs" role="tablist">
+    <button type="button" class="tk-tab is-active" data-tk-tab="visuals" role="tab" aria-selected="true">Visual Key</button>
+    <button type="button" class="tk-tab" data-tk-tab="glossary" role="tab" aria-selected="false">Glossary (16)</button>
+    <button type="button" class="tk-tab" data-tk-tab="jump" role="tab" aria-selected="false">Jump &amp; Raw</button>
+  </div>
+  <div class="tk-body">
+    <section class="tk-pane is-active" data-tk-pane="visuals">
+      <p class="tk-intro">Every bar, tick, and badge follows one visual grammar across all six modules.</p>
+      <div class="tk-key-list">
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-eff"></span></div>
+          <div>
+            <strong>■ Solid Ink Bar — Effective Score</strong>
+            <p>Actual post-quantum score today after parent L1 penalties (consensus BLS, KZG blobs, ECDSA bridges).</p>
+          </div>
+        </div>
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-eff-half"></span><span class="sw-drag"></span></div>
+          <div>
+            <strong>▨ Orange Hatched Stripe — L1 Gravity Drag</strong>
+            <p>Points lost by an L2 due to parent L1 cryptography. For sovereign L1s, drag is zero.</p>
+          </div>
+        </div>
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-eff-half"></span><span class="sw-tick"></span></div>
+          <div>
+            <strong>┃ Emerald 2px Tick — What-If PQ L1</strong>
+            <p>Projected L2 score if settled on a hash-based PQ L1 (e.g., Vault or Lean Ethereum).</p>
+          </div>
+        </div>
+        <div class="tk-key-item">
+          <div class="tk-squares"><span class="sq-blk"></span><span class="sq-org"></span><span class="sq-org"></span></div>
+          <div>
+            <strong>■ = 64 Bytes — Wire Footprint Unit</strong>
+            <p>Each square in Fig. 0 represents 64 B of PK + signature payload; 65 B ECDSA = 2 squares vs. 124 for SLH-DSA.</p>
+          </div>
+        </div>
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-mtu"></span><span class="sw-mtu-line"></span></div>
+          <div>
+            <strong>┃ 1,232 B — Solana Legacy UDP MTU</strong>
+            <p>Green bars fit inside 1,232 B UDP packets; orange bars exceed it and require Tx v1 (4,096 B) or SIMD-0742.</p>
+          </div>
+        </div>
+        <div class="tk-key-item">
+          <div class="tk-badges-row"><span class="mono-tag-dk">M3 PRO</span><span class="mono-tag-lt">LIT</span></div>
+          <div>
+            <strong>M3 PRO vs. LIT Provenance</strong>
+            <p><code>M3 PRO</code> = measured directly on uncontended Apple M3 Pro (11 cores, 18 GiB). <code>LIT</code> = peer-reviewed NIST / IACR baseline.</p>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="band">
-      <div class="toolbar" style="margin-top:0">
-        <div>
-          <span class="eyebrow">Measured Apple M3 Pro Sweeps (11 Cores, release+native)</span>
-          <h2>8 Core Schemes + Lemur &amp; leanXMSS</h2>
-        </div>
-        <div id="m3-metric-btns" class="segmented">
-          <button type="button" class="active" data-m3="verify_us">Single Verify (µs)</button>
-          <button type="button" data-m3="sign_us">Sign (µs)</button>
-          <button type="button" data-m3="batch1000_11t_ms">Batch N=1,000 11t (ms)</button>
-          <button type="button" data-m3="wire_bytes">PK + Sig Wire (B)</button>
-        </div>
-      </div>
-      <div id="m3-bars-host" class="bar-list" style="margin-top:16px"></div>
+    <section class="tk-pane" data-tk-pane="glossary" hidden>
+      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 14 terms (Shor, XMSS, MTU, FRI…)">
+      <div id="tk-glossary-list" class="tk-glossary-list"></div>
     </section>
 
-    <section class="band">
-      <div class="toolbar" style="margin-top:0">
-        <div>
-          <span class="eyebrow">Complete 40-Scheme Database</span>
-          <h2>Filterable Comparison Table</h2>
-        </div>
-        <input id="sig-search" class="input" type="search" placeholder="Search scheme, NIST, MAYO, HAWK...">
-      </div>
-      <div id="fam-btns" class="tab-group" style="margin-bottom:10px"><button class="tab active" data-fam="ALL">All 40 Schemes</button><button class="tab" data-fam="Classical Reference (Non-PQ)">Classical Reference (Non-PQ)</button><button class="tab" data-fam="Code-Based, MPC-in-the-Head &amp; Isogeny (NIST Round 2)">Code-Based, MPC-in-the-Head &amp;…</button><button class="tab" data-fam="Hash-Based Stateful">Hash-Based Stateful</button><button class="tab" data-fam="Hash-Based Stateless">Hash-Based Stateless</button><button class="tab" data-fam="Lattice Multi-Sig &amp; Threshold">Lattice Multi-Sig &amp;…</button><button class="tab" data-fam="Lattice Standardized &amp; NIST Round 2">Lattice Standardized &amp;…</button><button class="tab" data-fam="Multivariate MQ (NIST Round 2)">Multivariate MQ (NIST…</button></div>
-      <div id="sig-count" class="muted" style="margin-bottom:8px"></div>
-      <div class="table-wrap"><table>
-        <thead><tr><th>Scheme</th><th>Family</th><th>NIST</th><th class="n">PK (B)</th><th class="n">Sig (B)</th><th class="n">Total Wire</th><th class="n">Sign</th><th class="n">Verify</th><th>Flags</th></tr></thead>
-        <tbody id="sig-tbody"></tbody>
-      </table></div>
+    <section class="tk-pane" data-tk-pane="jump" hidden>
+      <div class="mono-kicker" style="margin-bottom:8px">MODULES (00–05)</div>
+      <div class="tk-jump-list"><a class="tk-jump-link" href="index.html"><span>Overview</span><span class="mono muted">00</span></a><a class="tk-jump-link" href="stark-zk.html"><span>STARKs &amp; ZK/TEE</span><span class="mono muted">01</span></a><a class="tk-jump-link" href="signatures.html"><span>PQ Signatures</span><span class="mono muted">02</span></a><a class="tk-jump-link" href="chains-impact.html"><span>Chain Impact</span><span class="mono muted">03</span></a><a class="tk-jump-link" href="readiness.html"><span>Top-100 Readiness</span><span class="mono muted">04</span></a><a class="tk-jump-link" href="playbook.html"><span>What To Do</span><span class="mono muted">05</span></a></div>
+      <div class="mono-kicker" style="margin:20px 0 8px">RAW JSON ARTIFACTS (11)</div>
+      <div class="tk-raw-list"><a class="tk-raw-link" href="data/raw/architecture_models.json" download><span>architecture_models.json</span><span class="tk-raw-size">20.0 KB ↓</span></a><a class="tk-raw-link" href="data/raw/leanvm_bench.json" download><span>leanvm_bench.json</span><span class="tk-raw-size">14.1 KB ↓</span></a><a class="tk-raw-link" href="data/raw/lemur_bench.json" download><span>lemur_bench.json</span><span class="tk-raw-size">10.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/native_chain_resources.json" download><span>native_chain_resources.json</span><span class="tk-raw-size">88.2 KB ↓</span></a><a class="tk-raw-link" href="data/raw/network_implications.json" download><span>network_implications.json</span><span class="tk-raw-size">146.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/pq_signature_encyclopedia.json" download><span>pq_signature_encyclopedia.json</span><span class="tk-raw-size">63.5 KB ↓</span></a><a class="tk-raw-link" href="data/raw/raw_pq_bench.json" download><span>raw_pq_bench.json</span><span class="tk-raw-size">33.3 KB ↓</span></a><a class="tk-raw-link" href="data/raw/resource_domino_model.json" download><span>resource_domino_model.json</span><span class="tk-raw-size">241.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/stark_aggregation_deep_dive.json" download><span>stark_aggregation_deep_dive.json</span><span class="tk-raw-size">50.5 KB ↓</span></a><a class="tk-raw-link" href="data/raw/starknet_paradex_audit.json" download><span>starknet_paradex_audit.json</span><span class="tk-raw-size">34.6 KB ↓</span></a><a class="tk-raw-link" href="data/raw/top100_pq_readiness.json" download><span>top100_pq_readiness.json</span><span class="tk-raw-size">304.6 KB ↓</span></a></div>
     </section>
-    
-  </main>
-  <footer class="site-footer">
-    PQ-Ready Research Observatory · Measured on Apple M3 Pro (11 cores / 18 GiB) · Verified NIST FIPS 204/205/206 &amp; Top-100 Protocol Audits · <a href="playbook.html#open-data">Open JSON Data</a>
-  </footer>
+  </div>
+</aside>
+<div id="info-popover" class="info-popover" hidden role="dialog" aria-live="polite">
+  <div class="ip-head">
+    <span id="ip-title" class="ip-title"></span>
+    <button type="button" id="ip-close" class="ip-close" aria-label="Close explanation">×</button>
+  </div>
+  <p id="ip-body" class="ip-body"></p>
+  <div id="ip-why" class="ip-why"></div>
+</div>
   <script src="data/signatures_data.js"></script>
   <script src="assets/app.js"></script>
 </body>

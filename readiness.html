@@ -1,178 +1,427 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>(function(){var t=localStorage.getItem('pq-theme')||'light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;})();</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Top-100 Blockchain PQ Readiness Index — PQ-Ready Research Observatory</title>
+  <title>Top-100 Readiness — PQ-Ready Research Observatory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body data-page="readiness">
-  <header class="site-header">
-    <div class="nav-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-mark">PQ</span>
-        <span class="brand-name">PQ-Ready Observatory</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a class="" href="index.html">Observatory</a>
-        <a class="active" href="readiness.html">Top-100 Index</a>
-        <a class="" href="stark-zk.html">STARK &amp; ZK Lab</a>
-        <a class="" href="signatures.html">40 Signatures</a>
-        <a class="" href="chains-impact.html">Chain Impact</a>
-        <a class="" href="playbook.html">Playbook</a>
-      </nav>
-      <button id="theme-toggle" class="theme-btn" type="button">◐ Deep Ink</button>
+  <div class="page-shell">
+    
+    <header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-pq">PQ</span>
+      <span class="brand-ready">READY</span>
+    </a>
+    <nav class="nav-wide" aria-label="Primary navigation">
+      <a class="nav-link" href="index.html">Overview</a>
+        <a class="nav-link" href="stark-zk.html">STARKs &amp; ZK/TEE</a>
+        <a class="nav-link" href="signatures.html">PQ Signatures</a>
+        <a class="nav-link" href="chains-impact.html">Chain Impact</a>
+        <a class="nav-link is-active" href="readiness.html">Top-100 Readiness</a>
+        <a class="nav-link" href="playbook.html">What To Do</a>
+    </nav>
+    <div class="header-meta-wide">
+      <span class="date-pill"><span class="orange-sq"></span>DEC 2026</span>
+      <button type="button" class="toolkit-trigger" data-open-toolkit aria-label="Open Help Kit Drawer">? Toolkit</button>
     </div>
-  </header>
-  <main class="container">
-    
-    <section class="band band--first">
-      <span class="eyebrow">Module 01 · Deterministic 100-Protocol Audit (50 L1s + 50 L2s)</span>
-      <h1>Top-100 Blockchain <em class="serif-ital">Post-Quantum</em> Readiness Index</h1>
-      <p class="lead">Measures each network's Standalone Protocol Score alongside its Current Effective Score (reflecting shared L1 consensus, data-availability commitments, and bridge inheritance) and What-If PQ L1 Score.</p>
+    <div class="header-narrow">
+      <span class="active-mob-label">Top-100 Readiness</span>
+      <button type="button" class="toolkit-trigger toolkit-trigger--sm" data-open-toolkit aria-label="Open Help Kit Drawer">?</button>
+      <button type="button" id="mob-menu-btn" class="mob-menu-btn" aria-expanded="false" aria-controls="mob-drawer" aria-label="Toggle navigation menu">≡</button>
+    </div>
+  </div>
+  <nav id="mob-drawer" class="mob-drawer" hidden aria-label="Mobile navigation">
+    <a class="mob-nav-row" href="index.html"><span>Overview</span><span class="mob-idx">00</span></a>
+        <a class="mob-nav-row" href="stark-zk.html"><span>STARKs &amp; ZK/TEE</span><span class="mob-idx">01</span></a>
+        <a class="mob-nav-row" href="signatures.html"><span>PQ Signatures</span><span class="mob-idx">02</span></a>
+        <a class="mob-nav-row" href="chains-impact.html"><span>Chain Impact</span><span class="mob-idx">03</span></a>
+        <a class="mob-nav-row is-active" href="readiness.html"><span>Top-100 Readiness</span><span class="mob-idx">04</span></a>
+        <a class="mob-nav-row" href="playbook.html"><span>What To Do</span><span class="mob-idx">05</span></a>
+  </nav>
+</header>
+    <main class="main-wrap">
+      
+    <section class="page-hero">
+      <span class="section-kicker">MODULE 04 · 100-CHAIN POST-QUANTUM READINESS INDEX (50 L1s + 50 L2s)</span>
+      <h1>Top-100 Blockchain Post-Quantum Readiness Index</h1>
+      <p>Separates each chain's <strong style="font-weight:600">Standalone Stack Score</strong> from its <strong style="font-weight:600">Current Effective Score</strong> (dragged down by parent L1 BLS consensus, canonical ECDSA bridges, BN254 proof wrappers, and EIP-4844 KZG blobs) and <strong style="font-weight:600">What-If PQ L1 Score</strong>.</p>
+    </section>
 
-      <div class="stat-strip">
-        <div class="stat-cell">
-          <span class="stat-cell__label">50 L1 Effective Avg</span>
-          <span class="stat-cell__val">45.78</span>
-          <span class="stat-cell__sub">Leaders: QRL (96), CKB (87), Algorand (69)</span>
+    <section class="summary-tiles" style="margin-bottom:36px">
+      <div class="sum-tile"><span class="mono-kicker">50 L1 CHAINS AVG</span><span class="sum-val">45.78</span><span class="sum-note">Leaders: QRL (96), Nervos CKB (87), Algorand (69), Bitcoin/NEAR/Stellar (62)</span></div>
+      <div class="sum-tile"><span class="mono-kicker">50 L2s STANDALONE AVG</span><span class="sum-val">36.38</span><span class="sum-note">Native AA + STARK VMs lead (Miden 59, Starknet 53)</span></div>
+      <div class="sum-tile"><span class="mono-kicker">50 L2s EFFECTIVE AVG <button type="button" class="info-btn" data-info="L2 Gravity Drag" aria-label="Explain term: L2 Gravity Drag">i</button></span><span class="sum-val sum-val--orange">16.78</span><span class="sum-note">Avg L1 inheritance penalty: −19.6 pts</span></div>
+      <div class="sum-tile"><span class="mono-kicker">50 L2s WHAT-IF PQ L1 <button type="button" class="info-btn" data-info="What-If PQ L1" aria-label="Explain term: What-If PQ L1">i</button></span><span class="sum-val">33.82</span><span class="sum-note">Immediate lift upon settling on Vault / Lean PQ L1</span></div>
+    </section>
+
+    <section class="band" style="border-top:0;padding-top:16px">
+      <div class="band-head">
+        <div class="band-head-title">
+          <span class="section-kicker">4A · INTERACTIVE TOP-100 LEADERBOARD</span>
+          <h2>Search, filter &amp; sort all 100 audited chains</h2>
         </div>
-        <div class="stat-cell">
-          <span class="stat-cell__label">50 L2 Standalone Avg</span>
-          <span class="stat-cell__val">36.38</span>
-          <span class="stat-cell__sub">Miden (59), Starknet (53), ZKsync (52)</span>
+        <p>Open any row for its 7-dimension breakdown, the L1 penalties it inherits, and its key gaps.</p>
+      </div>
+      <div class="chain-table-wrap" id="chain-table" data-limit="0">
+  <div class="ct-toolbar">
+    <div class="ct-controls-left">
+      <input id="ct-search" class="arch-input" type="search" placeholder="Search chain…">
+      <div class="seg-group" id="ct-layer-chips">
+        <button type="button" class="seg-btn is-active" data-layer="all">All</button>
+        <button type="button" class="seg-btn" data-layer="L1">L1s</button>
+        <button type="button" class="seg-btn" data-layer="L2">L2s</button>
+      </div>
+    </div>
+    <div class="ct-controls-right">
+      <span class="mono-kicker">SORT</span>
+      <div class="seg-group" id="ct-sort-chips">
+        <button type="button" class="seg-btn is-active" data-sort="E">Effective</button>
+        <button type="button" class="seg-btn" data-sort="S">Standalone</button>
+        <button type="button" class="seg-btn" data-sort="W">What-if</button>
+      </div>
+      <div class="export-actions">
+        <button type="button" id="ct-copy-md" class="arch-btn">Copy Markdown</button>
+        <button type="button" id="ct-dl-csv" class="arch-btn">Download CSV</button>
+      </div>
+    </div>
+  </div>
+  <div class="ct-head">
+    <span>#</span>
+    <span>Chain</span>
+    <span>Effective ▮ · L1 drag ▨ · What-if ┃ <button type="button" class="info-btn" data-info="L2 Gravity Drag" aria-label="Explain term: L2 Gravity Drag">i</button></span>
+    <span class="r">Effective</span>
+    <span class="r">Standalone</span>
+    <span class="r">What-if</span>
+    <span class="r">Drag</span>
+    <span></span>
+  </div>
+  <div id="ct-rows" class="ct-rows"></div>
+  <div class="ct-footer">
+    <span id="ct-count" class="mono muted"></span>
+    <button type="button" id="ct-toggle-all" class="arch-btn" hidden></button>
+  </div>
+</div>
+    </section>
+
+    <section class="band">
+      <div class="band-head-title" style="margin-bottom:28px">
+        <span class="section-kicker">4B · METHODOLOGY</span>
+        <h2 style="margin:0;font:500 clamp(26px,3.2vw,40px)/1.05 var(--font-sans);letter-spacing:-0.03em">How every point is awarded</h2>
+      </div>
+      <div class="score-method is-rules-open" id="score-method-main">
+  <div class="sm-cards">
+    <div class="sm-card">
+      <span class="mono-kicker">A · STANDALONE</span>
+      <div class="sm-bar"><div class="sm-bar-fill" style="width:53%"></div></div>
+      <p>The chain's <strong>own stack</strong>, scored on 7 dimensions out of 100. For an L2 this ignores whatever it settles on: its accounts, hashes, prover, SDKs and roadmap only.</p>
+    </div>
+    <div class="sm-card">
+      <span class="mono-kicker">B · EFFECTIVE (TODAY)</span>
+      <div class="sm-bar sm-bar--split">
+        <div class="sm-bar-fill" style="width:36%"></div>
+        <div class="sm-bar-hatch" style="width:17%"></div>
+      </div>
+      <p>Standalone <strong>minus an L1 dependency penalty</strong> for what the L2 inherits: Shor-broken parent consensus, KZG blob DA, ECDSA bridges. Capped at parent L1 effective + 5. For sovereign L1s, Effective = Standalone.</p>
+    </div>
+    <div class="sm-card">
+      <span class="mono-kicker">C · WHAT-IF PQ L1 <button type="button" class="info-btn" data-info="What-If PQ L1" aria-label="Explain term: What-If PQ L1">i</button></span>
+      <div class="sm-bar sm-bar--rel">
+        <div class="sm-bar-fill" style="width:53%"></div>
+        <div class="sm-bar-tick" style="left:53%"></div>
+      </div>
+      <p>The score if the parent L1 were <strong>fully post-quantum</strong> (a Vault / Lean-PQ L1): the inheritance penalty drops to zero. In principle this equals Standalone.</p>
+    </div>
+  </div>
+
+  <div class="sm-grid">
+    <div class="sm-rubric">
+      <div class="sm-rubric-head">
+        <span>THE 100-POINT RUBRIC</span>
+        <button type="button" class="sm-rules-toggle" data-toggle-rules>Hide scoring rules</button>
+        <span>MAX PTS</span>
+      </div>
+      <div class="rubric-stack"><div class="rubric-seg" style="width:20%;background:#141413" title="User Sigs &amp; Account Abstraction: 20 pts"></div><div class="rubric-seg" style="width:20%;background:#3A3934" title="Consensus / Finality Signatures: 20 pts"></div><div class="rubric-seg" style="width:15%;background:#5C5A52" title="State / Trie Hash Hygiene: 15 pts"></div><div class="rubric-seg" style="width:10%;background:#7D7A70" title="ZK / Verification Proof System: 10 pts"></div><div class="rubric-seg" style="width:10%;background:#9C998E" title="Address Public-Key Exposure: 10 pts"></div><div class="rubric-seg" style="width:10%;background:#B9B6AC" title="SDK, Wallets &amp; Upgrade Governance: 10 pts"></div><div class="rubric-seg" style="width:15%;background:#D3D0C5" title="PQ Roadmap Execution: 15 pts"></div></div>
+      <div class="rubric-list"><div class="rubric-row">
+              <div class="rubric-row-head">
+                <span class="rubric-swatch" style="background:#141413"></span>
+                <span class="rubric-name">User Sigs &amp; Account Abstraction</span>
+                <span class="rubric-pts">20</span>
+              </div>
+              <p class="rubric-rule" data-rule-text>20 if default PQ user sigs (QRL); else AA base (native=10, EIP-7702/4337=6, script/multisig=4, EOA=1) + mainnet opt-in PQ account bonus (+8 full, +5–6 partial) or active PQ AA testnet bonus (+4).</p>
+            </div><div class="rubric-row">
+              <div class="rubric-row-head">
+                <span class="rubric-swatch" style="background:#3A3934"></span>
+                <span class="rubric-name">Consensus / Finality Signatures</span>
+                <span class="rubric-pts">20</span>
+              </div>
+              <p class="rubric-rule" data-rule-text>20 if hash-based PoW or PQ XMSS consensus; 7 if live mainnet PQ State Proofs alongside classical finality (Algorand); 3 if active PQ consensus devnet/testnet spec; 0 otherwise.</p>
+            </div><div class="rubric-row">
+              <div class="rubric-row-head">
+                <span class="rubric-swatch" style="background:#5C5A52"></span>
+                <span class="rubric-name">State / Trie Hash Hygiene</span>
+                <span class="rubric-pts">15</span>
+              </div>
+              <p class="rubric-rule" data-rule-text>15 baseline for standard hash trees (SHA-256/Keccak-256/BLAKE2b/3); -6 if Shor-vulnerable EC/Pedersen/Sinsemilla hash or KZG state commitment; -2 if algebraic SNARK hash (Poseidon) in persistent tries without full hash-only migration.</p>
+            </div><div class="rubric-row">
+              <div class="rubric-row-head">
+                <span class="rubric-swatch" style="background:#7D7A70"></span>
+                <span class="rubric-name">ZK / Verification Proof System</span>
+                <span class="rubric-pts">10</span>
+              </div>
+              <p class="rubric-rule" data-rule-text>10 for pure hash STARK (FRI/WHIR); 6 if none (no pairing trap); 4 for optimistic EVM fault proofs; 3 for discrete-log IPA/Bulletproofs; 1 for pairing SNARK (BN254 Groth16/Plonk/KZG).</p>
+            </div><div class="rubric-row">
+              <div class="rubric-row-head">
+                <span class="rubric-swatch" style="background:#9C998E"></span>
+                <span class="rubric-name">Address Public-Key Exposure</span>
+                <span class="rubric-pts">10</span>
+              </div>
+              <p class="rubric-rule" data-rule-text>10 if PQ-safe address keys; 6 if hash-hidden until first spend; 1 if raw public key is always exposed on-chain.</p>
+            </div><div class="rubric-row">
+              <div class="rubric-row-head">
+                <span class="rubric-swatch" style="background:#B9B6AC"></span>
+                <span class="rubric-name">SDK, Wallets &amp; Upgrade Governance</span>
+                <span class="rubric-pts">10</span>
+              </div>
+              <p class="rubric-rule" data-rule-text>10 if high readiness + mainnet PQ shipped; 9 if high; 5 if medium; 2 if low.</p>
+            </div><div class="rubric-row">
+              <div class="rubric-row-head">
+                <span class="rubric-swatch" style="background:#D3D0C5"></span>
+                <span class="rubric-name">PQ Roadmap Execution</span>
+                <span class="rubric-pts">15</span>
+              </div>
+              <p class="rubric-rule" data-rule-text>15 if live mainnet + PQ default; 12 if live mainnet opt-in; 7 if testnet or active spec; 3 if research only; 0 if none.</p>
+            </div></div>
+    </div>
+
+    <div class="sm-worked">
+      <span class="mono-kicker">WORKED EXAMPLE · STARKNET</span>
+      <div class="dark-card">
+        <div class="dark-kv"><span>Standalone (14+0+7+10+6+9+7)</span><span>53</span></div>
+        <div class="dark-kv is-orange"><span>− Ethereum BLS consensus</span><span>−8</span></div>
+        <div class="dark-kv is-orange"><span>− EIP-4844 KZG blob DA</span><span>−6</span></div>
+        <div class="dark-kv is-orange"><span>− L1 bridge / escape hatch ECDSA</span><span>−3</span></div>
+        <div class="dark-kv dark-kv--total"><span>Effective today</span><span>36</span></div>
+        <div class="dark-kv is-emerald"><span>What-if PQ L1 (penalty → 0)</span><span>53</span></div>
+      </div>
+      <code class="formula-code">effective = max(0, min(standalone − l1_penalty, round(parent_l1_effective + 5)))</code>
+      <div class="sandstone-note">
+        <span class="sand-kicker">OPEN ISSUE · WHAT-IF BELOW STANDALONE</span>
+        <p>46 of 50 L2s score 2–4 points lower in What-If than Standalone (e.g. ZKsync Era 52 → 48, Arbitrum One 39 → 37). Only Starknet, Paradex, Polygon Miden and Immutable X hold steady. The published dataset doesn't document this adjustment yet.</p>
+      </div>
+    </div>
+  </div>
+</div>
+    </section>
+
+    <section class="band">
+      <div class="band-head-title" style="margin-bottom:28px;max-width:880px">
+        <span class="section-kicker">4C · L2 STACK TRANSITION NOTES · STARKNET, PARADEX (MADARA) &amp; MIDEN</span>
+        <h2 style="margin:0;font:500 clamp(26px,3.2vw,40px)/1.05 var(--font-sans);letter-spacing:-0.03em;text-wrap:balance">Constructive migration path for STARK-native L2s</h2>
+        <p style="margin:0;font:400 15px/1.55 var(--font-sans);color:var(--ink-soft)">STARK-native rollups (Polygon Miden 59 standalone / 42 effective, Starknet 53 / 36, Paradex 41 / 24) hold the highest L2 stack scores thanks to hash-based FRI verifiers and native Account Abstraction. Reaching full PQ maturity requires completing trie migrations from Pedersen to BLAKE2s, rotating wallet defaults to Falcon-512, upgrading sequencer keys, and resolving Ethereum L1 KZG/BLS settlement inheritance.</p>
+      </div>
+      <div class="audit-layers"><div class="audit-layer-row">
+              <div style="display:flex;gap:12px;align-items:flex-start">
+                <span class="mono muted" style="font-size:12px;padding-top:2px">01</span>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font:500 15px/1.3 var(--font-sans)">1. User Account Signatures &amp; Native Account Abstraction (__validate__)</span>
+                  <span class="st-badge" style="background:#FF5A1F;color:#141413;align-self:flex-start">Shor-broken</span>
+                </div>
+              </div>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)">Default production wallets (Argent X / Ready, Braavos, OpenZeppelin Account preset) sign transactions using STARK-curve ECDSA, secp256k1 ECDSA, or secp256r1 (WebAuthn/Secure Enclave hardware signers). Experimental/opt-in Cairo Falcon-512 accounts exist via OpenZeppelin cairo-pq-verifiers (oz-hint, oz-direct) and S2morrow.</p>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink)"><span class="mono" style="font-weight:500;font-size:11px;color:var(--emerald)">FIX → </span>Wallets (Ready/Argent, Braavos) must ship default or seamless one-click hybrid/Falcon-512 (or hash-based) key rotation for existing accounts, standardize a Starknet SNIP for Falcon-512 (resolving SHAKE-256 vs Poseidon/BLAKE2s hash-to-point), and subsidize or compress PQ validation gas.</p>
+            </div><div class="audit-layer-row">
+              <div style="display:flex;gap:12px;align-items:flex-start">
+                <span class="mono muted" style="font-size:12px;padding-top:2px">02</span>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font:500 15px/1.3 var(--font-sans)">2. Transaction Hashing &amp; Legacy Formats</span>
+                  <span class="st-badge" style="background:#E9C46A;color:#141413;align-self:flex-start">Partial / mixed</span>
+                </div>
+              </div>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)">User txs (INVOKE v3, DECLARE v3, DEPLOY_ACCOUNT v3) use Poseidon. L1_HANDLER transactions still use STARK-curve Pedersen. Legacy tx v0/v1/v2 used Pedersen (deprecated in v0.14.0 via SNIP-16).</p>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink)"><span class="mono" style="font-weight:500;font-size:11px;color:var(--emerald)">FIX → </span>Migrate L1_HANDLER transaction hashing from Pedersen to Poseidon or BLAKE2s-256, and consider migrating v3 tx hashing to BLAKE2s-256 if eliminating algebraic hash exposure.</p>
+            </div><div class="audit-layer-row">
+              <div style="display:flex;gap:12px;align-items:flex-start">
+                <span class="mono muted" style="font-size:12px;padding-top:2px">03</span>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font:500 15px/1.3 var(--font-sans)">3. State Commitment &amp; Global State Tries</span>
+                  <span class="st-badge" style="background:#FF5A1F;color:#141413;align-self:flex-start">Shor-broken</span>
+                </div>
+              </div>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)">Global state_commitment = Poseidon(&#x27;STARKNET_STATE_V0&#x27;, contract_trie_root, class_trie_root). Class Trie uses Poseidon leaves (mapping class_hash -&gt; compiled_class_hash). Contract Trie leaves AND Contract Storage Tries use STARK-curve Pedersen.</p>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink)"><span class="mono" style="font-weight:500;font-size:11px;color:var(--emerald)">FIX → </span>Execute the planned state trie migration (part of Starknet&#x27;s PQ roadmap targeting 2027) replacing all Pedersen Merkle-Patricia node and leaf commitments in the Contract Trie and Storage Tries with BLAKE2s-256.</p>
+            </div><div class="audit-layer-row">
+              <div style="display:flex;gap:12px;align-items:flex-start">
+                <span class="mono muted" style="font-size:12px;padding-top:2px">04</span>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font:500 15px/1.3 var(--font-sans)">4. Contract Identity, Class Hashes &amp; Storage Addressing</span>
+                  <span class="st-badge" style="background:#FF5A1F;color:#141413;align-self:flex-start">Shor-broken</span>
+                </div>
+              </div>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)">Contract address derivation uses 4-step STARK-curve Pedersen chain (+ Pedersen array hash of constructor calldata). Storage mapping/struct slots use sn_keccak + Pedersen chains. Sierra class_hash uses Poseidon; v0.14.1+ compiled_class_hash uses BLAKE2s; legacy Cairo 0 class_hash used Pedersen.</p>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink)"><span class="mono" style="font-weight:500;font-size:11px;color:var(--emerald)">FIX → </span>Introduce a versioned contract address derivation prefix using BLAKE2s-256, deprecate Pedersen storage slot derivation in Cairo compiler/Scarb codegen in favor of BLAKE2s or Poseidon, and freeze/migrate legacy Cairo 0 class hashes.</p>
+            </div><div class="audit-layer-row">
+              <div style="display:flex;gap:12px;align-items:flex-start">
+                <span class="mono muted" style="font-size:12px;padding-top:2px">05</span>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font:500 15px/1.3 var(--font-sans)">5. Starknet OS (SNOS) &amp; Block Header Commitments</span>
+                  <span class="st-badge" style="background:#E9C46A;color:#141413;align-self:flex-start">Partial / mixed</span>
+                </div>
+              </div>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)">As of Starknet v0.14.3 (July 2026 mainnet), SNOS program_hash and config_hash migrated from Pedersen to BLAKE2s-256. Block hashes and block commitments (transaction_commitment, receipt_commitment, event_commitment, state_diff_commitment) use Poseidon.</p>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink)"><span class="mono" style="font-weight:500;font-size:11px;color:var(--emerald)">FIX → </span>Optionally migrate block_hash and block commitments from Poseidon to BLAKE2s-256 to unify on non-algebraic, Stwo-native hashing and remove CICO/Groebner cryptanalysis exposure.</p>
+            </div><div class="audit-layer-row">
+              <div style="display:flex;gap:12px;align-items:flex-start">
+                <span class="mono muted" style="font-size:12px;padding-top:2px">06</span>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font:500 15px/1.3 var(--font-sans)">6. Execution Proving &amp; In-Protocol Proof Verification</span>
+                  <span class="st-badge" style="background:#FF5A1F;color:#141413;align-self:flex-start">Shor-broken</span>
+                </div>
+              </div>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)">Stwo (Circle STARKs over Mersenne prime M31 = 2^31 - 1 with CM31/QM31 extension tower, FRI, BLAKE2s Merkle/Fiat-Shamir) replaced legacy Stone prover on mainnet. SNIP-36 (v0.14.2) enables native in-protocol Stwo proof verification.</p>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink)"><span class="mono" style="font-weight:500;font-size:11px;color:var(--emerald)">FIX → </span>None required for PQ soundness of STARK proving itself; ensure any L1 settlement verifier uses pure FRI + Keccak-256/BLAKE2s without pairing wrappers.</p>
+            </div><div class="audit-layer-row">
+              <div style="display:flex;gap:12px;align-items:flex-start">
+                <span class="mono muted" style="font-size:12px;padding-top:2px">07</span>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font:500 15px/1.3 var(--font-sans)">7. Decentralized Sequencer &amp; L2 Consensus</span>
+                  <span class="st-badge" style="background:#FF5A1F;color:#141413;align-self:flex-start">Shor-broken</span>
+                </div>
+              </div>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)">Starknet v0.14.0 (Grinta) introduced decentralized sequencing via Malachite BFT (Tendermint-style consensus), independent mempools, and ~6s block times.</p>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink)"><span class="mono" style="font-weight:500;font-size:11px;color:var(--emerald)">FIX → </span>Upgrade Malachite BFT consensus validator keys and P2P transport authentication to PQ signatures (e.g., ML-DSA, Falcon-512, or hash-based XMSS/STARK-aggregated signatures).</p>
+            </div><div class="audit-layer-row">
+              <div style="display:flex;gap:12px;align-items:flex-start">
+                <span class="mono muted" style="font-size:12px;padding-top:2px">08</span>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <span style="font:500 15px/1.3 var(--font-sans)">8. Ethereum L1 Settlement, Data Availability &amp; Bridges</span>
+                  <span class="st-badge" style="background:#FF5A1F;color:#141413;align-self:flex-start">Shor-broken</span>
+                </div>
+              </div>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)">SHARP GpsStatementVerifier / CpuVerifier (pure hash-based FRI + Keccak-256 on EVM — NO BN254 Groth16/KZG proof wrapper), BUT inherits Ethereum EIP-4844 KZG blobs (BLS12-381), Beacon Chain BLS12-381 consensus, and ECDSA L1 multisig/admin keys on Starknet.sol and StarkGate.</p>
+              <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink)"><span class="mono" style="font-weight:500;font-size:11px;color:var(--emerald)">FIX → </span>Either wait for Ethereum L1&#x27;s multi-year PQ overhaul (~2029+ for Beam Chain / leanVM / PQ blobs &amp; PQ accounts), or migrate settlement &amp; DA off Ethereum to a sovereign hash-based PQ L1 such as StarkWare&#x27;s proposed Starknet L1 (&#x27;Vault&#x27;).</p>
+            </div></div>
+      <div class="split-2">
+        <div class="dark-card">
+          <span class="mono-kicker" style="color:#B9B6AC">STARKNET · 53 → 36 → 53 → 62</span>
+          <div class="dark-kv"><span>Effective today (ETH L1)</span><span>36 (−17)</span></div>
+          <div class="dark-kv is-emerald"><span>What-if Starknet Vault L1</span><span>53 (+17)</span></div>
+          <div class="dark-kv"><span>Full PQ maturity (drop EC tries + default AA)</span><span>62</span></div>
         </div>
-        <div class="stat-cell">
-          <span class="stat-cell__label">50 L2 Effective Avg</span>
-          <span class="stat-cell__val">16.78</span>
-          <span class="stat-cell__sub">Avg L1 inheritance gap: -19.6 pts</span>
-        </div>
-        <div class="stat-cell">
-          <span class="stat-cell__label">50 L2 What-If PQ L1</span>
-          <span class="stat-cell__val">33.82</span>
-          <span class="stat-cell__sub">Immediate settlement lift on PQ L1</span>
+        <div class="dark-card">
+          <span class="mono-kicker" style="color:#B9B6AC">PARADEX / MADARA · 41 → 24 → 41 → 52</span>
+          <div class="dark-kv"><span>Effective today (ETH + SIWE)</span><span>24 (−17)</span></div>
+          <div class="dark-kv is-emerald"><span>What-if PQ L1 settlement</span><span>41 (+17)</span></div>
+          <div class="dark-kv"><span>Full PQ maturity (drop SIWE + EC)</span><span>52</span></div>
         </div>
       </div>
     </section>
 
-    <section class="band" id="leaderboard">
-      <div class="toolbar" style="margin-top:0">
-        <div>
-          <span class="eyebrow">Interactive Leaderboard</span>
-          <h2>All 100 Audited Chains</h2>
-        </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-          <div id="score-metric-toggle" class="segmented" role="group" aria-label="Score Metric">
-            <button type="button" class="active" data-metric="eff">Effective Score</button>
-            <button type="button" data-metric="std">Standalone Score</button>
-            <button type="button" data-metric="whatif">What-If PQ L1</button>
+    <section class="band band--last" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
+      <span class="section-kicker">4D · EXPORT DATASET</span>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn-outline" href="data/raw/top100_pq_readiness.json" download>top100_pq_readiness.json ↓</a>
+        <a class="btn-outline" href="data/raw/starknet_paradex_audit.json" download>starknet_paradex_audit.json ↓</a>
+      </div>
+    </section>
+    
+    </main>
+    <footer class="site-footer">
+  <div class="footer-inner">
+    <span>PQ-Ready Research Observatory · Empirical benchmarks on Apple M3 Pro (11 cores / 18 GiB) + verified NIST FIPS 204/205/206 &amp; Top-100 protocol audits</span>
+    <span>Stateless archival build</span>
+  </div>
+</footer>
+  </div>
+  <div id="toolkit-backdrop" class="tk-backdrop" hidden></div>
+<aside id="toolkit-drawer" class="tk-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="tk-title">
+  <div class="tk-head">
+    <div>
+      <div class="mono-kicker">USER HELP KIT</div>
+      <h2 id="tk-title" class="tk-title">Field Guide &amp; Visual Key</h2>
+    </div>
+    <button type="button" id="tk-close" class="tk-close" aria-label="Close Toolkit">×</button>
+  </div>
+  <div class="tk-tabs" role="tablist">
+    <button type="button" class="tk-tab is-active" data-tk-tab="visuals" role="tab" aria-selected="true">Visual Key</button>
+    <button type="button" class="tk-tab" data-tk-tab="glossary" role="tab" aria-selected="false">Glossary (16)</button>
+    <button type="button" class="tk-tab" data-tk-tab="jump" role="tab" aria-selected="false">Jump &amp; Raw</button>
+  </div>
+  <div class="tk-body">
+    <section class="tk-pane is-active" data-tk-pane="visuals">
+      <p class="tk-intro">Every bar, tick, and badge follows one visual grammar across all six modules.</p>
+      <div class="tk-key-list">
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-eff"></span></div>
+          <div>
+            <strong>■ Solid Ink Bar — Effective Score</strong>
+            <p>Actual post-quantum score today after parent L1 penalties (consensus BLS, KZG blobs, ECDSA bridges).</p>
           </div>
-          <button id="btn-copy-md" class="btn" type="button">Copy Markdown</button>
-          <button id="btn-dl-csv" class="btn" type="button">Download CSV</button>
         </div>
-      </div>
-
-      <div class="toolbar">
-        <div id="cat-btns" class="tab-group">
-          <button class="tab active" data-cat="ALL">All 100</button>
-          <button class="tab" data-cat="L1">50 L1s</button>
-          <button class="tab" data-cat="ZK Rollup">ZK Rollups</button>
-          <button class="tab" data-cat="Optimistic Rollup">Optimistic</button>
-          <button class="tab" data-cat="Validium / Plasma">Validiums</button>
-          <button class="tab" data-cat="Appchain">Appchains</button>
-          <button class="tab" data-cat="Bitcoin L2">Bitcoin L2s</button>
-          <button class="tab" data-cat="Sidechain">Sidechains</button>
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-eff-half"></span><span class="sw-drag"></span></div>
+          <div>
+            <strong>▨ Orange Hatched Stripe — L1 Gravity Drag</strong>
+            <p>Points lost by an L2 due to parent L1 cryptography. For sovereign L1s, drag is zero.</p>
+          </div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <input id="top-search" class="input" type="search" placeholder="Search chain, hash, sig, L1...">
-          <select id="top-sort" class="select">
-            <option value="eff">Sort: Effective</option>
-            <option value="std">Sort: Standalone</option>
-            <option value="whatif">Sort: What-If PQ L1</option>
-            <option value="aa">Sort: AA &amp; User Sigs</option>
-            <option value="hash">Sort: Hash Hygiene</option>
-          </select>
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-eff-half"></span><span class="sw-tick"></span></div>
+          <div>
+            <strong>┃ Emerald 2px Tick — What-If PQ L1</strong>
+            <p>Projected L2 score if settled on a hash-based PQ L1 (e.g., Vault or Lean Ethereum).</p>
+          </div>
         </div>
-      </div>
-
-      <div id="count-lbl" class="muted" style="margin-bottom:8px"></div>
-      <div class="table-wrap"><table>
-        <thead><tr>
-          <th class="n">#</th>
-          <th>Chain &amp; Stack</th>
-          <th class="n" id="score-col-hdr">Effective</th>
-          <th class="n">Std / PQ L1</th>
-          <th>Consensus &amp; Tx Auth</th>
-          <th>AA &amp; Proof</th>
-          <th>PK &amp; Roadmap</th>
-          <th class="n"></th>
-        </tr></thead>
-        <tbody id="top-tbody"></tbody>
-      </table></div>
-    </section>
-
-    <section class="band" id="inheritance-scatter">
-      <span class="eyebrow">L1 Inheritance Lift &amp; Methodology</span>
-      <h2>Standalone Stack Score vs. Current Effective Score</h2>
-      <p class="lead">Hover or click any point to inspect its exact Standalone, Effective, and What-If PQ L1 lift. Dashed vertical stems show immediate gains when L2s settle on a hash-based PQ L1.</p>
-
-      <div class="grid-asymmetric" style="margin-top:16px">
-        <div class="svg-wrap"><svg id="gravity-svg" viewBox="0 0 680 420" aria-label="Standalone vs Effective PQ Readiness Scatter Plot">
-      <rect x="54" y="24" width="602" height="352" rx="3" fill="var(--bg)" stroke="var(--border)"/>
-      <line x1="54.0" y1="24" x2="54.0" y2="376" stroke="var(--border)" stroke-dasharray="3,4"/><line x1="54" y1="376.0" x2="656" y2="376.0" stroke="var(--border)" stroke-dasharray="3,4"/><text x="54.0" y="392" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">0</text><text x="46" y="380.0" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">0</text><line x1="174.4" y1="24" x2="174.4" y2="376" stroke="var(--border)" stroke-dasharray="3,4"/><line x1="54" y1="305.6" x2="656" y2="305.6" stroke="var(--border)" stroke-dasharray="3,4"/><text x="174.4" y="392" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">20</text><text x="46" y="309.6" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">20</text><line x1="294.8" y1="24" x2="294.8" y2="376" stroke="var(--border)" stroke-dasharray="3,4"/><line x1="54" y1="235.2" x2="656" y2="235.2" stroke="var(--border)" stroke-dasharray="3,4"/><text x="294.8" y="392" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">40</text><text x="46" y="239.2" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">40</text><line x1="415.2" y1="24" x2="415.2" y2="376" stroke="var(--border)" stroke-dasharray="3,4"/><line x1="54" y1="164.8" x2="656" y2="164.8" stroke="var(--border)" stroke-dasharray="3,4"/><text x="415.2" y="392" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">60</text><text x="46" y="168.8" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">60</text><line x1="535.6" y1="24" x2="535.6" y2="376" stroke="var(--border)" stroke-dasharray="3,4"/><line x1="54" y1="94.4" x2="656" y2="94.4" stroke="var(--border)" stroke-dasharray="3,4"/><text x="535.6" y="392" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">80</text><text x="46" y="98.4" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">80</text><line x1="656.0" y1="24" x2="656.0" y2="376" stroke="var(--border)" stroke-dasharray="3,4"/><line x1="54" y1="24.0" x2="656" y2="24.0" stroke="var(--border)" stroke-dasharray="3,4"/><text x="656.0" y="392" text-anchor="middle" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">100</text><text x="46" y="28.0" text-anchor="end" font-family="var(--font-mono)" font-size="10.5" fill="var(--muted)">100</text>
-      <line x1="54.0" y1="376.0" x2="656.0" y2="24.0" stroke="var(--border-strong)" stroke-dasharray="5,4" stroke-width="1.4"/><text x="90.1" y="344.3" font-family="var(--font-mono)" font-size="9.5" fill="var(--muted)" transform="rotate(-31 90.1 344.3)">1:1 Sovereign Parity</text>
-      <g class="gr-pt" data-name="Bitcoin" style="cursor:pointer"><circle cx="427.2" cy="157.8" r="5.6" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/><text x="435.2" y="151.8" text-anchor="start" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">Bitcoin</text></g><g class="gr-pt" data-name="Ethereum" style="cursor:pointer"><circle cx="343.0" cy="207.0" r="5.6" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/><text x="334.0" y="200.0" text-anchor="end" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">Ethereum</text></g><g class="gr-pt" data-name="Solana" style="cursor:pointer"><circle cx="294.8" cy="235.2" r="5.6" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/><text x="285.8" y="228.2" text-anchor="end" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">Solana</text></g><g class="gr-pt" data-name="BNB Smart Chain" style="cursor:pointer"><circle cx="282.8" cy="242.2" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Tron" style="cursor:pointer"><circle cx="306.8" cy="228.2" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Sui" style="cursor:pointer"><circle cx="397.1" cy="175.4" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Aptos" style="cursor:pointer"><circle cx="373.1" cy="189.4" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Cardano" style="cursor:pointer"><circle cx="306.8" cy="228.2" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Polkadot" style="cursor:pointer"><circle cx="258.7" cy="256.3" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Avalanche C/P-Chain" style="cursor:pointer"><circle cx="282.8" cy="242.2" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="TON" style="cursor:pointer"><circle cx="306.8" cy="228.2" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="NEAR" style="cursor:pointer"><circle cx="427.2" cy="157.8" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Filecoin" style="cursor:pointer"><circle cx="228.6" cy="273.9" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Cosmos Hub" style="cursor:pointer"><circle cx="343.0" cy="207.0" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Celestia" style="cursor:pointer"><circle cx="324.9" cy="217.6" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Osmosis" style="cursor:pointer"><circle cx="270.7" cy="249.3" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="dYdX v4" style="cursor:pointer"><circle cx="252.7" cy="259.8" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Algorand" style="cursor:pointer"><circle cx="469.4" cy="133.1" r="5.6" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/><text x="459.4" y="137.1" text-anchor="end" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">Algorand</text></g><g class="gr-pt" data-name="Hedera" style="cursor:pointer"><circle cx="343.0" cy="207.0" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="XRPL" style="cursor:pointer"><circle cx="343.0" cy="207.0" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Stellar" style="cursor:pointer"><circle cx="427.2" cy="157.8" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="ICP" style="cursor:pointer"><circle cx="306.8" cy="228.2" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Tezos" style="cursor:pointer"><circle cx="355.0" cy="200.0" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Flow" style="cursor:pointer"><circle cx="246.6" cy="263.4" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="MultiversX" style="cursor:pointer"><circle cx="276.7" cy="245.8" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Kaspa" style="cursor:pointer"><circle cx="343.0" cy="207.0" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Zcash" style="cursor:pointer"><circle cx="349.0" cy="203.5" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Monero" style="cursor:pointer"><circle cx="288.8" cy="238.7" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Nervos CKB" style="cursor:pointer"><circle cx="577.7" cy="69.8" r="5.6" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/><text x="567.7" y="73.8" text-anchor="end" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">Nervos CKB</text></g><g class="gr-pt" data-name="QRL" style="cursor:pointer"><circle cx="631.9" cy="38.1" r="5.6" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/><text x="621.9" y="42.1" text-anchor="end" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">QRL</text></g><g class="gr-pt" data-name="Hyperliquid L1" style="cursor:pointer"><circle cx="282.8" cy="242.2" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Berachain" style="cursor:pointer"><circle cx="264.7" cy="252.8" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Monad" style="cursor:pointer"><circle cx="282.8" cy="242.2" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Sei" style="cursor:pointer"><circle cx="282.8" cy="242.2" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Injective" style="cursor:pointer"><circle cx="264.7" cy="252.8" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Sonic" style="cursor:pointer"><circle cx="282.8" cy="242.2" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Cronos" style="cursor:pointer"><circle cx="355.0" cy="200.0" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Kava" style="cursor:pointer"><circle cx="264.7" cy="252.8" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Gnosis Chain" style="cursor:pointer"><circle cx="282.8" cy="242.2" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="VeChain" style="cursor:pointer"><circle cx="288.8" cy="238.7" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Kaia" style="cursor:pointer"><circle cx="306.8" cy="228.2" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="IOTA" style="cursor:pointer"><circle cx="306.8" cy="228.2" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Vaulta/EOS" style="cursor:pointer"><circle cx="258.7" cy="256.3" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Ergo" style="cursor:pointer"><circle cx="361.0" cy="196.5" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Conflux" style="cursor:pointer"><circle cx="282.8" cy="242.2" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Kadena" style="cursor:pointer"><circle cx="397.1" cy="175.4" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Bittensor" style="cursor:pointer"><circle cx="379.1" cy="185.9" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Akash" style="cursor:pointer"><circle cx="306.8" cy="228.2" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Secret Network" style="cursor:pointer"><circle cx="252.7" cy="259.8" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Tempo" style="cursor:pointer"><circle cx="391.1" cy="178.9" r="3.8" fill="#1447E6" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Starknet" style="cursor:pointer"><line x1="373.1" y1="249.3" x2="373.1" y2="189.4" stroke="#0D7A5F" stroke-dasharray="2,2" stroke-width="1.2" opacity="0.65"/><circle cx="373.1" cy="189.4" r="3" fill="none" stroke="#0D7A5F" stroke-width="1.2"/><circle cx="373.1" cy="249.3" r="5.6" fill="#0D7A5F" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/><text x="382.1" y="260.3" text-anchor="start" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">Starknet</text></g><g class="gr-pt" data-name="Paradex" style="cursor:pointer"><circle cx="300.8" cy="291.5" r="3.8" fill="#7C3AED" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Arbitrum One" style="cursor:pointer"><line x1="288.8" y1="319.7" x2="288.8" y2="245.8" stroke="#B45309" stroke-dasharray="2,2" stroke-width="1.2" opacity="0.65"/><circle cx="288.8" cy="245.8" r="3" fill="none" stroke="#B45309" stroke-width="1.2"/><circle cx="288.8" cy="319.7" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Arbitrum Nova" style="cursor:pointer"><circle cx="288.8" cy="319.7" r="3.8" fill="#0E7C56" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Base" style="cursor:pointer"><circle cx="288.8" cy="319.7" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="OP Mainnet" style="cursor:pointer"><circle cx="288.8" cy="319.7" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Unichain" style="cursor:pointer"><circle cx="288.8" cy="319.7" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="World Chain" style="cursor:pointer"><circle cx="276.7" cy="326.7" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Ink" style="cursor:pointer"><circle cx="270.7" cy="330.2" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Soneium" style="cursor:pointer"><circle cx="270.7" cy="330.2" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Blast" style="cursor:pointer"><circle cx="252.7" cy="340.8" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Mantle" style="cursor:pointer"><circle cx="270.7" cy="330.2" r="3.8" fill="#0D7A5F" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Mode" style="cursor:pointer"><circle cx="270.7" cy="330.2" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Linea" style="cursor:pointer"><circle cx="270.7" cy="330.2" r="3.8" fill="#0D7A5F" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Scroll" style="cursor:pointer"><circle cx="258.7" cy="337.3" r="3.8" fill="#0D7A5F" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="ZKsync Era" style="cursor:pointer"><line x1="367.0" y1="273.9" x2="367.0" y2="207.0" stroke="#0D7A5F" stroke-dasharray="2,2" stroke-width="1.2" opacity="0.65"/><circle cx="367.0" cy="207.0" r="3" fill="none" stroke="#0D7A5F" stroke-width="1.2"/><circle cx="367.0" cy="273.9" r="3.8" fill="#0D7A5F" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Abstract" style="cursor:pointer"><circle cx="294.8" cy="316.2" r="3.8" fill="#0E7C56" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Polygon PoS" style="cursor:pointer"><circle cx="282.8" cy="302.1" r="3.8" fill="#5C646D" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Polygon zkEVM" style="cursor:pointer"><circle cx="258.7" cy="337.3" r="3.8" fill="#0D7A5F" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Polygon Miden" style="cursor:pointer"><line x1="409.2" y1="228.2" x2="409.2" y2="168.3" stroke="#0D7A5F" stroke-dasharray="2,2" stroke-width="1.2" opacity="0.65"/><circle cx="409.2" cy="168.3" r="3" fill="none" stroke="#0D7A5F" stroke-width="1.2"/><circle cx="409.2" cy="228.2" r="5.6" fill="#0D7A5F" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/><text x="418.2" y="223.2" text-anchor="start" font-family="var(--font-sans)" font-size="10.5" font-weight="600" fill="var(--ink)">Polygon Miden</text></g><g class="gr-pt" data-name="Taiko" style="cursor:pointer"><circle cx="270.7" cy="330.2" r="3.8" fill="#0D7A5F" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Immutable X (StarkEx)" style="cursor:pointer"><circle cx="240.6" cy="305.6" r="3.8" fill="#0E7C56" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Immutable zkEVM" style="cursor:pointer"><circle cx="222.6" cy="337.3" r="3.8" fill="#0E7C56" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Celo L2" style="cursor:pointer"><circle cx="270.7" cy="330.2" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Metis" style="cursor:pointer"><circle cx="252.7" cy="319.7" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Boba Network" style="cursor:pointer"><circle cx="252.7" cy="340.8" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Lisk" style="cursor:pointer"><circle cx="270.7" cy="330.2" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Swellchain" style="cursor:pointer"><circle cx="270.7" cy="330.2" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Fraxtal" style="cursor:pointer"><circle cx="270.7" cy="330.2" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Zora" style="cursor:pointer"><circle cx="270.7" cy="330.2" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Mint" style="cursor:pointer"><circle cx="252.7" cy="340.8" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Katana" style="cursor:pointer"><circle cx="270.7" cy="330.2" r="3.8" fill="#0D7A5F" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Fuel Ignition" style="cursor:pointer"><circle cx="312.9" cy="305.6" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Aztec" style="cursor:pointer"><circle cx="270.7" cy="330.2" r="3.8" fill="#0D7A5F" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Eclipse" style="cursor:pointer"><circle cx="210.5" cy="344.3" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Movement" style="cursor:pointer"><circle cx="252.7" cy="319.7" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="MegaETH" style="cursor:pointer"><circle cx="270.7" cy="330.2" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Plume" style="cursor:pointer"><circle cx="270.7" cy="309.1" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Initia" style="cursor:pointer"><circle cx="252.7" cy="295.0" r="3.8" fill="#7C3AED" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Story" style="cursor:pointer"><circle cx="264.7" cy="288.0" r="3.8" fill="#7C3AED" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Ronin" style="cursor:pointer"><circle cx="252.7" cy="340.8" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Manta Pacific" style="cursor:pointer"><circle cx="240.6" cy="326.7" r="3.8" fill="#B45309" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="zkLink Nova" style="cursor:pointer"><circle cx="276.7" cy="326.7" r="3.8" fill="#0D7A5F" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Stacks" style="cursor:pointer"><circle cx="252.7" cy="298.6" r="3.8" fill="#D9381E" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Rootstock (RSK)" style="cursor:pointer"><circle cx="264.7" cy="291.5" r="3.8" fill="#5C646D" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Core" style="cursor:pointer"><circle cx="264.7" cy="291.5" r="3.8" fill="#D9381E" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Bitlayer" style="cursor:pointer"><circle cx="252.7" cy="298.6" r="3.8" fill="#D9381E" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Merlin Chain" style="cursor:pointer"><circle cx="222.6" cy="316.2" r="3.8" fill="#D9381E" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="BOB" style="cursor:pointer"><circle cx="288.8" cy="319.7" r="3.8" fill="#D9381E" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g><g class="gr-pt" data-name="Babylon" style="cursor:pointer"><circle cx="240.6" cy="305.6" r="3.8" fill="#D9381E" stroke="var(--surface)" stroke-width="1.1" opacity="0.9"/></g>
-      <text x="355.0" y="412" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--ink)">Standalone Protocol Score (0–100)</text>
-      <text x="15" y="200.0" text-anchor="middle" font-family="var(--font-mono)" font-size="11" fill="var(--ink)" transform="rotate(-90 15 200.0)">Current Effective Score (0–100)</text>
-    </svg></div>
-        <div id="gravity-inspector" class="card"></div>
-      </div>
-
-      <div style="margin-top:28px">
-        <span class="eyebrow">100-Point Deterministic Rubric</span>
-        <h3>7 Weighted Scoring Tracks</h3>
-        <p class="muted" style="margin-bottom:14px">L1 Inheritance Cap: <code>effective_score = max(0, min(standalone_score - l1_dependency_penalty, round(parent_l1_effective + 5)))</code></p>
-        <div class="bar-list"><div class="bar-row" style="grid-template-columns:210px 140px 1fr"><span><b>User Sigs &amp; Account Abstraction</b> <span class="muted num">(20 pts)</span></span><div class="bar-track" style="height:10px"><i style="width:20%;--c:var(--cobalt)"></i></div><span class="muted" style="font-size:0.8rem">20 if default PQ user sigs (QRL); else AA base (Native AA=10, EIP-7702 / 4337=6, Script / Multisig=4, EOA Only=1) + mainnet opt-in PQ user account bonus (+8 full PQ account, +5-+6 partial host/pallet) or active PQ AA testnet bonus (+4).</span></div><div class="bar-row" style="grid-template-columns:210px 140px 1fr"><span><b>Consensus / Finality Signatures</b> <span class="muted num">(20 pts)</span></span><div class="bar-track" style="height:10px"><i style="width:20%;--c:var(--cobalt)"></i></div><span class="muted" style="font-size:0.8rem">20 if hash-based PoW or XMSS PQ consensus enabled; 7 if live mainnet PQ State Proofs alongside classical finality (Algorand); 3 if active PQ consensus devnet/testnet spec; 0 otherwise.</span></div><div class="bar-row" style="grid-template-columns:210px 140px 1fr"><span><b>State / Trie Hash Hygiene</b> <span class="muted num">(15 pts)</span></span><div class="bar-track" style="height:10px"><i style="width:15%;--c:var(--cobalt)"></i></div><span class="muted" style="font-size:0.8rem">15 baseline for standard hash trees (SHA-256/Keccak-256/BLAKE2b/3); -6 if Shor-vulnerable EC/Pedersen/Sinsemilla hash or KZG state commitment; -2 if algebraic SNARK hash (Poseidon) in persistent tries without full hash-only migration.</span></div><div class="bar-row" style="grid-template-columns:210px 140px 1fr"><span><b>ZK / Verification Proof System</b> <span class="muted num">(10 pts)</span></span><div class="bar-track" style="height:10px"><i style="width:10%;--c:var(--cobalt)"></i></div><span class="muted" style="font-size:0.8rem">10 for pure hash STARK (Hash STARK); 6 if EOA Only (no pairing trap); 4 for Optimistic EVM fault proofs; 3 for discrete-log IPA/Bulletproofs; 1 for pairing SNARK (BN254 Groth16/Plonk/KZG).</span></div><div class="bar-row" style="grid-template-columns:210px 140px 1fr"><span><b>Address Public-Key Exposure</b> <span class="muted num">(10 pts)</span></span><div class="bar-track" style="height:10px"><i style="width:10%;--c:var(--cobalt)"></i></div><span class="muted" style="font-size:0.8rem">10 if PQ-Safe PK; 6 if Hash-Hidden PK; 1 if Exposed PK.</span></div><div class="bar-row" style="grid-template-columns:210px 140px 1fr"><span><b>SDK, Wallets &amp; Upgrade Governance</b> <span class="muted num">(10 pts)</span></span><div class="bar-track" style="height:10px"><i style="width:10%;--c:var(--cobalt)"></i></div><span class="muted" style="font-size:0.8rem">10 if high + mainnet PQ shipped; 9 if high; 5 if medium; 2 if low.</span></div><div class="bar-row" style="grid-template-columns:210px 140px 1fr"><span><b>PQ Roadmap Execution</b> <span class="muted num">(15 pts)</span></span><div class="bar-track" style="height:10px"><i style="width:15%;--c:var(--cobalt)"></i></div><span class="muted" style="font-size:0.8rem">15 if Live Mainnet + PQ default; 12 if Live Mainnet opt-in; 7 if Active Spec / Testnet; 3 if Research; 0 if EOA Only.</span></div></div>
-      </div>
-    </section>
-
-    <section class="band" id="l2-transition">
-      <span class="eyebrow">L2 Architectural Transition Path</span>
-      <h2>How Modern L2 Stacks Transition to Post-Quantum Security</h2>
-      <p class="lead">Account-abstracted, hash-STARK rollups already hold the strongest protocol foundations among Layer-2s — and clarify the exact engineering milestones separating standalone design from full end-to-end PQ settlement.</p>
-
-      <div class="grid-4" style="margin-top:18px">
-        <div class="card card--emerald">
-          <span class="eyebrow">01 · Hash-Based Proof Stacks</span>
-          <h3>STARK &amp; FRI Without Pairing Wrappers</h3>
-          <p class="muted">Polygon Miden (<code>59</code> standalone / <code>42</code> effective) and Starknet (<code>53</code> standalone / <code>36</code> effective) verify hash-based FRI STARKs directly on EVM via <code>SHARP</code> and <code>Winterfell</code>, avoiding Shor-broken BN254 Groth16 wrappers.</p>
+        <div class="tk-key-item">
+          <div class="tk-squares"><span class="sq-blk"></span><span class="sq-org"></span><span class="sq-org"></span></div>
+          <div>
+            <strong>■ = 64 Bytes — Wire Footprint Unit</strong>
+            <p>Each square in Fig. 0 represents 64 B of PK + signature payload; 65 B ECDSA = 2 squares vs. 124 for SLH-DSA.</p>
+          </div>
         </div>
-        <div class="card card--accent-left">
-          <span class="eyebrow">02 · Native AA &amp; Signer Agility</span>
-          <h3>Protocol-Level PQ Verification</h3>
-          <p class="muted">Native account abstraction lets Starknet and CairoVM appchains like Paradex (<code>41</code> standalone / <code>24</code> effective) support Falcon-512 verification in <code>__validate__</code> without an L2 hard fork once wallets adopt PQ presets.</p>
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-mtu"></span><span class="sw-mtu-line"></span></div>
+          <div>
+            <strong>┃ 1,232 B — Solana Legacy UDP MTU</strong>
+            <p>Green bars fit inside 1,232 B UDP packets; orange bars exceed it and require Tx v1 (4,096 B) or SIMD-0742.</p>
+          </div>
         </div>
-        <div class="card card--amber">
-          <span class="eyebrow">03 · Progressive Hash Upgrades</span>
-          <h3>v0.14.1/3 BLAKE2s &amp; Trie Migration</h3>
-          <p class="muted">Starknet's <code>Stwo</code> Circle STARK prover and v0.14.1/3 BLAKE2s migration accelerate proving while steadily retiring legacy elliptic-curve Pedersen state commitments and EVM onboarding key derivations (e.g., SIWE <code>grindKey</code>).</p>
-        </div>
-        <div class="card card--emerald">
-          <span class="eyebrow">04 · PQ L1 / Vault Settlement</span>
-          <h3>Immediate +17 Pt Inheritance Lift</h3>
-          <p class="muted">Because Ethereum BLS consensus, EIP-4844 KZG blobs, and canonical ECDSA bridges impose a 17-point cap today, settling on a hash-based PQ L1 or Vault immediately unlocks Starknet (36 → 53), Miden (42 → 59), and Paradex (24 → 41).</p>
+        <div class="tk-key-item">
+          <div class="tk-badges-row"><span class="mono-tag-dk">M3 PRO</span><span class="mono-tag-lt">LIT</span></div>
+          <div>
+            <strong>M3 PRO vs. LIT Provenance</strong>
+            <p><code>M3 PRO</code> = measured directly on uncontended Apple M3 Pro (11 cores, 18 GiB). <code>LIT</code> = peer-reviewed NIST / IACR baseline.</p>
+          </div>
         </div>
       </div>
     </section>
-    
-  </main>
-  <footer class="site-footer">
-    PQ-Ready Research Observatory · Measured on Apple M3 Pro (11 cores / 18 GiB) · Verified NIST FIPS 204/205/206 &amp; Top-100 Protocol Audits · <a href="playbook.html#open-data">Open JSON Data</a>
-  </footer>
+
+    <section class="tk-pane" data-tk-pane="glossary" hidden>
+      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 14 terms (Shor, XMSS, MTU, FRI…)">
+      <div id="tk-glossary-list" class="tk-glossary-list"></div>
+    </section>
+
+    <section class="tk-pane" data-tk-pane="jump" hidden>
+      <div class="mono-kicker" style="margin-bottom:8px">MODULES (00–05)</div>
+      <div class="tk-jump-list"><a class="tk-jump-link" href="index.html"><span>Overview</span><span class="mono muted">00</span></a><a class="tk-jump-link" href="stark-zk.html"><span>STARKs &amp; ZK/TEE</span><span class="mono muted">01</span></a><a class="tk-jump-link" href="signatures.html"><span>PQ Signatures</span><span class="mono muted">02</span></a><a class="tk-jump-link" href="chains-impact.html"><span>Chain Impact</span><span class="mono muted">03</span></a><a class="tk-jump-link" href="readiness.html"><span>Top-100 Readiness</span><span class="mono muted">04</span></a><a class="tk-jump-link" href="playbook.html"><span>What To Do</span><span class="mono muted">05</span></a></div>
+      <div class="mono-kicker" style="margin:20px 0 8px">RAW JSON ARTIFACTS (11)</div>
+      <div class="tk-raw-list"><a class="tk-raw-link" href="data/raw/architecture_models.json" download><span>architecture_models.json</span><span class="tk-raw-size">20.0 KB ↓</span></a><a class="tk-raw-link" href="data/raw/leanvm_bench.json" download><span>leanvm_bench.json</span><span class="tk-raw-size">14.1 KB ↓</span></a><a class="tk-raw-link" href="data/raw/lemur_bench.json" download><span>lemur_bench.json</span><span class="tk-raw-size">10.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/native_chain_resources.json" download><span>native_chain_resources.json</span><span class="tk-raw-size">88.2 KB ↓</span></a><a class="tk-raw-link" href="data/raw/network_implications.json" download><span>network_implications.json</span><span class="tk-raw-size">146.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/pq_signature_encyclopedia.json" download><span>pq_signature_encyclopedia.json</span><span class="tk-raw-size">63.5 KB ↓</span></a><a class="tk-raw-link" href="data/raw/raw_pq_bench.json" download><span>raw_pq_bench.json</span><span class="tk-raw-size">33.3 KB ↓</span></a><a class="tk-raw-link" href="data/raw/resource_domino_model.json" download><span>resource_domino_model.json</span><span class="tk-raw-size">241.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/stark_aggregation_deep_dive.json" download><span>stark_aggregation_deep_dive.json</span><span class="tk-raw-size">50.5 KB ↓</span></a><a class="tk-raw-link" href="data/raw/starknet_paradex_audit.json" download><span>starknet_paradex_audit.json</span><span class="tk-raw-size">34.6 KB ↓</span></a><a class="tk-raw-link" href="data/raw/top100_pq_readiness.json" download><span>top100_pq_readiness.json</span><span class="tk-raw-size">304.6 KB ↓</span></a></div>
+    </section>
+  </div>
+</aside>
+<div id="info-popover" class="info-popover" hidden role="dialog" aria-live="polite">
+  <div class="ip-head">
+    <span id="ip-title" class="ip-title"></span>
+    <button type="button" id="ip-close" class="ip-close" aria-label="Close explanation">×</button>
+  </div>
+  <p id="ip-body" class="ip-body"></p>
+  <div id="ip-why" class="ip-why"></div>
+</div>
   <script src="data/readiness_data.js"></script>
   <script src="assets/app.js"></script>
 </body>

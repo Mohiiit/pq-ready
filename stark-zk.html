@@ -1,147 +1,410 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>(function(){var t=localStorage.getItem('pq-theme')||'light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;})();</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>STARK &amp; ZK/TEE Placement Lab — PQ-Ready Research Observatory</title>
+  <title>STARKs &amp; ZK/TEE — PQ-Ready Research Observatory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
-<body data-page="stark-zk">
-  <header class="site-header">
-    <div class="nav-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-mark">PQ</span>
-        <span class="brand-name">PQ-Ready Observatory</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a class="" href="index.html">Observatory</a>
-        <a class="" href="readiness.html">Top-100 Index</a>
-        <a class="active" href="stark-zk.html">STARK &amp; ZK Lab</a>
-        <a class="" href="signatures.html">40 Signatures</a>
-        <a class="" href="chains-impact.html">Chain Impact</a>
-        <a class="" href="playbook.html">Playbook</a>
-      </nav>
-      <button id="theme-toggle" class="theme-btn" type="button">◐ Deep Ink</button>
+<body data-page="starks">
+  <div class="page-shell">
+    
+    <header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-pq">PQ</span>
+      <span class="brand-ready">READY</span>
+    </a>
+    <nav class="nav-wide" aria-label="Primary navigation">
+      <a class="nav-link" href="index.html">Overview</a>
+        <a class="nav-link is-active" href="stark-zk.html">STARKs &amp; ZK/TEE</a>
+        <a class="nav-link" href="signatures.html">PQ Signatures</a>
+        <a class="nav-link" href="chains-impact.html">Chain Impact</a>
+        <a class="nav-link" href="readiness.html">Top-100 Readiness</a>
+        <a class="nav-link" href="playbook.html">What To Do</a>
+    </nav>
+    <div class="header-meta-wide">
+      <span class="date-pill"><span class="orange-sq"></span>DEC 2026</span>
+      <button type="button" class="toolkit-trigger" data-open-toolkit aria-label="Open Help Kit Drawer">? Toolkit</button>
     </div>
-  </header>
-  <main class="container">
-    
-    <section class="band band--first">
-      <span class="eyebrow">Module 02 · Committee Topology, Arithmetization &amp; ZK/TEE Hybrids</span>
-      <h1>STARK Aggregation, <em class="serif-ital">Slot Budgets</em> &amp; Placement Lab</h1>
-      <p class="lead">STARK signature aggregation beats raw PQ signatures only when committees exceed ~300 signers and per-subnet aggregators collapse into a recursive tree. Toggle chains below to see exact latency and wire budgets.</p>
+    <div class="header-narrow">
+      <span class="active-mob-label">STARKs &amp; ZK/TEE</span>
+      <button type="button" class="toolkit-trigger toolkit-trigger--sm" data-open-toolkit aria-label="Open Help Kit Drawer">?</button>
+      <button type="button" id="mob-menu-btn" class="mob-menu-btn" aria-expanded="false" aria-controls="mob-drawer" aria-label="Toggle navigation menu">≡</button>
+    </div>
+  </div>
+  <nav id="mob-drawer" class="mob-drawer" hidden aria-label="Mobile navigation">
+    <a class="mob-nav-row" href="index.html"><span>Overview</span><span class="mob-idx">00</span></a>
+        <a class="mob-nav-row is-active" href="stark-zk.html"><span>STARKs &amp; ZK/TEE</span><span class="mob-idx">01</span></a>
+        <a class="mob-nav-row" href="signatures.html"><span>PQ Signatures</span><span class="mob-idx">02</span></a>
+        <a class="mob-nav-row" href="chains-impact.html"><span>Chain Impact</span><span class="mob-idx">03</span></a>
+        <a class="mob-nav-row" href="readiness.html"><span>Top-100 Readiness</span><span class="mob-idx">04</span></a>
+        <a class="mob-nav-row" href="playbook.html"><span>What To Do</span><span class="mob-idx">05</span></a>
+  </nav>
+</header>
+    <main class="main-wrap">
+      
+    <section class="page-hero">
+      <span class="section-kicker">MODULE 01 · PROVER ARITHMETIZATION, COMMITTEE TOPOLOGY &amp; ZK/TEE HYBRIDS</span>
+      <h1>Cairo STARK vs. Plonkish STARK vs. leanVM vs. ZK/TEE Aggregation</h1>
+      <p>Replacing BLS aggregators with STARK proofs only beats raw PQ signatures when two conditions hold simultaneously: committee size exceeds ~300 signers AND the network collapses multiple aggregators per subnet into a recursive tree.</p>
     </section>
 
-    <section class="band">
-      <div class="toolbar" style="margin-top:0">
-        <div>
-          <span class="eyebrow">Interactive Slot Budget Simulator</span>
-          <h2>Ethereum Mainnet vs. BNB Smart Chain</h2>
-        </div>
-        <div id="sim-chain-btns" class="segmented">
-          <button type="button" class="active" data-sim="ethereum">Ethereum Mainnet (64 Committees · 4,000 ms)</button>
-          <button type="button" data-sim="bnb">BNB Smart Chain (21 Validators · 450 ms)</button>
-        </div>
+    <section class="band" style="border-top:0;padding-top:16px">
+      <div class="band-head-title" style="margin-bottom:24px">
+        <span class="section-kicker">1A · PROVER ARCHITECTURE HEAD-TO-HEAD <button type="button" class="info-btn" data-info="FRI vs. Groth16" aria-label="Explain term: FRI vs. Groth16">i</button></span>
+        <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Five provers, one question: does it survive Shor?</h2>
       </div>
-      <div id="sim-body" style="margin-top:12px"></div>
-    </section>
-
-    <section class="band">
-      <span class="eyebrow">5-Prover Architecture Comparison</span>
-      <h2>Cairo Stwo vs. Plonky3+WHIR vs. leanVM vs. Binius64 vs. Classic PLONK</h2>
-      <div class="grid-5" style="margin-top:16px">
-        <div class="card card--accent-left">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
-            <h3 style="margin:0">Cairo Stwo</h3>
-            <span class="badge g">PQ Safe</span>
+      <div class="prover-grid-5"><div class="prover-card is-dark">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <span style="font:600 16px/1.2 var(--font-sans)">Classic PLONK (KZG)</span>
+            <span class="st-badge" style="background:#FF5A1F;color:#141413">NOT PQ-SAFE</span>
           </div>
-          <div style="display:grid;gap:6px;font-size:0.8rem">
-            <div><span class="muted">Field:</span><br><b>Circle M31 (2³¹−1)</b></div>
-            <div><span class="muted">Proof Size:</span><br><b class="num">50–200 KiB compact</b></div>
-            <div><span class="muted">Verify:</span><br><b>10–20 ms · 6M–20M+ gas</b></div>
-            <div><span class="muted">Mobile Fit:</span><br>Strong (2.1 GiB RAM, NEON)</div>
-            <div style="padding-top:6px;border-top:1px solid var(--border)"><span class="muted">Best Role:</span> <b>Starknet &amp; Cairo Appchains</b></div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div class="prover-kv"><span style="opacity:.65">Curve</span><span>BN254 / BLS12-381</span></div><div class="prover-kv"><span style="opacity:.65">PCS</span><span>KZG + trusted setup</span></div><div class="prover-kv"><span style="opacity:.65">Proof</span><span>0.4–1.5 KB</span></div><div class="prover-kv"><span style="opacity:.65">EVM</span><span>~300k gas</span></div><div class="prover-kv"><span style="opacity:.65">Trap</span><span>Shor breaks pairings</span></div>
           </div>
-        </div>
-        <div class="card card--accent-left">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
-            <h3 style="margin:0">Plonky3 + WHIR</h3>
-            <span class="badge g">PQ Safe</span>
+          <span style="font:500 12px var(--font-sans);margin-top:auto;opacity:.85">Best for: nothing post-quantum</span>
+        </div><div class="prover-card">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <span style="font:600 16px/1.2 var(--font-sans)">Cairo STARK (Stwo)</span>
+            <span class="st-badge" style="background:#1E7A4F;color:#F1EFE8">PQ SAFE</span>
           </div>
-          <div style="display:grid;gap:6px;font-size:0.8rem">
-            <div><span class="muted">Field:</span><br><b>BabyBear / KoalaBear</b></div>
-            <div><span class="muted">Proof Size:</span><br><b class="num">50–114 KiB (WHIR)</b></div>
-            <div><span class="muted">Verify:</span><br><b>0.3–0.6 ms · 3M–5.6M gas</b></div>
-            <div><span class="muted">Mobile Fit:</span><br>Strong for small circuits</div>
-            <div style="padding-top:6px;border-top:1px solid var(--border)"><span class="muted">Best Role:</span> <b>Modular zkVMs (Miden / SP1)</b></div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div class="prover-kv"><span style="opacity:.65">Field</span><span>Circle M31 (2³¹−1)</span></div><div class="prover-kv"><span style="opacity:.65">Hash</span><span>Poseidon2-M31 / BLAKE2s</span></div><div class="prover-kv"><span style="opacity:.65">Speed</span><span>&gt;600k Pos2/s (M3 Pro)</span></div><div class="prover-kv"><span style="opacity:.65">RAM</span><span>2.1 GiB, iPhone NEON</span></div><div class="prover-kv"><span style="opacity:.65">Proof</span><span>~50–200 KB · 6M–20M+ gas</span></div>
           </div>
-        </div>
-        <div class="card card--crimson">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
-            <h3 style="margin:0">Classic PLONK</h3>
-            <span class="badge r">Not PQ-Safe</span>
+          <span style="font:500 12px var(--font-sans);margin-top:auto;opacity:.85">Best for: Starknet / appchains</span>
+        </div><div class="prover-card">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <span style="font:600 16px/1.2 var(--font-sans)">Plonkish (Plonky3+WHIR)</span>
+            <span class="st-badge" style="background:#1E7A4F;color:#F1EFE8">PQ SAFE</span>
           </div>
-          <div style="display:grid;gap:6px;font-size:0.8rem">
-            <div><span class="muted">Field:</span><br><b>BN254 / BLS12-381</b></div>
-            <div><span class="muted">Proof Size:</span><br><b class="num">0.4–1.5 KB</b></div>
-            <div><span class="muted">Verify:</span><br><b>5–15 ms · ~300k EVM gas</b></div>
-            <div><span class="muted">Mobile Fit:</span><br>Tiny circuits only</div>
-            <div style="padding-top:6px;border-top:1px solid var(--border)"><span class="muted">Best Role:</span> <b>Non-PQ (Shor-broken KZG)</b></div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div class="prover-kv"><span style="opacity:.65">Field</span><span>BabyBear / KoalaBear</span></div><div class="prover-kv"><span style="opacity:.65">PCS</span><span>FRI → WHIR (~50–114 KiB)</span></div><div class="prover-kv"><span style="opacity:.65">Verify</span><span>0.3–0.6 ms Rust</span></div><div class="prover-kv"><span style="opacity:.65">EVM</span><span>~3M–5.6M gas</span></div><div class="prover-kv"><span style="opacity:.65">Trap</span><span>Rollups wrap in BN254</span></div>
           </div>
-        </div>
-        <div class="card card--accent-left">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
-            <h3 style="margin:0">leanVM</h3>
-            <span class="badge g">PQ Safe</span>
+          <span style="font:500 12px var(--font-sans);margin-top:auto;opacity:.85">Best for: modular zkVMs (SP1/Miden)</span>
+        </div><div class="prover-card">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <span style="font:600 16px/1.2 var(--font-sans)">leanVM</span>
+            <span class="st-badge" style="background:#1E7A4F;color:#F1EFE8">PQ SAFE · MEASURED</span>
           </div>
-          <div style="display:grid;gap:6px;font-size:0.8rem">
-            <div><span class="muted">Field:</span><br><b>GF(2¹²⁸) + Keccak GKR</b></div>
-            <div><span class="muted">Proof Size:</span><br><b class="num">159–249 KiB (M3 Pro)</b></div>
-            <div><span class="muted">Verify:</span><br><b>6.4–11.3 ms Rust native</b></div>
-            <div><span class="muted">Mobile Fit:</span><br>0.31 GiB (n=21) · 3.8+ GiB (n=1k)</div>
-            <div style="padding-top:6px;border-top:1px solid var(--border)"><span class="muted">Best Role:</span> <b>Lean Ethereum L1 Slots</b></div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div class="prover-kv"><span style="opacity:.65">Field</span><span>GF(2¹²⁸) + Keccak GKR</span></div><div class="prover-kv"><span style="opacity:.65">N=1400</span><span>1.63 s / 208 KB / 11 ms</span></div><div class="prover-kv"><span style="opacity:.65">2→1</span><span>208 ms / 254.8 KB</span></div><div class="prover-kv"><span style="opacity:.65">M4 Max</span><span>702 ms (869k Keccak/s)</span></div><div class="prover-kv"><span style="opacity:.65">RAM</span><span>3.8–4.5 GiB</span></div>
           </div>
-        </div>
-        <div class="card card--accent-left">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px">
-            <h3 style="margin:0">Binius64</h3>
-            <span class="badge g">PQ Safe</span>
+          <span style="font:500 12px var(--font-sans);margin-top:auto;opacity:.85">Best for: Lean Ethereum L1 slots</span>
+        </div><div class="prover-card">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <span style="font:600 16px/1.2 var(--font-sans)">Binius64</span>
+            <span class="st-badge" style="background:#1E7A4F;color:#F1EFE8">PQ SAFE</span>
           </div>
-          <div style="display:grid;gap:6px;font-size:0.8rem">
-            <div><span class="muted">Field:</span><br><b>Binary Tower GF(2ᵏ)</b></div>
-            <div><span class="muted">Proof Size:</span><br><b class="num">322.1 KiB (16 XMSS)</b></div>
-            <div><span class="muted">Verify:</span><br><b>135.3 ms MT (64-vCPU)</b></div>
-            <div><span class="muted">Mobile Fit:</span><br>Low (4–42s 1t server)</div>
-            <div style="padding-top:6px;border-top:1px solid var(--border)"><span class="muted">Best Role:</span> <b>Server Keccak zkVMs</b></div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <div class="prover-kv"><span style="opacity:.65">Field</span><span>64-bit binary tower</span></div><div class="prover-kv"><span style="opacity:.65">16 XMSS</span><span>322.1 KiB proof</span></div><div class="prover-kv"><span style="opacity:.65">Verify</span><span>135.3 ms (64 vCPU)</span></div><div class="prover-kv"><span style="opacity:.65">E2E</span><span>1.10 s, breaks 0.45 s BNB</span></div><div class="prover-kv"><span style="opacity:.65">RAM</span><span>High on consumer CPUs</span></div>
           </div>
+          <span style="font:500 12px var(--font-sans);margin-top:auto;opacity:.85">Best for: server Keccak zkVMs</span>
         </div></div>
-
-      <h3 style="margin-top:28px">In-Circuit Hash Tradeoffs: Poseidon2 vs. Blake2s vs. Keccak-256</h3>
-      <div class="table-wrap"><table>
-        <thead><tr><th>Primitive</th><th>NIST Status</th><th class="n">Constraints / Hash</th><th>Prover Throughput</th><th>Algebraic / Security Notes</th></tr></thead>
-        <tbody><tr><td><b>Poseidon2</b></td><td>Not NIST-standardized</td><td class="n">~300-400 AIR constraints per permutation over…</td><td>Fastest in-circuit by ~50x-100x over bitwise hashes: &gt;500k-600k…</td><td class="muted">Relies on young algebraic assumptions</td></tr><tr><td><b>Blake2s</b></td><td>IETF RFC 7693</td><td class="n">Thousands of constraints per compression block…</td><td>Used primarily OUT-OF-CIRCUIT in Stwo</td><td class="muted">Conservative ARX</td></tr><tr><td><b>Keccak-256</b></td><td>Standardized in NIST FIPS 202</td><td class="n">~30,000+ constraints per Keccak-f[1600] permutation in…</td><td>Slow in prime-field STARKs without GKR: Plonky3 FRI…</td><td class="muted">Decades of public cryptanalysis since SHA-3 competition; immune to algebraic S-box/Groebner…</td></tr><tr><td><b>SHA-256</b></td><td>NIST FIPS 180-4</td><td class="n">Tens of thousands</td><td>Slowest in prime-field STARKs: PSE SHA-256 micro-circuit takes…</td><td class="muted">Battle-tested ARX/Merkle-Damgard primitive with 25+ years of scrutiny; hardware-accelerated</td></tr></tbody>
-      </table></div>
     </section>
 
     <section class="band">
-      <div class="toolbar" style="margin-top:0">
-        <div>
-          <span class="eyebrow">ZK / TEE / Hybrid Placement Explorer</span>
-          <h2>Raw PQ vs. Multi-TEE (2-of-3) vs. Recursive STARK vs. Two-Speed Hybrid</h2>
+      <div class="band-head">
+        <div class="band-head-title">
+          <span class="section-kicker">1B · ETHEREUM (64 COMMITTEES, ~819–1,024 AGGS, 4 s DEADLINE) <button type="button" class="info-btn" data-info="Subnet-Collapsed Tree" aria-label="Explain term: Subnet-Collapsed Tree">i</button></span>
+          <h2>Only a subnet-collapsed tree fits the slot</h2>
         </div>
-        <div id="arch-chain-btns" class="tab-group"><button class="tab active" data-aid="ethereum">Ethereum Mainnet</button><button class="tab" data-aid="sui">Fast BFT L1 (Sui Checkpoints)</button><button class="tab" data-aid="filecoin_f3">Mid-Scale Finality (Filecoin F3)</button></div>
+        <p>Gossip bytes per slot on a log scale. The BLS baseline is 817.7 KB.</p>
       </div>
-      <div id="arch-chain-detail" style="margin-top:10px"></div>
+      <div class="eth-gossip-list"><div class="eth-gossip-row">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font:500 14px var(--font-sans)">Today BLS12-381 (ref)</span>
+            <span class="mono muted" style="font-size:11.5px">prove 0.15 ms agg · verify 0.828 ms/agg</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="eth-bar-track"><div class="eth-bar-fill" style="--bar-w:21.22%;background:#141413"></div></div>
+            <span class="mono" style="font-size:12px;font-weight:500">817.7 KB/slot</span>
+          </div>
+          <span class="st-badge" style="background:#E3E0D6;color:#3A3934">PASS · baseline</span>
+        </div><div class="eth-gossip-row">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font:500 14px var(--font-sans)">Raw Falcon-512 (819 aggs)</span>
+            <span class="mono muted" style="font-size:11.5px">prove 0 ms · verify 761.96 ms aggs</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="eth-bar-track"><div class="eth-bar-fill" style="--bar-w:84.25%;background:#FF5A1F"></div></div>
+            <span class="mono" style="font-size:12px;font-weight:500">420.27 MB/slot</span>
+          </div>
+          <span class="st-badge" style="background:#FF5A1F;color:#141413">FAIL · 514× BLS</span>
+        </div><div class="eth-gossip-row">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font:500 14px var(--font-sans)">Raw ML-DSA-44 (819 aggs)</span>
+            <span class="mono muted" style="font-size:11.5px">prove 0 ms · verify 2,326.84 ms aggs</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="eth-bar-track"><div class="eth-bar-fill" style="--bar-w:97.28%;background:#FF5A1F"></div></div>
+            <span class="mono" style="font-size:12px;font-weight:500">1,527.07 MB/slot</span>
+          </div>
+          <span class="st-badge" style="background:#FF5A1F;color:#141413">FAIL · 1,868× BLS</span>
+        </div><div class="eth-gossip-row">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font:500 14px var(--font-sans)">Naive 819-agg STARKs (leanVM)</span>
+            <span class="mono muted" style="font-size:11.5px">prove 592.2 ms/agg · verify 6,011 ms seq</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="eth-bar-track"><div class="eth-bar-fill" style="--bar-w:81.12%;background:#FF5A1F"></div></div>
+            <span class="mono" style="font-size:12px;font-weight:500">308.31 MB/slot</span>
+          </div>
+          <span class="st-badge" style="background:#FF5A1F;color:#141413">FAILS BOTH</span>
+        </div><div class="eth-gossip-row">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font:500 14px var(--font-sans)">Subnet-collapsed tree: leanVM</span>
+            <span class="mono muted" style="font-size:11.5px">prove 1,840 ms · verify 11.22 ms root</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="eth-bar-track"><div class="eth-bar-fill" style="--bar-w:20.74%;background:#1E7A4F"></div></div>
+            <span class="mono" style="font-size:12px;font-weight:500">0.78 MB/node</span>
+          </div>
+          <span class="st-badge" style="background:#1E7A4F;color:#F1EFE8">PASS · EF Lean Consensus</span>
+        </div><div class="eth-gossip-row">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font:500 14px var(--font-sans)">Subnet-collapsed tree: Plonky3+WHIR</span>
+            <span class="mono muted" style="font-size:11.5px">prove &gt;1M–2M hashes/s · verify 0.3–0.6 ms</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="eth-bar-track"><div class="eth-bar-fill" style="--bar-w:12.93%;background:#1E7A4F"></div></div>
+            <span class="mono" style="font-size:12px;font-weight:500">0.16–0.36 MB/node</span>
+          </div>
+          <span class="st-badge" style="background:#1E7A4F;color:#F1EFE8">PASS · no BN254 wrap</span>
+        </div><div class="eth-gossip-row">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <span style="font:500 14px var(--font-sans)">Subnet-collapsed tree: Cairo Stwo</span>
+            <span class="mono muted" style="font-size:11.5px">prove &gt;600k Pos2/s · verify ~10–20 ms</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div class="eth-bar-track"><div class="eth-bar-fill" style="--bar-w:18.58%;background:#1E7A4F"></div></div>
+            <span class="mono" style="font-size:12px;font-weight:500">0.16–0.63 MB/node</span>
+          </div>
+          <span class="st-badge" style="background:#1E7A4F;color:#F1EFE8">PASS · mobile M31</span>
+        </div></div>
+    </section>
+
+    <section class="band">
+      <div class="band-head-title" style="margin-bottom:24px">
+        <span class="section-kicker">1C · BNB SMART CHAIN (21 VALIDATORS, 0.45 s BLOCK) &amp; CROSSOVER SIMULATOR</span>
+        <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">At n=21, STARKs cost more than they save</h2>
+      </div>
+      <div class="bnb-list"><div class="bnb-row">
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <span style="font:500 14px var(--font-sans)">Today BLS12-381 (ref)</span>
+                <span class="mono muted" style="font-size:11.5px">99 B · 0.02 GB/day</span>
+              </div>
+              <div class="bnb-bar-track">
+                <div class="bnb-bar-fill" style="--bar-w:30.03%;background:#141413"></div>
+                <div class="bnb-limit-line"></div>
+              </div>
+              <span class="mono r" style="font-weight:600;font-size:13px;color:#141413">0.17%</span>
+            </div><div class="bnb-row">
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <span style="font:500 14px var(--font-sans)">Raw FN-DSA-512</span>
+                <span class="mono muted" style="font-size:11.5px">13.0 KB · 2.56 GB/day</span>
+              </div>
+              <div class="bnb-bar-track">
+                <div class="bnb-bar-fill" style="--bar-w:6.46%;background:#1E7A4F"></div>
+                <div class="bnb-limit-line"></div>
+              </div>
+              <span class="mono r" style="font-weight:600;font-size:13px;color:#141413">0.02%</span>
+            </div><div class="bnb-row">
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <span style="font:500 14px var(--font-sans)">Raw ML-DSA-44</span>
+                <span class="mono muted" style="font-size:11.5px">47.3 KB · 9.29 GB/day</span>
+              </div>
+              <div class="bnb-bar-track">
+                <div class="bnb-bar-fill" style="--bar-w:16.27%;background:#1E7A4F"></div>
+                <div class="bnb-limit-line"></div>
+              </div>
+              <span class="mono r" style="font-weight:600;font-size:13px;color:#141413">0.05%</span>
+            </div><div class="bnb-row">
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <span style="font:500 14px var(--font-sans)">Lemur multi-sig</span>
+                <span class="mono muted" style="font-size:11.5px">143.1 KB · 28.1 GB/day</span>
+              </div>
+              <div class="bnb-bar-track">
+                <div class="bnb-bar-fill" style="--bar-w:69.81%;background:#C99A1A"></div>
+                <div class="bnb-limit-line"></div>
+              </div>
+              <span class="mono r" style="font-weight:600;font-size:13px;color:#141413">6.4%</span>
+            </div><div class="bnb-row">
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <span style="font:500 14px var(--font-sans)">leanVM XMSS STARK</span>
+                <span class="mono muted" style="font-size:11.5px">159.4 KB · 31.3 GB/day</span>
+              </div>
+              <div class="bnb-bar-track">
+                <div class="bnb-bar-fill" style="--bar-w:80.72%;background:#C99A1A"></div>
+                <div class="bnb-limit-line"></div>
+              </div>
+              <span class="mono r" style="font-weight:600;font-size:13px;color:#141413">17.3%</span>
+            </div><div class="bnb-row">
+              <div style="display:flex;flex-direction:column;gap:3px">
+                <span style="font:500 14px var(--font-sans)">Binius64 Keccak XMSS</span>
+                <span class="mono muted" style="font-size:11.5px">322.1 KB · 63.3 GB/day</span>
+              </div>
+              <div class="bnb-bar-track">
+                <div class="bnb-bar-fill" style="--bar-w:100.00%;background:#FF5A1F"></div>
+                <div class="bnb-limit-line"></div>
+              </div>
+              <span class="mono r" style="font-weight:600;font-size:13px;color:#C2410C">244.6%</span>
+            </div></div>
+      <p class="mono muted" style="margin:12px 0 0;font-size:12px">Bar = end-to-end ms as share of the 450 ms block (log, right edge = 100%).</p>
+
+      <div class="crossover-panel">
+        <div class="crossover-head">
+          <div>
+            <span class="mono-kicker">INTERACTIVE COMMITTEE SIZE CROSSOVER (N = 21 TO 26,414)</span>
+            <div class="crossover-n-val" id="xover-n-val">N = 300 signers</div>
+          </div>
+          <div class="chip-row">
+            <button type="button" class="chip-btn" data-xover-n="21">BNB (21)</button>
+            <button type="button" class="chip-btn" data-xover-n="126">Sui (126)</button>
+            <button type="button" class="chip-btn is-active" data-xover-n="300">Crossover (~300)</button>
+            <button type="button" class="chip-btn" data-xover-n="851">Filecoin (851)</button>
+            <button type="button" class="chip-btn" data-xover-n="1400">leanVM (1,400)</button>
+            <button type="button" class="chip-btn" data-xover-n="26414">Ethereum (26,414)</button>
+          </div>
+        </div>
+        <input id="xover-slider" class="crossover-slider" type="range" min="0" max="1000" value="372" aria-label="Committee size N">
+        <div id="xover-cards" class="crossover-cards"></div>
+        <div id="xover-verdict" style="font:400 13px/1.5 var(--font-sans)"></div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="band-head-title" style="margin-bottom:24px">
+        <span class="section-kicker">1D · HASH INSIDE STARK CIRCUITS <button type="button" class="info-btn" data-info="Poseidon2 vs. Blake2s" aria-label="Explain term: Poseidon2 vs. Blake2s">i</button></span>
+        <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Poseidon2 vs. BLAKE2s vs. Keccak-256 vs. SHA-256</h2>
+      </div>
+      <div class="hash-4-grid"><div class="hash-4-card">
+          <span class="mono" style="font-weight:600;font-size:18px">Poseidon2</span>
+          <span class="mono muted" style="font-size:12px">No FIPS standard</span>
+          <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)"><strong style="color:var(--ink)">Speed.</strong> Fastest in-circuit by ~50–100×: &gt;500k–600k hashes/s in Stwo, &gt;1M–2M in Plonky3.</p>
+          <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)"><strong style="color:var(--ink)">Risk.</strong> Young algebraic assumptions; Gröbner, subspace-trail and CICO attacks have narrowed margins.</p>
+        </div><div class="hash-4-card">
+          <span class="mono" style="font-weight:600;font-size:18px">BLAKE2s</span>
+          <span class="mono muted" style="font-size:12px">IETF RFC 7693</span>
+          <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)"><strong style="color:var(--ink)">Speed.</strong> Used out-of-circuit in Stwo for Merkle/transcripts; in-circuit ~10–30× slower than Poseidon2.</p>
+          <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)"><strong style="color:var(--ink)">Risk.</strong> Conservative ARX design with no practical algebraic weakness. EVM has only BLAKE2b (EIP-152).</p>
+        </div><div class="hash-4-card">
+          <span class="mono" style="font-weight:600;font-size:18px">Keccak-256</span>
+          <span class="mono muted" style="font-size:12px">NIST FIPS 202</span>
+          <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)"><strong style="color:var(--ink)">Speed.</strong> ~5.1k perms/s in Plonky3 FRI, but 869,028 perms/s in leanVM binary-field GKR.</p>
+          <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)"><strong style="color:var(--ink)">Risk.</strong> Decades of cryptanalysis; immune to S-box/Gröbner attacks.</p>
+        </div><div class="hash-4-card">
+          <span class="mono" style="font-weight:600;font-size:18px">SHA-256</span>
+          <span class="mono muted" style="font-size:12px">NIST FIPS 180-4</span>
+          <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)"><strong style="color:var(--ink)">Speed.</strong> Slowest in prime-field STARKs: 12.0 s prove in Plonky3 vs 1.8–11.0 s in Binius64.</p>
+          <p style="margin:0;font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)"><strong style="color:var(--ink)">Risk.</strong> 25+ years of scrutiny; hardware-accelerated outside circuits.</p>
+        </div></div>
+    </section>
+
+    <section class="band band--last">
+      <div class="band-head-title" style="margin-bottom:20px">
+        <span class="section-kicker">1E · WHERE ZK PROOFS &amp; TEEs FIT IN CONSENSUS AGGREGATION <button type="button" class="info-btn" data-info="M3 Pro Provenance" aria-label="Explain term: M3 Pro Provenance">i</button></span>
+        <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">ZK / TEE / Hybrid Placement Explorer</h2>
+      </div>
+      <div id="arch-btns" class="chip-row"><button type="button" class="chip-btn is-active" data-aid="ethereum">Ethereum Mainnet</button><button type="button" class="chip-btn" data-aid="sui">Fast BFT L1 (Sui Checkpoints)</button><button type="button" class="chip-btn" data-aid="filecoin_f3">Mid-Scale Finality (Filecoin F3)</button></div>
+      <div id="arch-detail"></div>
     </section>
     
-  </main>
-  <footer class="site-footer">
-    PQ-Ready Research Observatory · Measured on Apple M3 Pro (11 cores / 18 GiB) · Verified NIST FIPS 204/205/206 &amp; Top-100 Protocol Audits · <a href="playbook.html#open-data">Open JSON Data</a>
-  </footer>
+    </main>
+    <footer class="site-footer">
+  <div class="footer-inner">
+    <span>PQ-Ready Research Observatory · Empirical benchmarks on Apple M3 Pro (11 cores / 18 GiB) + verified NIST FIPS 204/205/206 &amp; Top-100 protocol audits</span>
+    <span>Stateless archival build</span>
+  </div>
+</footer>
+  </div>
+  <div id="toolkit-backdrop" class="tk-backdrop" hidden></div>
+<aside id="toolkit-drawer" class="tk-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="tk-title">
+  <div class="tk-head">
+    <div>
+      <div class="mono-kicker">USER HELP KIT</div>
+      <h2 id="tk-title" class="tk-title">Field Guide &amp; Visual Key</h2>
+    </div>
+    <button type="button" id="tk-close" class="tk-close" aria-label="Close Toolkit">×</button>
+  </div>
+  <div class="tk-tabs" role="tablist">
+    <button type="button" class="tk-tab is-active" data-tk-tab="visuals" role="tab" aria-selected="true">Visual Key</button>
+    <button type="button" class="tk-tab" data-tk-tab="glossary" role="tab" aria-selected="false">Glossary (16)</button>
+    <button type="button" class="tk-tab" data-tk-tab="jump" role="tab" aria-selected="false">Jump &amp; Raw</button>
+  </div>
+  <div class="tk-body">
+    <section class="tk-pane is-active" data-tk-pane="visuals">
+      <p class="tk-intro">Every bar, tick, and badge follows one visual grammar across all six modules.</p>
+      <div class="tk-key-list">
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-eff"></span></div>
+          <div>
+            <strong>■ Solid Ink Bar — Effective Score</strong>
+            <p>Actual post-quantum score today after parent L1 penalties (consensus BLS, KZG blobs, ECDSA bridges).</p>
+          </div>
+        </div>
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-eff-half"></span><span class="sw-drag"></span></div>
+          <div>
+            <strong>▨ Orange Hatched Stripe — L1 Gravity Drag</strong>
+            <p>Points lost by an L2 due to parent L1 cryptography. For sovereign L1s, drag is zero.</p>
+          </div>
+        </div>
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-eff-half"></span><span class="sw-tick"></span></div>
+          <div>
+            <strong>┃ Emerald 2px Tick — What-If PQ L1</strong>
+            <p>Projected L2 score if settled on a hash-based PQ L1 (e.g., Vault or Lean Ethereum).</p>
+          </div>
+        </div>
+        <div class="tk-key-item">
+          <div class="tk-squares"><span class="sq-blk"></span><span class="sq-org"></span><span class="sq-org"></span></div>
+          <div>
+            <strong>■ = 64 Bytes — Wire Footprint Unit</strong>
+            <p>Each square in Fig. 0 represents 64 B of PK + signature payload; 65 B ECDSA = 2 squares vs. 124 for SLH-DSA.</p>
+          </div>
+        </div>
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-mtu"></span><span class="sw-mtu-line"></span></div>
+          <div>
+            <strong>┃ 1,232 B — Solana Legacy UDP MTU</strong>
+            <p>Green bars fit inside 1,232 B UDP packets; orange bars exceed it and require Tx v1 (4,096 B) or SIMD-0742.</p>
+          </div>
+        </div>
+        <div class="tk-key-item">
+          <div class="tk-badges-row"><span class="mono-tag-dk">M3 PRO</span><span class="mono-tag-lt">LIT</span></div>
+          <div>
+            <strong>M3 PRO vs. LIT Provenance</strong>
+            <p><code>M3 PRO</code> = measured directly on uncontended Apple M3 Pro (11 cores, 18 GiB). <code>LIT</code> = peer-reviewed NIST / IACR baseline.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="tk-pane" data-tk-pane="glossary" hidden>
+      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 14 terms (Shor, XMSS, MTU, FRI…)">
+      <div id="tk-glossary-list" class="tk-glossary-list"></div>
+    </section>
+
+    <section class="tk-pane" data-tk-pane="jump" hidden>
+      <div class="mono-kicker" style="margin-bottom:8px">MODULES (00–05)</div>
+      <div class="tk-jump-list"><a class="tk-jump-link" href="index.html"><span>Overview</span><span class="mono muted">00</span></a><a class="tk-jump-link" href="stark-zk.html"><span>STARKs &amp; ZK/TEE</span><span class="mono muted">01</span></a><a class="tk-jump-link" href="signatures.html"><span>PQ Signatures</span><span class="mono muted">02</span></a><a class="tk-jump-link" href="chains-impact.html"><span>Chain Impact</span><span class="mono muted">03</span></a><a class="tk-jump-link" href="readiness.html"><span>Top-100 Readiness</span><span class="mono muted">04</span></a><a class="tk-jump-link" href="playbook.html"><span>What To Do</span><span class="mono muted">05</span></a></div>
+      <div class="mono-kicker" style="margin:20px 0 8px">RAW JSON ARTIFACTS (11)</div>
+      <div class="tk-raw-list"><a class="tk-raw-link" href="data/raw/architecture_models.json" download><span>architecture_models.json</span><span class="tk-raw-size">20.0 KB ↓</span></a><a class="tk-raw-link" href="data/raw/leanvm_bench.json" download><span>leanvm_bench.json</span><span class="tk-raw-size">14.1 KB ↓</span></a><a class="tk-raw-link" href="data/raw/lemur_bench.json" download><span>lemur_bench.json</span><span class="tk-raw-size">10.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/native_chain_resources.json" download><span>native_chain_resources.json</span><span class="tk-raw-size">88.2 KB ↓</span></a><a class="tk-raw-link" href="data/raw/network_implications.json" download><span>network_implications.json</span><span class="tk-raw-size">146.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/pq_signature_encyclopedia.json" download><span>pq_signature_encyclopedia.json</span><span class="tk-raw-size">63.5 KB ↓</span></a><a class="tk-raw-link" href="data/raw/raw_pq_bench.json" download><span>raw_pq_bench.json</span><span class="tk-raw-size">33.3 KB ↓</span></a><a class="tk-raw-link" href="data/raw/resource_domino_model.json" download><span>resource_domino_model.json</span><span class="tk-raw-size">241.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/stark_aggregation_deep_dive.json" download><span>stark_aggregation_deep_dive.json</span><span class="tk-raw-size">50.5 KB ↓</span></a><a class="tk-raw-link" href="data/raw/starknet_paradex_audit.json" download><span>starknet_paradex_audit.json</span><span class="tk-raw-size">34.6 KB ↓</span></a><a class="tk-raw-link" href="data/raw/top100_pq_readiness.json" download><span>top100_pq_readiness.json</span><span class="tk-raw-size">304.6 KB ↓</span></a></div>
+    </section>
+  </div>
+</aside>
+<div id="info-popover" class="info-popover" hidden role="dialog" aria-live="polite">
+  <div class="ip-head">
+    <span id="ip-title" class="ip-title"></span>
+    <button type="button" id="ip-close" class="ip-close" aria-label="Close explanation">×</button>
+  </div>
+  <p id="ip-body" class="ip-body"></p>
+  <div id="ip-why" class="ip-why"></div>
+</div>
   <script src="data/stark_zk_data.js"></script>
   <script src="assets/app.js"></script>
 </body>

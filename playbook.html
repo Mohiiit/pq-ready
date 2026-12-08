@@ -1,68 +1,179 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>(function(){var t=localStorage.getItem('pq-theme')||'light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t;})();</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Action Playbook &amp; Open Data — PQ-Ready Research Observatory</title>
+  <title>What To Do — PQ-Ready Research Observatory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body data-page="playbook">
-  <header class="site-header">
-    <div class="nav-inner">
-      <a class="brand" href="index.html">
-        <span class="brand-mark">PQ</span>
-        <span class="brand-name">PQ-Ready Observatory</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a class="" href="index.html">Observatory</a>
-        <a class="" href="readiness.html">Top-100 Index</a>
-        <a class="" href="stark-zk.html">STARK &amp; ZK Lab</a>
-        <a class="" href="signatures.html">40 Signatures</a>
-        <a class="" href="chains-impact.html">Chain Impact</a>
-        <a class="active" href="playbook.html">Playbook</a>
-      </nav>
-      <button id="theme-toggle" class="theme-btn" type="button">◐ Deep Ink</button>
-    </div>
-  </header>
-  <main class="container">
+  <div class="page-shell">
     
-    <section class="band band--first">
-      <span class="eyebrow">Module 05 · Role-Based Action Plan &amp; Open Data</span>
-      <h1>What People &amp; Teams <em class="serif-ital">Can Do Now</em></h1>
-      <p class="lead">Prioritized transition checklists grounded directly in our Apple M3 Pro Rust benchmarks and 100-chain protocol audits, plus downloadable raw research JSON artifacts.</p>
+    <header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-pq">PQ</span>
+      <span class="brand-ready">READY</span>
+    </a>
+    <nav class="nav-wide" aria-label="Primary navigation">
+      <a class="nav-link" href="index.html">Overview</a>
+        <a class="nav-link" href="stark-zk.html">STARKs &amp; ZK/TEE</a>
+        <a class="nav-link" href="signatures.html">PQ Signatures</a>
+        <a class="nav-link" href="chains-impact.html">Chain Impact</a>
+        <a class="nav-link" href="readiness.html">Top-100 Readiness</a>
+        <a class="nav-link is-active" href="playbook.html">What To Do</a>
+    </nav>
+    <div class="header-meta-wide">
+      <span class="date-pill"><span class="orange-sq"></span>DEC 2026</span>
+      <button type="button" class="toolkit-trigger" data-open-toolkit aria-label="Open Help Kit Drawer">? Toolkit</button>
+    </div>
+    <div class="header-narrow">
+      <span class="active-mob-label">What To Do</span>
+      <button type="button" class="toolkit-trigger toolkit-trigger--sm" data-open-toolkit aria-label="Open Help Kit Drawer">?</button>
+      <button type="button" id="mob-menu-btn" class="mob-menu-btn" aria-expanded="false" aria-controls="mob-drawer" aria-label="Toggle navigation menu">≡</button>
+    </div>
+  </div>
+  <nav id="mob-drawer" class="mob-drawer" hidden aria-label="Mobile navigation">
+    <a class="mob-nav-row" href="index.html"><span>Overview</span><span class="mob-idx">00</span></a>
+        <a class="mob-nav-row" href="stark-zk.html"><span>STARKs &amp; ZK/TEE</span><span class="mob-idx">01</span></a>
+        <a class="mob-nav-row" href="signatures.html"><span>PQ Signatures</span><span class="mob-idx">02</span></a>
+        <a class="mob-nav-row" href="chains-impact.html"><span>Chain Impact</span><span class="mob-idx">03</span></a>
+        <a class="mob-nav-row" href="readiness.html"><span>Top-100 Readiness</span><span class="mob-idx">04</span></a>
+        <a class="mob-nav-row is-active" href="playbook.html"><span>What To Do</span><span class="mob-idx">05</span></a>
+  </nav>
+</header>
+    <main class="main-wrap">
+      
+    <section class="page-hero">
+      <span class="section-kicker">MODULE 05 · ACTIONABLE ROADMAP &amp; EXPERIMENTAL PROVENANCE</span>
+      <h1>What Users, Protocol Teams &amp; Wallet Builders Can Actually Do Now</h1>
+      <p>Select your role for prioritized actions grounded directly in our measured Apple M3 Pro benchmarks and 100-chain audits, plus downloadable verified raw JSON artifacts. Progress saves automatically in your browser.</p>
     </section>
 
-    <section class="band">
-      <div class="toolbar" style="margin-top:0">
-        <div>
-          <span class="eyebrow">Interactive Role Playbook</span>
-          <h2>Select Your Engineering or Custody Role</h2>
+    <section class="band" style="border-top:0;padding-top:16px">
+      <span class="section-kicker" style="display:block;margin-bottom:16px">5A · CHOOSE YOUR ROLE</span>
+      <div id="pb-role-btns" class="pb-role-grid"><button type="button" class="pb-role-btn is-active" data-rid="users">
+          <span class="mono-kicker">A</span>
+          <span style="font:500 21px/1.15 var(--font-sans);letter-spacing:-0.02em">Holders &amp; Funds</span>
+        </button><button type="button" class="pb-role-btn" data-rid="l1">
+          <span class="mono-kicker">B</span>
+          <span style="font:500 21px/1.15 var(--font-sans);letter-spacing:-0.02em">L1 Core Devs</span>
+        </button><button type="button" class="pb-role-btn" data-rid="l2">
+          <span class="mono-kicker">C</span>
+          <span style="font:500 21px/1.15 var(--font-sans);letter-spacing:-0.02em">L2 Rollup Teams</span>
+        </button><button type="button" class="pb-role-btn" data-rid="wallets">
+          <span class="mono-kicker">D</span>
+          <span style="font:500 21px/1.15 var(--font-sans);letter-spacing:-0.02em">Wallet / SDK Maintainers</span>
+        </button></div>
+      <div id="pb-checklist-box" class="pb-checklist-box"></div>
+    </section>
+
+    <section class="band band--last">
+      <div class="sm-grid">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <span class="section-kicker">5B · PROVENANCE &amp; RAW RESEARCH ARTIFACTS <button type="button" class="info-btn" data-info="M3 Pro Provenance" aria-label="Explain term: M3 Pro Provenance">i</button></span>
+          <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Hardware baseline &amp; downloadable datasets</h2>
+          <p style="margin:0;font:400 14.5px/1.55 var(--font-sans);color:var(--ink-soft)">Apple M3 Pro (11 cores, 18 GiB RAM) running uncontended compiled Rust binaries (<code class="mono">blst 0.3.17</code>, <code class="mono">fips204</code>, <code class="mono">fn-dsa</code>, <code class="mono">fips205</code>, <code class="mono">lemur-rs</code>, <code class="mono">leanVM</code>) paired with primary specification &amp; NIST FIPS 204/205/206 + Round 2/3 data.</p>
         </div>
-        <div id="role-btns" class="tab-group">
-          <button class="tab active" data-rid="users">Holders &amp; Funds</button>
-          <button class="tab" data-rid="l1">L1 Protocol Engineers</button>
-          <button class="tab" data-rid="l2">L2 / Rollup Teams</button>
-          <button class="tab" data-rid="wallets">Wallet &amp; SDK Maintainers</button>
+        <div style="border-top:1px solid var(--ink)"><a class="raw-file-row" href="data/raw/architecture_models.json" download><span>architecture_models.json</span><span class="muted">20.0 KB ↓</span></a><a class="raw-file-row" href="data/raw/leanvm_bench.json" download><span>leanvm_bench.json</span><span class="muted">14.1 KB ↓</span></a><a class="raw-file-row" href="data/raw/lemur_bench.json" download><span>lemur_bench.json</span><span class="muted">10.8 KB ↓</span></a><a class="raw-file-row" href="data/raw/native_chain_resources.json" download><span>native_chain_resources.json</span><span class="muted">88.2 KB ↓</span></a><a class="raw-file-row" href="data/raw/network_implications.json" download><span>network_implications.json</span><span class="muted">146.8 KB ↓</span></a><a class="raw-file-row" href="data/raw/pq_signature_encyclopedia.json" download><span>pq_signature_encyclopedia.json</span><span class="muted">63.5 KB ↓</span></a><a class="raw-file-row" href="data/raw/raw_pq_bench.json" download><span>raw_pq_bench.json</span><span class="muted">33.3 KB ↓</span></a><a class="raw-file-row" href="data/raw/resource_domino_model.json" download><span>resource_domino_model.json</span><span class="muted">241.8 KB ↓</span></a><a class="raw-file-row" href="data/raw/stark_aggregation_deep_dive.json" download><span>stark_aggregation_deep_dive.json</span><span class="muted">50.5 KB ↓</span></a><a class="raw-file-row" href="data/raw/starknet_paradex_audit.json" download><span>starknet_paradex_audit.json</span><span class="muted">34.6 KB ↓</span></a><a class="raw-file-row" href="data/raw/top100_pq_readiness.json" download><span>top100_pq_readiness.json</span><span class="muted">304.6 KB ↓</span></a></div>
+      </div>
+    </section>
+    
+    </main>
+    <footer class="site-footer">
+  <div class="footer-inner">
+    <span>PQ-Ready Research Observatory · Empirical benchmarks on Apple M3 Pro (11 cores / 18 GiB) + verified NIST FIPS 204/205/206 &amp; Top-100 protocol audits</span>
+    <span>Stateless archival build</span>
+  </div>
+</footer>
+  </div>
+  <div id="toolkit-backdrop" class="tk-backdrop" hidden></div>
+<aside id="toolkit-drawer" class="tk-drawer" hidden role="dialog" aria-modal="true" aria-labelledby="tk-title">
+  <div class="tk-head">
+    <div>
+      <div class="mono-kicker">USER HELP KIT</div>
+      <h2 id="tk-title" class="tk-title">Field Guide &amp; Visual Key</h2>
+    </div>
+    <button type="button" id="tk-close" class="tk-close" aria-label="Close Toolkit">×</button>
+  </div>
+  <div class="tk-tabs" role="tablist">
+    <button type="button" class="tk-tab is-active" data-tk-tab="visuals" role="tab" aria-selected="true">Visual Key</button>
+    <button type="button" class="tk-tab" data-tk-tab="glossary" role="tab" aria-selected="false">Glossary (16)</button>
+    <button type="button" class="tk-tab" data-tk-tab="jump" role="tab" aria-selected="false">Jump &amp; Raw</button>
+  </div>
+  <div class="tk-body">
+    <section class="tk-pane is-active" data-tk-pane="visuals">
+      <p class="tk-intro">Every bar, tick, and badge follows one visual grammar across all six modules.</p>
+      <div class="tk-key-list">
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-eff"></span></div>
+          <div>
+            <strong>■ Solid Ink Bar — Effective Score</strong>
+            <p>Actual post-quantum score today after parent L1 penalties (consensus BLS, KZG blobs, ECDSA bridges).</p>
+          </div>
+        </div>
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-eff-half"></span><span class="sw-drag"></span></div>
+          <div>
+            <strong>▨ Orange Hatched Stripe — L1 Gravity Drag</strong>
+            <p>Points lost by an L2 due to parent L1 cryptography. For sovereign L1s, drag is zero.</p>
+          </div>
+        </div>
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-eff-half"></span><span class="sw-tick"></span></div>
+          <div>
+            <strong>┃ Emerald 2px Tick — What-If PQ L1</strong>
+            <p>Projected L2 score if settled on a hash-based PQ L1 (e.g., Vault or Lean Ethereum).</p>
+          </div>
+        </div>
+        <div class="tk-key-item">
+          <div class="tk-squares"><span class="sq-blk"></span><span class="sq-org"></span><span class="sq-org"></span></div>
+          <div>
+            <strong>■ = 64 Bytes — Wire Footprint Unit</strong>
+            <p>Each square in Fig. 0 represents 64 B of PK + signature payload; 65 B ECDSA = 2 squares vs. 124 for SLH-DSA.</p>
+          </div>
+        </div>
+        <div class="tk-key-item">
+          <div class="tk-swatch-bar"><span class="sw-mtu"></span><span class="sw-mtu-line"></span></div>
+          <div>
+            <strong>┃ 1,232 B — Solana Legacy UDP MTU</strong>
+            <p>Green bars fit inside 1,232 B UDP packets; orange bars exceed it and require Tx v1 (4,096 B) or SIMD-0742.</p>
+          </div>
+        </div>
+        <div class="tk-key-item">
+          <div class="tk-badges-row"><span class="mono-tag-dk">M3 PRO</span><span class="mono-tag-lt">LIT</span></div>
+          <div>
+            <strong>M3 PRO vs. LIT Provenance</strong>
+            <p><code>M3 PRO</code> = measured directly on uncontended Apple M3 Pro (11 cores, 18 GiB). <code>LIT</code> = peer-reviewed NIST / IACR baseline.</p>
+          </div>
         </div>
       </div>
-      <div id="role-detail" style="margin-top:16px"></div>
     </section>
 
-    <section class="band" id="open-data">
-      <span class="eyebrow">Experimental Provenance &amp; Open Data</span>
-      <h2>Hardware Baseline &amp; Raw JSON Datasets</h2>
-      <div class="callout-line" style="margin-bottom:18px"><b>Hardware Baseline:</b> Apple M3 Pro (11 cores, 18 GiB RAM) running uncontended compiled Rust binaries (<code>blst 0.3.17</code>, <code>fips204</code>, <code>fn-dsa</code>, <code>fips205</code>, <code>lemur-rs</code>, <code>leanVM</code>) paired with NIST FIPS 204/205/206 &amp; Top-100 protocol audits.</div>
-      <div class="grid-3"><div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><a href="data/raw/architecture_models.json" download class="mono" style="font-size:0.82rem;font-weight:600">architecture_models.json</a><span class="muted num">20.0 KB</span></div><div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><a href="data/raw/leanvm_bench.json" download class="mono" style="font-size:0.82rem;font-weight:600">leanvm_bench.json</a><span class="muted num">14.1 KB</span></div><div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><a href="data/raw/lemur_bench.json" download class="mono" style="font-size:0.82rem;font-weight:600">lemur_bench.json</a><span class="muted num">10.8 KB</span></div><div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><a href="data/raw/native_chain_resources.json" download class="mono" style="font-size:0.82rem;font-weight:600">native_chain_resources.json</a><span class="muted num">88.2 KB</span></div><div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><a href="data/raw/network_implications.json" download class="mono" style="font-size:0.82rem;font-weight:600">network_implications.json</a><span class="muted num">146.8 KB</span></div><div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><a href="data/raw/pq_signature_encyclopedia.json" download class="mono" style="font-size:0.82rem;font-weight:600">pq_signature_encyclopedia.json</a><span class="muted num">63.5 KB</span></div><div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><a href="data/raw/raw_pq_bench.json" download class="mono" style="font-size:0.82rem;font-weight:600">raw_pq_bench.json</a><span class="muted num">33.3 KB</span></div><div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><a href="data/raw/resource_domino_model.json" download class="mono" style="font-size:0.82rem;font-weight:600">resource_domino_model.json</a><span class="muted num">241.8 KB</span></div><div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><a href="data/raw/stark_aggregation_deep_dive.json" download class="mono" style="font-size:0.82rem;font-weight:600">stark_aggregation_deep_dive.json</a><span class="muted num">50.5 KB</span></div><div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><a href="data/raw/starknet_paradex_audit.json" download class="mono" style="font-size:0.82rem;font-weight:600">starknet_paradex_audit.json</a><span class="muted num">34.6 KB</span></div><div class="card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center"><a href="data/raw/top100_pq_readiness.json" download class="mono" style="font-size:0.82rem;font-weight:600">top100_pq_readiness.json</a><span class="muted num">304.6 KB</span></div></div>
+    <section class="tk-pane" data-tk-pane="glossary" hidden>
+      <input id="tk-glossary-search" class="arch-input tk-search" type="search" placeholder="Filter 14 terms (Shor, XMSS, MTU, FRI…)">
+      <div id="tk-glossary-list" class="tk-glossary-list"></div>
     </section>
-    
-  </main>
-  <footer class="site-footer">
-    PQ-Ready Research Observatory · Measured on Apple M3 Pro (11 cores / 18 GiB) · Verified NIST FIPS 204/205/206 &amp; Top-100 Protocol Audits · <a href="playbook.html#open-data">Open JSON Data</a>
-  </footer>
+
+    <section class="tk-pane" data-tk-pane="jump" hidden>
+      <div class="mono-kicker" style="margin-bottom:8px">MODULES (00–05)</div>
+      <div class="tk-jump-list"><a class="tk-jump-link" href="index.html"><span>Overview</span><span class="mono muted">00</span></a><a class="tk-jump-link" href="stark-zk.html"><span>STARKs &amp; ZK/TEE</span><span class="mono muted">01</span></a><a class="tk-jump-link" href="signatures.html"><span>PQ Signatures</span><span class="mono muted">02</span></a><a class="tk-jump-link" href="chains-impact.html"><span>Chain Impact</span><span class="mono muted">03</span></a><a class="tk-jump-link" href="readiness.html"><span>Top-100 Readiness</span><span class="mono muted">04</span></a><a class="tk-jump-link" href="playbook.html"><span>What To Do</span><span class="mono muted">05</span></a></div>
+      <div class="mono-kicker" style="margin:20px 0 8px">RAW JSON ARTIFACTS (11)</div>
+      <div class="tk-raw-list"><a class="tk-raw-link" href="data/raw/architecture_models.json" download><span>architecture_models.json</span><span class="tk-raw-size">20.0 KB ↓</span></a><a class="tk-raw-link" href="data/raw/leanvm_bench.json" download><span>leanvm_bench.json</span><span class="tk-raw-size">14.1 KB ↓</span></a><a class="tk-raw-link" href="data/raw/lemur_bench.json" download><span>lemur_bench.json</span><span class="tk-raw-size">10.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/native_chain_resources.json" download><span>native_chain_resources.json</span><span class="tk-raw-size">88.2 KB ↓</span></a><a class="tk-raw-link" href="data/raw/network_implications.json" download><span>network_implications.json</span><span class="tk-raw-size">146.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/pq_signature_encyclopedia.json" download><span>pq_signature_encyclopedia.json</span><span class="tk-raw-size">63.5 KB ↓</span></a><a class="tk-raw-link" href="data/raw/raw_pq_bench.json" download><span>raw_pq_bench.json</span><span class="tk-raw-size">33.3 KB ↓</span></a><a class="tk-raw-link" href="data/raw/resource_domino_model.json" download><span>resource_domino_model.json</span><span class="tk-raw-size">241.8 KB ↓</span></a><a class="tk-raw-link" href="data/raw/stark_aggregation_deep_dive.json" download><span>stark_aggregation_deep_dive.json</span><span class="tk-raw-size">50.5 KB ↓</span></a><a class="tk-raw-link" href="data/raw/starknet_paradex_audit.json" download><span>starknet_paradex_audit.json</span><span class="tk-raw-size">34.6 KB ↓</span></a><a class="tk-raw-link" href="data/raw/top100_pq_readiness.json" download><span>top100_pq_readiness.json</span><span class="tk-raw-size">304.6 KB ↓</span></a></div>
+    </section>
+  </div>
+</aside>
+<div id="info-popover" class="info-popover" hidden role="dialog" aria-live="polite">
+  <div class="ip-head">
+    <span id="ip-title" class="ip-title"></span>
+    <button type="button" id="ip-close" class="ip-close" aria-label="Close explanation">×</button>
+  </div>
+  <p id="ip-body" class="ip-body"></p>
+  <div id="ip-why" class="ip-why"></div>
+</div>
   <script src="data/playbook_data.js"></script>
   <script src="assets/app.js"></script>
 </body>

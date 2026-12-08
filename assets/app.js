@@ -1,54 +1,29 @@
-/* PQ-Ready Interactive Controllers — Zero Framework, Strictly JSON-Backed */
+/* PQ-Ready Research Observatory — Vanilla JS Controllers (Zero Framework) */
 (function () {
   "use strict";
 
   const E = (s) =>
     String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-  const PK_MAP = {
-    hash_hidden_until_spend: "Hash-Hidden PK",
-    raw_pk_always_exposed: "Exposed PK",
-    pq_safe: "PQ-Safe PK",
-  };
-  const PROOF_MAP = {
-    stark_hash: "Hash STARK",
-    snark_pairing: "Pairing SNARK",
-    snark_ipa_or_bulletproofs: "IPA / Bulletproofs",
-    optimistic: "Optimistic",
-    none: "No ZK",
-  };
-  const ROADMAP_MAP = {
-    live_mainnet: "Live Mainnet",
-    testnet_or_active_spec: "Active Spec / Testnet",
-    research_only: "Research",
-    none: "None",
-  };
-  const AA_MAP = {
-    native: "Native AA",
-    partial_eip7702_4337: "EIP-7702 / 4337",
-    script_or_multisig: "Script / Multisig",
-    none: "EOA Only",
-  };
-  const PROV_MAP = {
-    measured_m3_pro: "M3 Pro",
-    measured: "M3 Pro",
-    measured_and_calc: "M3 Pro + Model",
-    literature_and_calc: "Lit + Model",
-    literature: "Literature",
-    calc: "Model",
-  };
-  const SCHED_MAP = {
-    fits: "Fits",
-    tight: "Tight",
-    breaks: "Over Budget",
+  const REDUCED_MOTION = () =>
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const fmtB = (b) => {
+    if (b === null || b === undefined) return "—";
+    const n = Number(b);
+    if (!Number.isFinite(n)) return "—";
+    if (n >= 1000) return (n / 1000).toFixed(n >= 10000 ? 1 : 2) + " KB";
+    return Math.round(n) + " B";
   };
 
-  const fmtPk = (k) => PK_MAP[k] || String(k || "—");
-  const fmtProof = (k) => PROOF_MAP[k] || String(k || "—");
-  const fmtRoadmap = (k) => ROADMAP_MAP[k] || String(k || "—");
-  const fmtAa = (k) => AA_MAP[k] || String(k || "—");
-  const fmtProv = (k) => PROV_MAP[k] || String(k || "—").replace(/_/g, " ");
-  const fmtSched = (k) => SCHED_MAP[k] || String(k || "—");
+  const fmtMs = (m) => {
+    if (m === null || m === undefined) return "—";
+    const n = Number(m);
+    if (!Number.isFinite(n)) return "—";
+    if (n < 1) return Math.round(n * 1000) + " µs";
+    if (n >= 100) return Math.round(n).toLocaleString() + " ms";
+    return n.toFixed(2) + " ms";
+  };
 
   const fmtNum = (v) => {
     if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
@@ -59,844 +34,1211 @@
     return n.toLocaleString(undefined, { maximumFractionDigits: 1 });
   };
 
-  const fmtBytes = (b) => {
-    if (b === null || b === undefined || Number.isNaN(Number(b))) return "—";
-    const n = Number(b);
-    if (n < 1024) return n.toLocaleString(undefined, { maximumFractionDigits: 0 }) + " B";
-    if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
-    return (n / 1048576).toFixed(2) + " MB";
+  const logPct = (v, lo, hi, floor = 2) => {
+    const val = Math.max(Number(v) || lo, lo);
+    const p = ((Math.log10(val) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo))) * 100;
+    return Math.max(floor, Math.min(100, p)).toFixed(2) + "%";
   };
 
-  const fmtMs = (ms) => {
-    if (ms === null || ms === undefined || Number.isNaN(Number(ms))) return "—";
-    const n = Number(ms);
-    if (n < 1.0) return Math.round(n * 1000).toLocaleString() + " µs";
-    if (n < 1000.0) return (n < 100 ? n.toFixed(2) : n.toFixed(1)) + " ms";
-    return (n / 1000).toFixed(2) + " s";
+  // ---------------- [i] INFO POPOVER & GLOSSARY DATA ----------------
+  const INFO_TOPICS = {
+    "L2 Gravity Drag": {
+      body: "Layer-2 rollups inherit the quantum vulnerability of their settlement L1. Even if an L2 runs hash-based STARKs, Shor-broken Ethereum BLS consensus, EIP-4844 KZG blobs, and ECDSA bridges pull its effective score down by up to 22 points.",
+      why: "Across 50 L2s, standalone readiness averages 36.38/100, but effective readiness drops to 16.78/100 (-19.6 pts avg).",
+    },
+    "What-If PQ L1": {
+      body: "Models an L2's score if its parent settlement L1 switched to post-quantum finality and hash-based data availability (such as Starknet Vault or Lean Ethereum). The L1 dependency penalty drops to zero.",
+      why: "Average L2 score immediately jumps from 16.78 to 33.82/100 without changing the L2's own execution VM.",
+    },
+    "Shor vs. Grover": {
+      body: "Shor's quantum algorithm breaks elliptic-curve and pairing signatures (ECDSA, Ed25519, BLS12-381, BN254, KZG) completely in polynomial time. Grover's algorithm only halves symmetric hash preimage security (256-bit -> 128-bit).",
+      why: "SHA-256, BLAKE2s, Keccak-256, and hash-based STARKs survive Shor; EC curves and pairings do not.",
+    },
+    "Subnet-Collapsed Tree": {
+      body: "Instead of 819 separate subnet aggregators broadcasting independent STARK proofs across Ethereum, each of the 64 committees produces 1 leaf STARK and merges them via 2->1 recursive proofs.",
+      why: "Cuts gossip from 308.3 MB/slot (6,011 ms seq verify) to 0.78 MB/slot and 11.22 ms root verify on Apple M3 Pro.",
+    },
+    "Poseidon2 vs. Blake2s": {
+      body: "Poseidon2 is an algebraic hash 50-100x faster inside STARK circuits (>600k hashes/s in Stwo), whereas BLAKE2s is a conservative ARX bit-oriented hash with decades of cryptanalysis.",
+      why: "Starknet v0.14.3 moved OS commitments to BLAKE2s and plans a 2027 state-trie migration off Pedersen EC hashes.",
+    },
+    "Solana 1,232 B MTU": {
+      body: "Solana's legacy QUIC/UDP transaction packet ceiling is 1,232 bytes. Including a 65 B Ed25519 signature leaves ~1,167 B, whereas even Falcon-512 (1,563 B PK+sig) exceeds it.",
+      why: "ML-DSA-44 (3,732 B) and SLH-DSA-128s (7,888 B) require Solana Transaction v1 (4,096 B) or SIMD-0742 (8,192 B).",
+    },
+    "TON BoC Cells": {
+      body: "TON serializes every transaction and contract payload into Bag-of-Cells (BoC) trees where each cell holds at most 1,023 bits (~127 bytes) and 4 child references.",
+      why: "A 64 B Ed25519 signature fits in 1 cell; PQ signatures fragment across 13 to 63 cells, multiplying forward/storage fees.",
+    },
+    "EIP-4844 KZG Blobs": {
+      body: "Ethereum's EIP-4844 data-availability blobs rely on KZG polynomial commitments over pairing-friendly BLS12-381, which Shor's algorithm breaks. Random PQ signatures are also incompressible.",
+      why: "Optimistic rollups posting raw tx data see +10.2x to +121x DA growth and saturate the 9-blob Pectra ceiling near ~25 TPS.",
+    },
+    "FRI vs. Groth16": {
+      body: "FRI and WHIR are hash-only polynomial commitment schemes (no elliptic curves, no trusted setup). Groth16 and KZG PLONK rely on BN254/BLS12-381 pairings that Shor breaks.",
+      why: "12 audited ZK rollups currently wrap PQ-sound STARKs inside BN254 Groth16/Plonk L1 verifiers, forfeiting PQ soundness.",
+    },
+    "Stateful XMSS": {
+      body: "XMSS and LMS/HSS build Merkle trees of one-time hash signatures (WOTS+). Signing requires advancing and persisting a strictly monotonic leaf index counter in non-volatile storage.",
+      why: "Reusing a leaf index leaks the secret key immediately—dangerous in replicated cloud signers without hardware counters.",
+    },
+    "BDS08 State": {
+      body: "Buchmann-Dahmen-Szydlo (BDS08) authentication-path traversal caches Merkle tree nodes in RAM so stateful XMSS / Lemur signers avoid recomputing the entire tree per signature.",
+      why: "On M3 Pro, Lemur tau=20 uses BDS08 state to sign fast, but embeds strict state-sync requirements in hardware wallets.",
+    },
+    "M3 Pro Provenance": {
+      body: "Denotes empirical measurements collected on an uncontended Apple M3 Pro (11 cores, 18 GiB RAM, aarch64-apple-darwin) running compiled Rust release+native binaries (blst, fips204, fn-dsa, fips205, lemur-rs, leanVM).",
+      why: "Separates directly measured hardware timings (M3 PRO) from peer-reviewed NIST/IACR literature baselines (LIT).",
+    },
   };
 
-  const shortWords = (s, maxW = 5) => {
-    const w = String(s || "").trim().split(/\s+/);
-    return w.length <= maxW ? w.join(" ") : w.slice(0, maxW).join(" ") + "…";
-  };
+  const GLOSSARY_14 = [
+    ["Shor's Algorithm", "Quantum algorithm that solves discrete log and factoring in polynomial time, breaking ECDSA, Ed25519, BLS12-381, BN254, and KZG commitments."],
+    ["Grover's Algorithm", "Quantum search providing a quadratic speedup on unstructured search, halving symmetric hash collision/preimage bit strength (256-bit -> 128-bit PQ)."],
+    ["L2 Gravity Drag", INFO_TOPICS["L2 Gravity Drag"].body],
+    ["FRI / WHIR (Hash PCS)", INFO_TOPICS["FRI vs. Groth16"].body],
+    ["BN254 / KZG Pairing Trap", "Wrapping a hash-based STARK in a BN254 Groth16/PLONK L1 verifier saves gas (~300k vs 3M+) but makes the end-to-end proof Shor-broken."],
+    ["Native Account Abstraction (__validate__)", "Smart-contract accounts (e.g., Starknet Cairo, EIP-8141) that verify arbitrary signature logic on-chain without a network hard fork."],
+    ["Stateful Hash Sig (XMSS / LMS)", INFO_TOPICS["Stateful XMSS"].body],
+    ["BDS08 State Traversal", INFO_TOPICS["BDS08 State"].body],
+    ["Circle STARK (M31)", "Stwo prover operating over the Mersenne-31 prime field (2^31 - 1), reaching >600k Poseidon2/s on Apple M3 Pro in ~2.1 GiB RAM."],
+    ["Subnet-Collapsed Tree", INFO_TOPICS["Subnet-Collapsed Tree"].body],
+    ["Solana 1,232 B MTU & Tx v1", INFO_TOPICS["Solana 1,232 B MTU"].body],
+    ["TON BoC Cell (1,023 bits)", INFO_TOPICS["TON BoC Cells"].body],
+    ["EIP-7623 Calldata Floor", "Ethereum calldata repricing (10/40 gas per zero/nonzero byte) that penalizes kilobyte-scale PQ keys and signatures even when precompile compute is cheap."],
+    ["Poseidon2 vs. BLAKE2s", INFO_TOPICS["Poseidon2 vs. Blake2s"].body],
+    ["Pedersen (EC Hash)", "Elliptic-curve Pedersen commitment over the STARK curve; collisions reduce to ECDLP (Shor-broken). Being phased out toward BLAKE2s/Poseidon across modern Starknet tries."],
+    ["What-If PQ L1 Score", INFO_TOPICS["What-If PQ L1"].body],
+  ];
 
-  const scoreColor = (v) => (v >= 65 ? "var(--emerald)" : v >= 40 ? "var(--amber)" : "var(--crimson)");
-  const scoreBadgeCls = (v) => (v >= 65 ? "g" : v >= 40 ? "a" : "r");
-
-  function initTheme() {
-    const btn = document.getElementById("theme-toggle");
-    if (!btn) return;
-    const sync = () => {
-      const dark = document.documentElement.dataset.theme === "dark";
-      btn.textContent = dark ? "☀ Alabaster" : "◐ Deep Ink";
+  // ---------------- HEADER MOBILE MENU ----------------
+  function initHeader() {
+    const btn = document.getElementById("mob-menu-btn");
+    const drawer = document.getElementById("mob-drawer");
+    if (!btn || !drawer) return;
+    const setOpen = (open) => {
+      drawer.hidden = !open;
+      btn.classList.toggle("is-open", open);
+      btn.textContent = open ? "×" : "≡";
+      btn.setAttribute("aria-expanded", String(open));
     };
-    sync();
-    btn.addEventListener("click", () => {
-      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-      document.documentElement.dataset.theme = next;
-      document.documentElement.style.colorScheme = next;
-      localStorage.setItem("pq-theme", next);
-      sync();
+    btn.addEventListener("click", () => setOpen(drawer.hidden));
+    window.matchMedia("(max-width: 860px)").addEventListener("change", (mq) => {
+      if (!mq.matches) setOpen(false);
     });
   }
 
-  /* ==========================================================================
-     PAGE 1: index.html (Masthead Dial + 4-Pillar Tabs + Top-10 Preview)
-     ========================================================================== */
-  window.initHome = function () {
-    const d = window.PQ_HOME_DATA;
-    if (!d) return;
+  // ---------------- [i] INFO POPOVER ----------------
+  function initInfoPopovers() {
+    const pop = document.getElementById("info-popover");
+    const titleEl = document.getElementById("ip-title");
+    const bodyEl = document.getElementById("ip-body");
+    const whyEl = document.getElementById("ip-why");
+    const closeBtn = document.getElementById("ip-close");
+    if (!pop) return;
 
-    // 1. Interactive Spectrum Dial Hover/Click
-    const dial = document.getElementById("spectrum-svg");
-    const dialNote = document.getElementById("spectrum-note");
-    if (dial && dialNote) {
-      const selectBucket = (idx) => {
-        const b = d.buckets[idx];
-        if (!b) return;
-        dial.querySelectorAll(".spec-bar").forEach((el) => {
-          el.style.opacity = Number(el.dataset.idx) === idx ? "1" : "0.42";
+    let activeBtn = null;
+
+    function closePop() {
+      pop.hidden = true;
+      if (activeBtn) {
+        activeBtn.classList.remove("is-open");
+        activeBtn = null;
+      }
+    }
+
+    function openPop(btn) {
+      const topic = btn.dataset.info;
+      const entry = INFO_TOPICS[topic];
+      if (!entry) return;
+      if (activeBtn === btn && !pop.hidden) {
+        closePop();
+        return;
+      }
+      if (activeBtn) activeBtn.classList.remove("is-open");
+      activeBtn = btn;
+      btn.classList.add("is-open");
+
+      titleEl.textContent = topic;
+      bodyEl.textContent = entry.body;
+      whyEl.textContent = "Why it matters: " + entry.why;
+      pop.hidden = false;
+
+      const r = btn.getBoundingClientRect();
+      const pw = pop.offsetWidth || 320;
+      const ph = pop.offsetHeight || 160;
+      let left = r.left + r.width / 2 - pw / 2;
+      left = Math.max(12, Math.min(window.innerWidth - pw - 12, left));
+      let top = r.bottom + 8;
+      if (top + ph > window.innerHeight - 12) {
+        top = Math.max(12, r.top - ph - 8);
+      }
+      pop.style.left = left + "px";
+      pop.style.top = top + "px";
+    }
+
+    document.addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".info-btn");
+      if (btn) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openPop(btn);
+        return;
+      }
+      if (!pop.hidden && !ev.target.closest("#info-popover")) {
+        closePop();
+      }
+    });
+    closeBtn?.addEventListener("click", closePop);
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") closePop();
+    });
+    window.addEventListener("scroll", () => { if (!pop.hidden) closePop(); }, { passive: true });
+  }
+
+  // ---------------- [? TOOLKIT] DRAWER ----------------
+  function initToolkit() {
+    const drawer = document.getElementById("toolkit-drawer");
+    const backdrop = document.getElementById("toolkit-backdrop");
+    const closeBtn = document.getElementById("tk-close");
+    const glList = document.getElementById("tk-glossary-list");
+    const glSearch = document.getElementById("tk-glossary-search");
+    if (!drawer) return;
+
+    function renderGlossary(q = "") {
+      if (!glList) return;
+      const needle = q.trim().toLowerCase();
+      const items = GLOSSARY_14.filter(
+        ([t, d]) => !needle || t.toLowerCase().includes(needle) || d.toLowerCase().includes(needle)
+      );
+      glList.innerHTML = items.length
+        ? items.map(([t, d]) => `<div class="tk-gl-item"><strong>${E(t)}</strong><span>${E(d)}</span></div>`).join("")
+        : '<p class="muted mono">No matching terms.</p>';
+    }
+    renderGlossary();
+    glSearch?.addEventListener("input", () => renderGlossary(glSearch.value));
+
+    function setOpen(open) {
+      drawer.hidden = !open;
+      backdrop.hidden = !open;
+      document.body.style.overflow = open ? "hidden" : "";
+    }
+
+    document.addEventListener("click", (ev) => {
+      if (ev.target.closest("[data-open-toolkit]")) {
+        setOpen(true);
+      }
+    });
+    closeBtn?.addEventListener("click", () => setOpen(false));
+    backdrop?.addEventListener("click", () => setOpen(false));
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && !drawer.hidden) setOpen(false);
+    });
+
+    drawer.querySelectorAll("[data-tk-tab]").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const k = tab.dataset.tkTab;
+        drawer.querySelectorAll("[data-tk-tab]").forEach((t) => {
+          const on = t.dataset.tkTab === k;
+          t.classList.toggle("is-active", on);
+          t.setAttribute("aria-selected", String(on));
         });
-        dialNote.innerHTML = `<strong>${E(b.label)} pts:</strong> ${b.count} chains (${b.l1} L1 · ${b.l2} L2) — e.g. ${E(b.examples.join(", "))}`;
-      };
-      dial.addEventListener("mouseover", (ev) => {
-        const g = ev.target.closest(".spec-bar");
-        if (g) selectBucket(Number(g.dataset.idx));
+        drawer.querySelectorAll("[data-tk-pane]").forEach((p) => {
+          p.hidden = p.dataset.tkPane !== k;
+        });
       });
-      dial.addEventListener("click", (ev) => {
-        const g = ev.target.closest(".spec-bar");
-        if (g) selectBucket(Number(g.dataset.idx));
+    });
+  }
+
+  // ---------------- SCORE METHOD TOGGLE ----------------
+  function initScoreMethods() {
+    document.querySelectorAll("[data-toggle-rules]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const root = btn.closest(".score-method");
+        if (!root) return;
+        const open = root.classList.toggle("is-rules-open");
+        btn.textContent = open ? "Hide scoring rules" : "Show exact scoring rules";
       });
-      selectBucket(0);
-    }
+    });
+  }
 
-    // 2. Interactive 4-Pillar Editorial Tabs
-    const pBtns = document.getElementById("pillar-tabs");
-    const pBody = document.getElementById("pillar-body");
-    if (pBtns && pBody && d.pillars) {
-      function renderPillar(pid) {
-        const p = d.pillars.find((x) => x.id === pid) || d.pillars[0];
-        const barsHtml = p.bars
-          .map(
-            (b) => `<div class="bar-row">
-              <span>${E(b.label)}</span>
-              <div class="bar-track"><i style="width:${Math.min(100, Math.max(3, b.pct))}%;--c:${b.color}"></i></div>
-              <span class="n num"><b>${E(b.value)}</b></span>
-            </div>`
-          )
-          .join("");
-        const ptsHtml = p.points.map((pt) => `<li>${E(pt)}</li>`).join("");
-        pBody.innerHTML = `<div class="grid-asymmetric">
-          <div>
-            <span class="eyebrow">${E(p.eyebrow)}</span>
-            <h3>${E(p.title)}</h3>
-            <p class="muted">${E(p.summary)}</p>
-            <ul class="drawer-bullets" style="margin:14px 0 18px">${ptsHtml}</ul>
-            <a class="btn" href="${E(p.href)}">${E(p.cta)} →</a>
-          </div>
-          <div class="card card--subtle">
-            <span class="eyebrow" style="margin-bottom:8px">${E(p.chart_title)}</span>
-            <div class="bar-list">${barsHtml}</div>
-            <p class="muted" style="margin-top:10px;font-size:0.78rem">${E(p.chart_note)}</p>
-          </div>
-        </div>`;
-      }
-      pBtns.addEventListener("click", (ev) => {
-        const b = ev.target.closest("button[data-pid]");
-        if (!b) return;
-        pBtns.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
-        renderPillar(b.dataset.pid);
+  // ---------------- COUNT-UP & INTERSECTION OBSERVER ----------------
+  function runCountUp(el, target) {
+    const to = Math.round(Number(target) || 0);
+    if (REDUCED_MOTION()) {
+      el.textContent = String(to);
+      return;
+    }
+    let t0 = null;
+    const step = (ts) => {
+      if (t0 === null) t0 = ts;
+      const p = Math.min(1, (ts - t0) / 1200);
+      const val = Math.round(to * (1 - Math.pow(1 - p, 3)));
+      el.textContent = String(val);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function observeReveal(selector, onEnter) {
+    const els = Array.from(document.querySelectorAll(selector));
+    if (!els.length) return;
+    if (!("IntersectionObserver" in window) || REDUCED_MOTION()) {
+      els.forEach((el) => {
+        el.classList.add("is-visible");
+        if (onEnter) onEnter(el);
       });
-      renderPillar(d.pillars[0].id);
+      return;
     }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const el = entry.target;
+            el.classList.add("is-visible");
+            if (onEnter) onEnter(el);
+            io.unobserve(el);
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+    els.forEach((el) => io.observe(el));
+    return io;
+  }
 
-    // 3. Visual Top-10 Readiness Preview + Quick Search
-    const inp = document.getElementById("home-chain-q");
-    const out = document.getElementById("home-chain-result");
-    const cnt = document.getElementById("home-chain-count");
-    if (inp && out) {
-      function render(q) {
-        const term = (q || "").trim().toLowerCase();
-        const matches = d.chains_preview
-          .filter((c) => !term || c.name.toLowerCase().includes(term) || c.cat.toLowerCase().includes(term))
-          .slice(0, 10);
-        if (cnt) {
-          cnt.textContent = term ? `Top ${matches.length} matches for "${q.trim()}"` : "Showing Top 10 of 100 chains by Effective Score";
-        }
-        out.innerHTML = matches
-          .map((c) => {
-            const col = scoreColor(c.eff);
-            const drag = c.drag > 0 ? `<span class="badge r">-${c.drag} L1</span>` : `<span class="badge">L1</span>`;
-            const roadCls = c.roadmap === "live_mainnet" ? "g" : c.roadmap === "testnet_or_active_spec" ? "b" : "";
-            return `<tr>
-              <td class="n">#${c.rank}</td>
-              <td><b>${E(c.name)}</b></td>
-              <td><span class="badge">${E(c.cat)}</span></td>
-              <td class="n">
-                <div class="score-cell">
-                  <div class="score-track"><i style="width:${c.eff}%;--c:${col}"></i></div>
-                  <b>${c.eff}</b>
-                </div>
-              </td>
-              <td class="n">${c.std}</td>
-              <td class="n">${c.whatif}</td>
-              <td>${drag} <span class="badge ${roadCls}">${E(fmtRoadmap(c.roadmap))}</span></td>
-            </tr>`;
-          })
-          .join("");
-      }
-      inp.addEventListener("input", () => render(inp.value));
-      render("");
-    }
-  };
+  // ---------------- CHAIN TABLE CONTROLLER ----------------
+  function initChainTable(chains, rubric) {
+    const root = document.getElementById("chain-table");
+    if (!root || !chains || !chains.length) return;
 
-  /* ==========================================================================
-     PAGE 2: readiness.html (Leaderboard FIRST + Scatter Tooltip + L2 Transition)
-     ========================================================================== */
-  window.initReadiness = function () {
-    const d = window.PQ_READINESS_DATA;
-    if (!d) return;
+    const rowsHost = document.getElementById("ct-rows");
+    const searchEl = document.getElementById("ct-search");
+    const countEl = document.getElementById("ct-count");
+    const toggleBtn = document.getElementById("ct-toggle-all");
+    const limit = Number(root.dataset.limit || "0");
 
-    const catBtns = document.getElementById("cat-btns");
-    const metricToggle = document.getElementById("score-metric-toggle");
-    const inp = document.getElementById("top-search");
-    const sel = document.getElementById("top-sort");
-    const tbody = document.getElementById("top-tbody");
-    const cnt = document.getElementById("count-lbl");
-    const scoreHdr = document.getElementById("score-col-hdr");
-    if (!catBtns || !inp || !sel || !tbody) return;
-
-    let activeCat = "ALL";
-    let activeMetric = "eff"; // eff | std | whatif
-    const expanded = new Set(); // All collapsed by default
-    const catOf = (c) => (c.layer === "L1" ? "L1" : c.l2_category || "Appchain");
-
-    function metricVal(c) {
-      if (activeMetric === "std") return c.standalone_score;
-      if (activeMetric === "whatif") return c.what_if_pq_l1_score;
-      return c.effective_score;
-    }
-
-    function metricTag(c) {
-      if (activeMetric === "eff" && c.l1_dependency_penalty > 0) return `-${c.l1_dependency_penalty} L1`;
-      if (activeMetric === "whatif" && c.what_if_pq_l1_delta > 0) return `+${c.what_if_pq_l1_delta}`;
-      return "";
-    }
+    let q = "";
+    let layer = "all";
+    let sortKey = "E";
+    let showAll = false;
+    let openName = null;
+    const seen = new Set();
+    let io = null;
 
     function getFiltered() {
-      const q = inp.value.trim().toLowerCase();
-      const sortK = sel.value;
-      const arr = d.chains.filter((c) => {
-        if (activeCat !== "ALL" && catOf(c) !== activeCat) return false;
-        if (!q) return true;
-        return [
-          c.name,
-          catOf(c),
-          c.stack_framework,
-          c.settlement_l1,
-          c.consensus_sig_scheme,
-          c.user_tx_sig_scheme,
-          ...(c.state_merkle_hashes || []),
-          fmtRoadmap(c.pq_roadmap_status),
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(q);
+      const ranked = [...chains]
+        .sort((a, b) => b[sortKey] - a[sortKey] || b.S - a.S || a.name.localeCompare(b.name))
+        .map((c, i) => ({ ...c, rank: String(i + 1).padStart(2, "0") }));
+      const needle = q.trim().toLowerCase();
+      return ranked
+        .filter((c) => layer === "all" || c.layer === layer)
+        .filter((c) => !needle || c.name.toLowerCase().includes(needle) || c.cat.toLowerCase().includes(needle));
+    }
+
+    function renderDrawer(c) {
+      const dims = rubric.map((r) => {
+        const val = c.sub ? (c.sub[r.key] ?? 0) : 0;
+        const pct = (val / r.max) * 100;
+        const barCol = pct >= 70 ? "#1E7A4F" : pct >= 35 ? "#141413" : "#C2410C";
+        return { ...r, val, pct: pct.toFixed(1) + "%", barCol };
       });
-      arr.sort((a, b) => {
-        if (sortK === "std") return b.standalone_score - a.standalone_score || b.effective_score - a.effective_score;
-        if (sortK === "whatif") return b.what_if_pq_l1_score - a.what_if_pq_l1_score || b.effective_score - a.effective_score;
-        if (sortK === "aa") return b.subscores.user_sigs_aa - a.subscores.user_sigs_aa || b.effective_score - a.effective_score;
-        if (sortK === "hash") return b.subscores.state_hash_hygiene - a.subscores.state_hash_hygiene || b.effective_score - a.effective_score;
-        return b.effective_score - a.effective_score || b.standalone_score - a.standalone_score || a.rank_index - b.rank_index;
-      });
-      return arr;
+      const d = c.S - c.E;
+      const cap = c.layer === "L2" && d > 0 && c.S - (c.penalty || d) !== c.E;
+      const mathLine =
+        c.layer === "L1"
+          ? `Sovereign L1 · effective = standalone = ${c.S}`
+          : `${c.S} standalone − ${c.penalty ?? d} L1 penalty${cap ? " (capped at parent L1 + 5)" : ""} = ${c.E} effective`;
+
+      const stackSegs = dims
+        .map((x) => `<div class="ct-sub-seg" title="${E(x.label)}" style="width:${x.val}%;background:${x.color}"></div>`)
+        .join("");
+
+      const dimRows = dims
+        .map(
+          (x) => `<div class="ct-dim-row" title="${E(x.rule)}">
+            <span style="width:10px;height:10px;background:${x.color};display:block"></span>
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:0">
+              <span style="font:400 13px var(--font-sans)">${E(x.label)}</span>
+              <div class="ct-dim-bar-track"><div class="ct-dim-bar-fill" style="width:${x.pct};background:${x.barCol}"></div></div>
+            </div>
+            <span style="text-align:right;font:500 12px var(--font-mono)">${x.val}/${x.max}</span>
+          </div>`
+        )
+        .join("");
+
+      const reasonsHtml =
+        c.layer === "L2" && c.reasons && c.reasons.length
+          ? c.reasons.map((x) => `<div class="ct-bullet"><span style="color:var(--orange-dark)">▨</span><span>${E(x)}</span></div>`).join("")
+          : "";
+
+      const whatIfFlag =
+        c.W < c.S
+          ? `<div class="sandstone-note" style="padding:8px 10px"><span style="font-size:12.5px">What-if (${c.W}) is below standalone (${c.S}). The published dataset leaves a −${c.S - c.W} residual gap undocumented.</span></div>`
+          : "";
+
+      const gapsHtml = (c.gaps || [])
+        .slice(0, 3)
+        .map((x) => `<div class="ct-bullet"><span style="color:var(--orange-dark)">—</span><span>${E(x)}</span></div>`)
+        .join("");
+
+      const strHtml = (c.strengths || [])
+        .slice(0, 2)
+        .map((x) => `<div class="ct-bullet"><span style="color:var(--emerald)">+</span><span>${E(x)}</span></div>`)
+        .join("");
+
+      return `<div class="ct-drawer">
+        <div class="ct-sub-col">
+          <div class="ct-sub-head"><span>Standalone breakdown</span><span>${c.S} / 100</span></div>
+          <div class="ct-sub-stack">${stackSegs}</div>
+          ${dimRows}
+        </div>
+        <div class="ct-detail-col">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <span class="mono-kicker">From standalone to effective</span>
+            <div class="ct-math">${E(mathLine)}</div>
+            ${reasonsHtml}
+            ${whatIfFlag}
+          </div>
+          ${
+            gapsHtml || strHtml
+              ? `<div style="display:flex;flex-direction:column;gap:6px">
+                  ${gapsHtml ? '<span class="mono-kicker">Key gaps</span>' + gapsHtml : ""}
+                  ${strHtml ? '<span class="mono-kicker" style="margin-top:6px">Strengths</span>' + strHtml : ""}
+                </div>`
+              : ""
+          }
+        </div>
+      </div>`;
     }
 
     function render() {
-      const rows = getFiltered();
-      if (cnt) cnt.textContent = `${rows.length} of ${d.chains.length} chains · Click any row for 7-dimension breakdown`;
-      if (scoreHdr) {
-        scoreHdr.textContent = activeMetric === "std" ? "Standalone" : activeMetric === "whatif" ? "What-If PQ L1" : "Effective";
-      }
+      if (io) { io.disconnect(); io = null; }
+      const list = getFiltered();
+      const shown = showAll || q.trim() || !limit ? list : list.slice(0, limit);
 
-      const out = [];
-      for (const c of rows) {
-        const cat = catOf(c);
-        const val = metricVal(c);
-        const col = scoreColor(val);
-        const tag = metricTag(c);
-        const tagHtml = tag ? `<span class="badge ${tag.startsWith("+") ? "g" : "r"}" style="margin-left:6px">${tag}</span>` : "";
-        const stackSub = c.layer === "L1" ? (c.tvl_or_mcap_tier || "Layer 1").split(" (")[0] : `${cat} · ${c.settlement_l1 || "ETH"}`;
-
-        const consShort = shortWords(c.consensus_sig_scheme.split("(")[0], 3);
-        const txShort = shortWords(c.user_tx_sig_scheme.split("(")[0].split(";")[0], 3);
-        const roadCls = c.pq_roadmap_status === "live_mainnet" ? "g" : c.pq_roadmap_status === "testnet_or_active_spec" ? "b" : c.pq_roadmap_status === "research_only" ? "a" : "";
-        const pkCls = c.pk_exposure === "pq_safe" ? "g" : c.pk_exposure === "raw_pk_always_exposed" ? "r" : "";
-        const isOpen = expanded.has(c.name);
-
-        out.push(`<tr class="clickable chain-row" data-nm="${E(c.name)}">
-          <td class="n">#${c.global_effective_rank}</td>
-          <td><b>${E(c.name)}</b><br><span class="muted" style="font-size:0.77rem">${E(stackSub)}</span></td>
-          <td class="n">
-            <div class="score-cell">
-              <div class="score-track"><i style="width:${val}%;--c:${col}"></i></div>
-              <b>${val}</b>${tagHtml}
-            </div>
-          </td>
-          <td class="n muted">${c.standalone_score} / ${c.what_if_pq_l1_score}</td>
-          <td><span style="font-size:0.8rem">${E(consShort)}</span><br><span class="muted" style="font-size:0.76rem">${E(txShort)}</span></td>
-          <td><span class="badge">${E(fmtAa(c.account_abstraction))}</span> <span class="badge">${E(fmtProof(c.proof_system))}</span></td>
-          <td><span class="badge ${pkCls}">${E(fmtPk(c.pk_exposure))}</span> <span class="badge ${roadCls}">${E(fmtRoadmap(c.pq_roadmap_status))}</span></td>
-          <td class="n muted">${isOpen ? "▾" : "▸"}</td>
-        </tr>`);
-
-        if (isOpen) {
-          const s = c.subscores;
-          const dims = [
-            ["User Sigs / AA", s.user_sigs_aa, 20],
-            ["Consensus", s.consensus_sigs, 20],
-            ["Hash Hygiene", s.state_hash_hygiene, 15],
-            ["Proof System", s.proof_system, 10],
-            ["PK Exposure", s.key_exposure, 10],
-            ["SDK / Gov", s.sdk_governance, 10],
-            ["PQ Roadmap", s.pq_roadmap_shipped, 15],
-          ];
-          const barsHtml = dims
-            .map(([lbl, pt, mx]) => {
-              const pct = Math.round((pt / mx) * 100);
-              const bCol = pct >= 70 ? "var(--emerald)" : pct >= 40 ? "var(--amber)" : "var(--crimson)";
-              return `<div class="subscore-row">
-                <span>${E(lbl)}</span>
-                <div class="bar-track" style="height:7px"><i style="width:${pct}%;--c:${bCol}"></i></div>
-                <span class="n num">${pt}/${mx}</span>
-              </div>`;
-            })
-            .join("");
-
-          const strLine = (c.strengths || []).slice(0, 2).join(" ");
-          const gapLine = (c.key_gaps || []).slice(0, 2).join(" ");
-          const l1Note = c.l1_dependency_penalty > 0
-            ? `${(c.l1_dependency_reasons || []).join("; ")} — ${c.what_if_pq_l1_note}`
-            : `Sovereign L1 · Full PQ maturity potential: ${c.full_pq_maturity_potential}/100`;
-
-          out.push(`<tr class="drawer-row"><td colspan="8">
-            <div class="drawer-grid">
-              <div>
-                <div style="font-weight:600;font-size:0.8rem;margin-bottom:8px">7-Dimension Score Breakdown (Total Standalone ${c.standalone_score}/100 → Effective ${c.effective_score}/100)</div>
-                <div class="subscore-bars">${barsHtml}</div>
+      rowsHost.innerHTML = shown
+        .map((c) => {
+          const d = Math.max(0, c.S - c.E);
+          const isOpen = openName === c.name;
+          const isSeen = seen.has(c.name) || REDUCED_MOTION();
+          const tone = c.E >= 60 ? "is-good" : c.E >= 35 ? "is-mid" : "is-low";
+          const dragTxt = d ? "−" + d : "—";
+          const chev = isOpen ? "−" : "+";
+          const initVal = isSeen ? String(c.E) : "0";
+          return `<div class="ct-row${isSeen ? " is-visible" : ""}${isOpen ? " is-open" : ""}" data-chain="${E(c.name)}" style="--eff-w:${c.E}%;--drag-w:${d}%;--tick-op:1">
+            <div class="ct-row-main" data-toggle-chain="${E(c.name)}">
+              <span class="ct-rank">${c.rank}</span>
+              <div class="ct-name-col"><span class="ct-name">${E(c.name)}</span><span class="ct-cat">${E(c.cat)}</span></div>
+              <div class="ct-bar-track">
+                <div class="ct-bar-eff"></div>
+                <div class="ct-bar-drag"></div>
+                <div class="ct-bar-tick" style="left:${c.W}%"></div>
               </div>
-              <div>
-                <ul class="drawer-bullets">
-                  <li><b>L1 Context &amp; Potential:</b> ${E(l1Note)}</li>
-                  <li><b>Strengths:</b> ${E(strLine || "—")} <span class="muted">(Hashes: ${E((c.state_merkle_hashes || []).join(", "))})</span></li>
-                  <li><b>Primary Gaps:</b> ${E(gapLine || "—")} <span class="muted">(Cons: ${E(c.consensus_sig_scheme)} · Tx: ${E(c.user_tx_sig_scheme)})</span></li>
-                </ul>
+              <span class="ct-eff-num ${tone}" data-count="${c.E}">${initVal}</span>
+              <span class="ct-num-sub">${c.S}</span>
+              <span class="ct-num-sub${c.W < c.S ? " is-warn" : ""}">${c.W}</span>
+              <span class="ct-drag-num${d ? " has-drag" : ""}">${dragTxt}</span>
+              <span class="ct-chev">${chev}</span>
+            </div>
+            <div class="ct-row-mobile" data-toggle-chain="${E(c.name)}">
+              <div class="ct-mob-top">
+                <span class="ct-rank">${c.rank}</span>
+                <div class="ct-name-col"><span class="ct-name">${E(c.name)}</span><span class="ct-cat">${E(c.cat)}</span></div>
+                <span class="ct-eff-num ${tone}" data-count="${c.E}">${initVal}</span>
+                <span class="ct-chev">${chev}</span>
+              </div>
+              <div class="ct-bar-track">
+                <div class="ct-bar-eff"></div>
+                <div class="ct-bar-drag"></div>
+                <div class="ct-bar-tick" style="left:${c.W}%"></div>
+              </div>
+              <div class="ct-mob-meta">
+                <span>Standalone <b>${c.S}</b></span>
+                <span>What-if <b>${c.W}</b></span>
+                <span style="color:${d ? "var(--orange-dark)" : "var(--faint)"}">L1 drag ${dragTxt}</span>
               </div>
             </div>
-          </td></tr>`);
-        }
+            ${isOpen ? renderDrawer(c) : ""}
+          </div>`;
+        })
+        .join("");
+
+      countEl.textContent = `${shown.length} of ${list.length} chains · tap a row for its breakdown`;
+
+      const canToggle = !!limit && !q.trim() && list.length > limit;
+      toggleBtn.hidden = !canToggle;
+      if (canToggle) {
+        toggleBtn.textContent = showAll ? `Show top ${limit}` : `Show all ${list.length}`;
       }
-      tbody.innerHTML = out.join("");
+
+      if (!REDUCED_MOTION() && "IntersectionObserver" in window) {
+        io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const row = entry.target;
+              const nm = row.dataset.chain;
+              if (!seen.has(nm)) {
+                seen.add(nm);
+                row.classList.add("is-visible");
+                row.querySelectorAll("[data-count]").forEach((el) => runCountUp(el, el.dataset.count));
+              }
+              io.unobserve(row);
+            });
+          },
+          { threshold: 0.25 }
+        );
+        rowsHost.querySelectorAll(".ct-row").forEach((r) => {
+          if (!seen.has(r.dataset.chain)) io.observe(r);
+        });
+      }
     }
 
-    if (metricToggle) {
-      metricToggle.addEventListener("click", (ev) => {
-        const b = ev.target.closest("button[data-metric]");
+    searchEl?.addEventListener("input", () => {
+      q = searchEl.value;
+      render();
+    });
+
+    document.getElementById("ct-layer-chips")?.addEventListener("click", (ev) => {
+      const b = ev.target.closest("button[data-layer]");
+      if (!b) return;
+      layer = b.dataset.layer;
+      document.querySelectorAll("#ct-layer-chips button").forEach((x) => x.classList.toggle("is-active", x === b));
+      render();
+    });
+
+    document.getElementById("ct-sort-chips")?.addEventListener("click", (ev) => {
+      const b = ev.target.closest("button[data-sort]");
+      if (!b) return;
+      sortKey = b.dataset.sort;
+      document.querySelectorAll("#ct-sort-chips button").forEach((x) => x.classList.toggle("is-active", x === b));
+      render();
+    });
+
+    toggleBtn?.addEventListener("click", () => {
+      showAll = !showAll;
+      render();
+    });
+
+    rowsHost.addEventListener("click", (ev) => {
+      const hit = ev.target.closest("[data-toggle-chain]");
+      if (!hit) return;
+      const nm = hit.dataset.toggleChain;
+      openName = openName === nm ? null : nm;
+      render();
+    });
+
+    document.getElementById("ct-copy-md")?.addEventListener("click", () => {
+      const list = getFiltered();
+      const md = [
+        "| # | Chain | Category | Effective | Standalone | What-if PQ L1 | L1 Drag |",
+        "|---:|---|---|---:|---:|---:|---:|",
+        ...list.map((c) => `| ${c.rank} | ${c.name} | ${c.cat} | ${c.E} | ${c.S} | ${c.W} | ${c.S - c.E} |`),
+      ].join("\n");
+      navigator.clipboard?.writeText(md);
+      const btn = document.getElementById("ct-copy-md");
+      if (btn) {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = old; }, 1400);
+      }
+    });
+
+    document.getElementById("ct-dl-csv")?.addEventListener("click", () => {
+      const list = getFiltered();
+      const csv = [
+        "rank,name,layer,category,effective,standalone,what_if_pq_l1,l1_drag",
+        ...list.map((c) => `${c.rank},"${c.name.replace(/"/g, '""')}",${c.layer},"${c.cat.replace(/"/g, '""')}",${c.E},${c.S},${c.W},${c.S - c.E}`),
+      ].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "top100_pq_readiness.csv";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    render();
+  }
+
+  // ---------------- SIG TABLE CONTROLLER ----------------
+  function initSigTable(sigs, families) {
+    const root = document.getElementById("sig-table");
+    if (!root || !sigs || !sigs.length) return;
+
+    const rowsHost = document.getElementById("st-rows");
+    const chipsHost = document.getElementById("st-fam-chips");
+    const searchEl = document.getElementById("st-search");
+    const featuredOnly = root.dataset.featured === "1";
+
+    let fam = "All";
+    let q = "";
+    let openId = null;
+    const seen = new Set();
+    let io = null;
+
+    if (chipsHost) {
+      chipsHost.innerHTML = families
+        .map(
+          (f) => `<button type="button" class="chip-btn${f === fam ? " is-active" : ""}" data-fam="${E(f)}">${E(f)}</button>`
+        )
+        .join("");
+      chipsHost.addEventListener("click", (ev) => {
+        const b = ev.target.closest("button[data-fam]");
         if (!b) return;
-        activeMetric = b.dataset.metric;
-        metricToggle.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
-        sel.value = activeMetric;
+        fam = b.dataset.fam;
+        chipsHost.querySelectorAll("button").forEach((x) => x.classList.toggle("is-active", x === b));
         render();
       });
     }
 
-    catBtns.addEventListener("click", (ev) => {
-      const b = ev.target.closest("button[data-cat]");
-      if (!b) return;
-      activeCat = b.dataset.cat;
-      catBtns.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+    searchEl?.addEventListener("input", () => {
+      q = searchEl.value;
       render();
     });
-    inp.addEventListener("input", render);
-    sel.addEventListener("change", render);
-    tbody.addEventListener("click", (ev) => {
-      const tr = ev.target.closest("tr.chain-row");
-      if (!tr) return;
-      const nm = tr.dataset.nm;
-      if (expanded.has(nm)) expanded.delete(nm);
-      else expanded.add(nm);
-      render();
-    });
-    render();
 
-    // Clean Export Buttons (NO textarea dump!)
-    const btnCopyMd = document.getElementById("btn-copy-md");
-    const btnDlCsv = document.getElementById("btn-dl-csv");
-    const sortedAll = [...d.chains].sort((a, b) => a.global_effective_rank - b.global_effective_rank);
-    if (btnCopyMd) {
-      btnCopyMd.addEventListener("click", async () => {
-        const lines = [
-          "| Rank | Chain | Category | Effective | Standalone | What-If PQ L1 | AA | Proof | PK Exposure | Roadmap |",
-          "|---:|---|---|---:|---:|---:|---|---|---|---|",
-        ];
-        for (const c of sortedAll) {
-          lines.push(`| ${c.global_effective_rank} | ${c.name} | ${catOf(c)} | ${c.effective_score} | ${c.standalone_score} | ${c.what_if_pq_l1_score} | ${fmtAa(c.account_abstraction)} | ${fmtProof(c.proof_system)} | ${fmtPk(c.pk_exposure)} | ${fmtRoadmap(c.pq_roadmap_status)} |`);
-        }
-        if (navigator.clipboard) await navigator.clipboard.writeText(lines.join("\n"));
-        btnCopyMd.textContent = "Copied Markdown ✓";
-        setTimeout(() => (btnCopyMd.textContent = "Copy Markdown"), 1600);
-      });
-    }
-    if (btnDlCsv) {
-      btnDlCsv.addEventListener("click", () => {
-        const lines = ["rank,name,category,settlement_l1,effective_score,standalone_score,what_if_pq_l1_score,l1_penalty,account_abstraction,proof_system,pk_exposure,roadmap_status"];
-        for (const c of sortedAll) {
-          lines.push([c.global_effective_rank, `"${c.name}"`, `"${catOf(c)}"`, `"${c.settlement_l1 || "self"}"`, c.effective_score, c.standalone_score, c.what_if_pq_l1_score, c.l1_dependency_penalty, `"${fmtAa(c.account_abstraction)}"`, `"${fmtProof(c.proof_system)}"`, `"${fmtPk(c.pk_exposure)}"`, `"${fmtRoadmap(c.pq_roadmap_status)}"`].join(","));
-        }
-        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "pq-readiness-top100.csv";
-        a.click();
-        URL.revokeObjectURL(a.href);
-      });
+    function renderDrawer(s) {
+      return `<div class="st-drawer">
+        <div>
+          <div class="mono-kicker" style="margin-bottom:4px">ASSUMPTION &amp; STATUS</div>
+          <div style="font:500 13px/1.45 var(--font-sans);margin-bottom:8px">${E(s.assumption)}</div>
+          <div class="mono muted" style="font-size:11.5px">NIST: ${E(s.nist_status)} · Stateful: ${s.stateful ? "Yes (key-state invariant)" : "No"} · ZK: ${E(s.zk_friendliness)}</div>
+        </div>
+        <div>
+          <div class="mono-kicker" style="margin-bottom:4px">MEASURED / LITERATURE METRICS</div>
+          <div class="mono" style="font-size:12px;line-height:1.6">PK: ${fmtNum(s.pk_bytes)} B · Sig: ${fmtNum(s.sig_bytes)} B · Sign: ${fmtMs(s.sign_ms)} · Verify: ${fmtMs(s.verify_ms)}</div>
+          <div style="font:400 12.5px/1.45 var(--font-sans);color:var(--ink-soft);margin-top:6px">${E(s.agg_note || "")}</div>
+        </div>
+        <div>
+          <div class="mono-kicker" style="margin-bottom:4px">ADOPTION / WHY USED OR REJECTED</div>
+          <div style="font:400 13px/1.45 var(--font-sans);color:var(--ink)">${E(s.why || "")}</div>
+          <div style="font:400 12px/1.45 var(--font-sans);color:var(--muted);margin-top:6px">${E(s.adoption || "")}</div>
+        </div>
+      </div>`;
     }
 
-    // Interactive L1 Inheritance Lift Scatter Plot Inspector
-    const scSvg = document.getElementById("gravity-svg");
-    const scInsp = document.getElementById("gravity-inspector");
-    if (scSvg && scInsp) {
-      const byName = new Map(d.chains.map((c) => [c.name, c]));
-      function showChain(name) {
-        const c = byName.get(name);
-        if (!c) return;
-        const cat = catOf(c);
-        const lift = c.what_if_pq_l1_delta > 0 ? `+${c.what_if_pq_l1_delta} pts on PQ L1` : "Sovereign L1 (no L1 drag)";
-        scInsp.innerHTML = `
-          <span class="eyebrow" style="margin-bottom:4px">Selected Protocol</span>
-          <h3 style="margin-bottom:2px">${E(c.name)} <span class="badge" style="margin-left:6px">${E(cat)}</span></h3>
-          <p class="muted" style="margin-bottom:14px">${E(c.settlement_l1 ? `Settles on ${c.settlement_l1}` : "Sovereign Layer 1")} · ${E(fmtRoadmap(c.pq_roadmap_status))}</p>
-          <div class="bar-list" style="margin:0 0 12px">
-            <div class="bar-row" style="grid-template-columns:110px 1fr 48px">
-              <span>Effective</span>
-              <div class="bar-track"><i style="width:${c.effective_score}%;--c:${scoreColor(c.effective_score)}"></i></div>
-              <span class="n num"><b>${c.effective_score}</b></span>
+    function render() {
+      if (io) { io.disconnect(); io = null; }
+      const needle = q.trim().toLowerCase();
+      const list = sigs
+        .filter((s) => !featuredOnly || s.featured)
+        .filter((s) => fam === "All" || s.fam === fam)
+        .filter(
+          (s) =>
+            !needle ||
+            s.short.toLowerCase().includes(needle) ||
+            s.name.toLowerCase().includes(needle) ||
+            s.alias.toLowerCase().includes(needle) ||
+            s.status.toLowerCase().includes(needle) ||
+            s.why.toLowerCase().includes(needle)
+        );
+
+      rowsHost.innerHTML = list
+        .map((s) => {
+          const isOpen = openId === s.id;
+          const isSeen = seen.has(s.id) || REDUCED_MOTION();
+          const stCls =
+            s.status === "Shor-broken" || s.status === "Withdrawn" || s.status === "Eliminated"
+              ? "is-bad"
+              : s.status.startsWith("FIPS") || s.status.startsWith("SP")
+              ? "is-std"
+              : "is-res";
+          const bytesNum = s.bytes ?? s.sig_bytes;
+          const barColor = s.fam === "Classical" ? "#141413" : (bytesNum || 0) > 1232 ? "#FF5A1F" : "#1E7A4F";
+          const szW = bytesNum != null ? logPct(bytesNum, 100, 100000) : "0%";
+          const vfW = s.verify_ms != null ? logPct(s.verify_ms, 0.005, 500) : "0%";
+          const bytesTxt = bytesNum != null ? fmtB(bytesNum) : "—";
+          const srcTxt = s.src === "M3 PRO" ? "M3 PRO" : "LIT";
+          return `<div class="st-row${isSeen ? " is-visible" : ""}${isOpen ? " is-open" : ""}" data-sig="${E(s.id)}" style="--sz-w:${szW};--vf-w:${vfW}">
+            <div class="st-row-main" data-toggle-sig="${E(s.id)}">
+              <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                <span class="st-name">${E(s.short)}</span>
+                <span class="st-alias">${E(s.alias)}</span>
+              </div>
+              <span class="st-fam">${E(s.fam)}</span>
+              <span class="st-badge ${stCls}">${E(s.status)}</span>
+              <div class="st-bar-cell">
+                <div class="st-bar-track">
+                  <div class="st-bar-size" style="background:${barColor}"></div>
+                  <div class="st-mtu-line"></div>
+                </div>
+                <span class="st-val">${bytesTxt}</span>
+              </div>
+              <div class="st-bar-cell">
+                <div class="st-bar-track"><div class="st-bar-verify"></div></div>
+                <span class="st-val">${fmtMs(s.verify_ms)}</span>
+              </div>
+              <span class="st-src">${srcTxt}</span>
             </div>
-            <div class="bar-row" style="grid-template-columns:110px 1fr 48px">
-              <span>Standalone</span>
-              <div class="bar-track"><i style="width:${c.standalone_score}%;--c:var(--cobalt)"></i></div>
-              <span class="n num"><b>${c.standalone_score}</b></span>
+            <div class="st-row-mobile" data-toggle-sig="${E(s.id)}">
+              <div class="st-mob-top">
+                <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+                  <span class="st-name" style="font-size:14px">${E(s.short)}</span>
+                  <span class="st-alias" style="font-size:12px">${E(s.fam)} · ${E(s.alias)}</span>
+                </div>
+                <span class="st-badge ${stCls}">${E(s.status)}</span>
+              </div>
+              <div class="st-mob-bars">
+                <span>SIZE</span>
+                <div class="st-bar-track"><div class="st-bar-size" style="background:${barColor}"></div></div>
+                <span class="r" style="color:var(--ink);font-weight:500">${bytesTxt}</span>
+                <span>VERIFY</span>
+                <div class="st-bar-track"><div class="st-bar-verify"></div></div>
+                <span class="r" style="color:var(--ink);font-weight:500">${fmtMs(s.verify_ms)}</span>
+              </div>
             </div>
-            <div class="bar-row" style="grid-template-columns:110px 1fr 48px">
-              <span>What-If PQ L1</span>
-              <div class="bar-track"><i style="width:${c.what_if_pq_l1_score}%;--c:var(--emerald)"></i></div>
-              <span class="n num"><b>${c.what_if_pq_l1_score}</b></span>
-            </div>
-          </div>
-          <div style="font-size:0.82rem"><b>Inheritance Lift:</b> ${E(lift)}</div>
-          <div class="muted" style="font-size:0.79rem;margin-top:6px">${E(c.what_if_pq_l1_note)}</div>
-        `;
+            ${isOpen ? renderDrawer(s) : ""}
+          </div>`;
+        })
+        .join("");
+
+      if (!REDUCED_MOTION() && "IntersectionObserver" in window) {
+        io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const row = entry.target;
+              seen.add(row.dataset.sig);
+              row.classList.add("is-visible");
+              io.unobserve(row);
+            });
+          },
+          { threshold: 0.25 }
+        );
+        rowsHost.querySelectorAll(".st-row").forEach((r) => {
+          if (!seen.has(r.dataset.sig)) io.observe(r);
+        });
       }
-      scSvg.addEventListener("mouseover", (ev) => {
-        const pt = ev.target.closest(".gr-pt");
-        if (pt) showChain(pt.dataset.name);
-      });
-      scSvg.addEventListener("click", (ev) => {
-        const pt = ev.target.closest(".gr-pt");
-        if (pt) showChain(pt.dataset.name);
-      });
-      showChain("Starknet");
     }
-  };
 
-  /* ==========================================================================
-     PAGE 3: stark-zk.html (Slot Budget Simulator + ZK/TEE Placement)
-     ========================================================================== */
-  window.initStarkZk = function () {
-    const d = window.PQ_STARK_ZK_DATA;
+    rowsHost.addEventListener("click", (ev) => {
+      const hit = ev.target.closest("[data-toggle-sig]");
+      if (!hit) return;
+      const id = hit.dataset.toggleSig;
+      openId = openId === id ? null : id;
+      render();
+    });
+
+    render();
+  }
+
+  // ---------------- PAGE: HOME ----------------
+  function initHome() {
+    const d = window.PQ_HOME_DATA;
+    const rd = window.PQ_READINESS_DATA;
+    const sd = window.PQ_SIGNATURES_DATA;
+    if (rd) initChainTable(rd.chains, rd.rubric);
+    if (sd) initSigTable(sd.schemes, sd.families);
+
+    // Fig 0 interactive footprint rows
+    const figRows = document.querySelectorAll(".fig0-row");
+    const figReadout = document.getElementById("fig0-readout");
+    figRows.forEach((row) => {
+      const activate = () => {
+        figRows.forEach((r) => r.classList.remove("is-selected"));
+        row.classList.add("is-selected");
+        const bytes = Number(row.dataset.bytes);
+        const mult = (bytes / 65).toFixed(1).replace(/\.0$/, "");
+        const mtu = bytes <= 1232 ? "Fits inside 1,232 B Solana UDP MTU." : "Exceeds 1,232 B Solana MTU — requires Tx v1 (4,096 B) or SIMD-0742.";
+        if (figReadout) {
+          figReadout.textContent = `${row.dataset.label}: ${bytes.toLocaleString()} B (${mult}× ECDSA). ${mtu}`;
+        }
+      };
+      row.addEventListener("click", activate);
+      row.addEventListener("mouseenter", activate);
+    });
+
+    observeReveal(".gossip-bar-row");
+  }
+
+  // ---------------- PAGE: STARKS & ZK/TEE ----------------
+  function initStarks() {
+    const d = window.PQ_STARKS_DATA;
     if (!d) return;
 
-    // 1. Interactive Slot Budget Simulator (ETH vs BNB)
-    const simBtns = document.getElementById("sim-chain-btns");
-    const simHost = document.getElementById("sim-body");
-    if (simBtns && simHost && d.slot_sim) {
-      function renderSim(key) {
-        const s = d.slot_sim[key] || d.slot_sim.ethereum;
-        const deadline = s.deadline_ms;
-        const maxMs = Math.max(deadline * 1.4, ...s.rows.map((r) => r.plot_ms || 0));
-        const maxLogWire = Math.log10(Math.max(...s.rows.map((r) => r.wire_bytes || 100), 1000));
-        const minLogWire = 1.8;
+    observeReveal(".eth-gossip-row");
+    observeReveal(".bnb-row");
 
-        const latBars = s.rows
-          .map((r) => {
-            const pct = r.plot_ms == null ? 0 : Math.min(100, Math.max(2, (r.plot_ms / maxMs) * 100));
-            const cls = r.status === "PASS" ? "var(--emerald)" : r.status === "FAIL" ? "var(--crimson)" : "var(--amber)";
-            const badge = r.status === "PASS" ? "g" : r.status === "FAIL" ? "r" : "a";
-            return `<div class="bar-row" style="grid-template-columns:195px 1fr 130px">
-              <span><b>${E(r.label)}</b></span>
-              <div class="bar-track" style="height:12px">
-                <i style="width:${pct.toFixed(1)}%;--c:${cls}"></i>
-              </div>
-              <span class="n num">${E(r.latency_label)} <span class="badge ${badge}">${E(r.status)}</span></span>
-            </div>`;
-          })
-          .join("");
+    // Committee Size Crossover Slider (N = 21 to 26,414)
+    const slider = document.getElementById("xover-slider");
+    const nValEl = document.getElementById("xover-n-val");
+    const cardsHost = document.getElementById("xover-cards");
+    const verdictEl = document.getElementById("xover-verdict");
+    const presetBtns = document.querySelectorAll("[data-xover-n]");
 
-        const wireBars = s.rows
-          .map((r) => {
-            const lw = r.wire_bytes ? Math.log10(Math.max(r.wire_bytes, 64)) : minLogWire;
-            const pct = r.wire_bytes ? Math.min(100, Math.max(3, ((lw - minLogWire) / (maxLogWire - minLogWire)) * 100)) : 0;
-            return `<div class="bar-row" style="grid-template-columns:195px 1fr 120px">
-              <span>${E(r.label)}</span>
-              <div class="bar-track" style="height:10px">
-                <i style="width:${pct.toFixed(1)}%;--c:${r.pq_safe ? "var(--cobalt)" : "var(--muted)"}"></i>
-              </div>
-              <span class="n num">${E(r.wire_label)}</span>
-            </div>`;
-          })
-          .join("");
-
-        simHost.innerHTML = `
-          <div class="callout-line" style="margin-bottom:18px">
-            <b>${E(s.title)}:</b> ${E(s.summary)} <span class="badge b" style="margin-left:6px">Deadline: ${fmtNum(deadline)} ms</span>
-          </div>
-          <div class="grid-2">
-            <div class="card">
-              <span class="eyebrow">Latency vs. ${fmtNum(deadline)} ms Deadline</span>
-              <div class="bar-list">${latBars}</div>
-            </div>
-            <div class="card">
-              <span class="eyebrow">Wire Footprint (Log Scale)</span>
-              <div class="bar-list">${wireBars}</div>
-            </div>
-          </div>`;
+    const sweep = d.leanvm_sweep || [];
+    function interpLeanVm(n) {
+      if (!sweep.length) return { proveMs: 1840, verifyMs: 11.22, proofKb: 254.8, mode: "tree" };
+      if (n <= 1400) {
+        if (n <= sweep[0].n) return { proveMs: sweep[0].prove_ms, verifyMs: sweep[0].verify_ms, proofKb: sweep[0].proof_kib, mode: "single leaf" };
+        for (let i = 1; i < sweep.length; i++) {
+          if (n <= sweep[i].n) {
+            const a = sweep[i - 1], b = sweep[i];
+            const t = (n - a.n) / (b.n - a.n);
+            return {
+              proveMs: a.prove_ms + t * (b.prove_ms - a.prove_ms),
+              verifyMs: a.verify_ms + t * (b.verify_ms - a.verify_ms),
+              proofKb: a.proof_kib + t * (b.proof_kib - a.proof_kib),
+              mode: "single leaf STARK",
+            };
+          }
+        }
       }
-      simBtns.addEventListener("click", (ev) => {
-        const b = ev.target.closest("button[data-sim]");
-        if (!b) return;
-        simBtns.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
-        renderSim(b.dataset.sim);
-      });
-      renderSim("ethereum");
+      // Subnet-collapsed 64-committee tree (6 merge levels @ 208 ms, root 248.8 KiB / 11.22 ms)
+      const perLeaf = Math.ceil(n / 64);
+      const leaf = interpLeanVm(perLeaf);
+      return {
+        proveMs: leaf.proveMs + 6 * 208,
+        verifyMs: 11.22,
+        proofKb: 248.8,
+        mode: `64-committee tree (${perLeaf}/leaf)`,
+      };
     }
 
-    // 2. ZK / TEE / Hybrid Placement Explorer
-    const btns = document.getElementById("arch-chain-btns");
-    const host = document.getElementById("arch-chain-detail");
-    if (btns && host) {
+    // Log slider 0..1000 mapped between 21 and 26414
+    const N_MIN = 21, N_MAX = 26414;
+    const posToN = (pos) => Math.round(Math.pow(10, Math.log10(N_MIN) + (pos / 1000) * (Math.log10(N_MAX) - Math.log10(N_MIN))));
+    const nToPos = (n) => Math.round(((Math.log10(Math.max(N_MIN, Math.min(N_MAX, n))) - Math.log10(N_MIN)) / (Math.log10(N_MAX) - Math.log10(N_MIN))) * 1000);
+
+    function renderCrossover(n) {
+      if (!nValEl || !cardsHost) return;
+      nValEl.textContent = `N = ${n.toLocaleString()} signers`;
+      const bitsetB = Math.ceil(n / 8);
+      const falcBytes = n * 666 + bitsetB;
+      const mldsaBytes = n * 2420 + bitsetB;
+      const stark = interpLeanVm(n);
+      const starkBytes = stark.proofKb * 1024;
+      const falcVerifyMs = (n * 0.0124) / 6; // 11-core scaled estimate vs raw 1t
+      const maxBytes = Math.max(mldsaBytes, starkBytes, 260000);
+
+      const items = [
+        {
+          name: "Raw FN-DSA-512 + Bitset",
+          bytes: falcBytes,
+          sub: `${fmtMs(n * 0.0124)} (1t) · ~${fmtMs(falcVerifyMs)} (11t)`,
+          color: falcBytes <= starkBytes ? "#1E7A4F" : "#FF5A1F",
+        },
+        {
+          name: "Raw ML-DSA-44 + Bitset",
+          bytes: mldsaBytes,
+          sub: `${fmtMs(n * 0.0429)} (1t) · ~${fmtMs((n * 0.0429) / 6)} (11t)`,
+          color: "#FF5A1F",
+        },
+        {
+          name: `leanVM STARK (${stark.mode})`,
+          bytes: starkBytes,
+          sub: `prove ${fmtMs(stark.proveMs)} · verify ${fmtMs(stark.verifyMs)}`,
+          color: falcBytes > starkBytes ? "#1E7A4F" : "#55534C",
+        },
+      ];
+
+      cardsHost.innerHTML = items
+        .map((it) => {
+          const w = Math.max(2, Math.min(100, (Math.log10(it.bytes) / Math.log10(maxBytes)) * 100)).toFixed(1);
+          return `<div class="crossover-card">
+            <span class="mono-kicker">${E(it.name)}</span>
+            <span style="font:600 22px/1.1 var(--font-mono)">${fmtB(it.bytes)}</span>
+            <div class="crossover-bar-track"><div class="crossover-bar-fill" style="width:${w}%;background:${it.color}"></div></div>
+            <span class="mono muted" style="font-size:11.5px">${E(it.sub)}</span>
+          </div>`;
+        })
+        .join("");
+
+      if (verdictEl) {
+        if (n < 280) {
+          verdictEl.innerHTML = `<span class="orange-pill" style="background:var(--emerald);color:var(--bg)">RAW PQ WINS BELOW N ≈ 300</span> Raw Falcon-512 (${fmtB(falcBytes)}) is smaller and faster to verify than a ~${fmtB(starkBytes)} STARK proof (${fmtMs(stark.proveMs)} prove overhead).`;
+        } else {
+          verdictEl.innerHTML = `<span class="orange-pill">STARK CROSSOVER PASSED (N ≥ 300)</span> STARK proof (${fmtB(starkBytes)}) beats raw Falcon-512 (${fmtB(falcBytes)}) by <strong>${(falcBytes / starkBytes).toFixed(1)}×</strong> in wire bandwidth.`;
+        }
+      }
+    }
+
+    if (slider) {
+      slider.addEventListener("input", () => {
+        const n = posToN(Number(slider.value));
+        presetBtns.forEach((b) => b.classList.toggle("is-active", Number(b.dataset.xoverN) === n));
+        renderCrossover(n);
+      });
+      presetBtns.forEach((b) => {
+        b.addEventListener("click", () => {
+          const n = Number(b.dataset.xoverN);
+          slider.value = String(nToPos(n));
+          presetBtns.forEach((x) => x.classList.toggle("is-active", x === b));
+          renderCrossover(n);
+        });
+      });
+      renderCrossover(300);
+    }
+
+    // 1E Placement Explorer (architecture_models.json)
+    const archBtns = document.getElementById("arch-btns");
+    const archDetail = document.getElementById("arch-detail");
+    if (archBtns && archDetail && d.archetypes) {
       function renderArch(id) {
         const a = d.archetypes.find((x) => x.id === id) || d.archetypes[0];
-        const rows = a.architectures
-          .map((r) => {
-            const pqCls = r.pq_status.includes("Full PQ") ? "g" : "a";
-            return `<tr>
-              <td><b>${E(r.name)}</b><br><span class="muted">${E(r.placement)}</span></td>
-              <td class="n">${fmtMs(r.hot_path_ms)}</td>
-              <td class="n">${fmtMs(r.finality_ms)}</td>
-              <td class="n">${fmtNum(r.cert_or_block_kb)} KB</td>
-              <td class="n">${r.gossip_agg_mb_slot == null ? "—" : fmtNum(r.gossip_agg_mb_slot) + " MB"}</td>
-              <td class="n">${fmtNum(r.peak_ram_mb)} MB</td>
-              <td><span class="badge ${pqCls}">${E(r.pq_status)}</span><br><span class="muted" style="font-size:0.75rem">${E(r.trust)}</span></td>
-              <td style="font-size:0.8rem">${E(r.note)}</td>
-            </tr>`;
+        const cards = a.architectures
+          .map((m) => {
+            const isPq = String(m.pq_status).toLowerCase().includes("pq");
+            return `<div class="arch-card">
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+                <strong style="font:600 14.5px/1.25 var(--font-sans)">${E(m.name)}</strong>
+                <span class="st-badge ${isPq ? "is-std" : "is-bad"}">${E(m.pq_status)}</span>
+              </div>
+              <div class="mono muted" style="font-size:11.5px">${E(m.placement)}</div>
+              <div class="prover-kv"><span>Hot</span><span>${fmtMs(m.hot_path_ms)}</span></div>
+              <div class="prover-kv"><span>Final</span><span>${fmtMs(m.finality_ms)}</span></div>
+              <div class="prover-kv"><span>Wire</span><span>${fmtNum(m.cert_or_block_kb)} KB</span></div>
+              <div class="prover-kv"><span>RAM</span><span>${fmtNum(m.peak_ram_mb)} MB</span></div>
+              <div class="prover-kv"><span>Trust</span><span>${E(m.trust)}</span></div>
+              <div class="prover-kv"><span>Slash</span><span>${E(m.slashing)}</span></div>
+              <p style="margin:6px 0 0;font:400 12.5px/1.45 var(--font-sans);color:var(--ink-soft)">${E(m.note)}</p>
+            </div>`;
           })
           .join("");
-        host.innerHTML = `<p class="muted" style="margin-bottom:10px"><b>${E(a.label)}</b> — ${E(a.subtitle)}</p>
-          <div class="table-wrap"><table>
-            <thead><tr><th>Architecture</th><th class="n">Hot Path</th><th class="n">Finality</th><th class="n">Cert / Block</th><th class="n">Slot Gossip</th><th class="n">Peak RAM</th><th>PQ &amp; Trust</th><th>Engineering Tradeoff</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table></div>`;
+        archDetail.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px">
+          <span class="mono" style="font-size:12px">${E(a.subtitle)} · N=${a.n.toLocaleString()}, k=${a.k.toLocaleString()}</span>
+          <span class="mono muted" style="font-size:12px">Hot budget ${a.budget_hot_ms.toLocaleString()} ms · Slot budget ${a.budget_slot_ms.toLocaleString()} ms</span>
+        </div>
+        <div class="arch-grid">${cards}</div>`;
       }
-      btns.addEventListener("click", (ev) => {
+
+      archBtns.addEventListener("click", (ev) => {
         const b = ev.target.closest("button[data-aid]");
         if (!b) return;
-        btns.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
+        archBtns.querySelectorAll("button").forEach((x) => x.classList.toggle("is-active", x === b));
         renderArch(b.dataset.aid);
       });
       renderArch(d.archetypes[0].id);
     }
-  };
+  }
 
-  /* ==========================================================================
-     PAGE 4: signatures.html (Scatter + Inspector + M3 Pro Sweeps + 40 Table)
-     ========================================================================== */
-  window.initSignatures = function () {
+  // ---------------- PAGE: SIGNATURES ----------------
+  function initSignatures() {
     const d = window.PQ_SIGNATURES_DATA;
     if (!d) return;
 
-    // 1. Scatter Inspector
-    const scSvg = document.getElementById("sig-scatter-svg");
-    const scInsp = document.getElementById("sig-inspector");
-    if (scSvg && scInsp) {
-      const byId = new Map(d.schemes.map((s) => [s.id, s]));
+    initSigTable(d.schemes, d.families);
+
+    // Scatter Inspector
+    const inspector = document.getElementById("sig-inspector");
+    const svg = document.getElementById("sig-scatter-svg");
+    if (inspector && svg) {
+      const byId = Object.fromEntries(d.schemes.map((s) => [s.id, s]));
       function showScheme(id) {
-        const s = byId.get(id);
-        if (!s) return;
-        const tot = s.pk_plus_sig_bytes ?? (s.pk_bytes || 0) + (s.sig_bytes || 0);
-        const pqBadge = s.pq_secure ? '<span class="badge g">PQ Safe</span>' : '<span class="badge r">Broken / Withdrawn</span>';
-        const provBadge = `<span class="badge ${s.timing_provenance === "measured_m3_pro" ? "b" : ""}">${E(fmtProv(s.timing_provenance))}</span>`;
-        scInsp.innerHTML = `
-          <span class="eyebrow" style="margin-bottom:4px">Scheme Inspector</span>
-          <h3 style="margin-bottom:4px">${E(s.name)}</h3>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
-            ${pqBadge} ${provBadge}
-            <span class="badge ${s.stateful ? "a" : ""}">${s.stateful ? "Stateful" : "Stateless"}</span>
+        const s = byId[id] || d.schemes[0];
+        const stCls =
+          s.status === "Shor-broken" || s.status === "Withdrawn" || s.status === "Eliminated"
+            ? "is-bad"
+            : s.status.startsWith("FIPS") || s.status.startsWith("SP")
+            ? "is-std"
+            : "is-res";
+        inspector.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <div>
+              <div class="mono-kicker">SCHEME INSPECTOR</div>
+              <h3 style="margin:4px 0 2px;font:600 18px var(--font-mono)">${E(s.short)}</h3>
+              <div class="muted" style="font-size:12.5px">${E(s.name)}</div>
+            </div>
+            <span class="st-badge ${stCls}">${E(s.status)}</span>
           </div>
-          <div class="stat-strip" style="grid-template-columns:repeat(2,1fr);margin-top:0;margin-bottom:14px">
-            <div class="stat-cell" style="padding:10px 10px 10px 0"><span class="stat-cell__label">PK Bytes</span><span class="stat-cell__val" style="font-size:1.35rem">${fmtNum(s.pk_bytes)}</span></div>
-            <div class="stat-cell" style="padding:10px 0 10px 12px;border-right:none"><span class="stat-cell__label">Sig Bytes</span><span class="stat-cell__val" style="font-size:1.35rem">${fmtNum(s.sig_bytes)}</span></div>
-            <div class="stat-cell" style="padding:10px 10px 10px 0;border-top:1px solid var(--border)"><span class="stat-cell__label">Sign</span><span class="stat-cell__val" style="font-size:1.35rem">${s.sign_ms == null ? "—" : fmtMs(s.sign_ms)}</span></div>
-            <div class="stat-cell" style="padding:10px 0 10px 12px;border-right:none;border-top:1px solid var(--border)"><span class="stat-cell__label">Verify</span><span class="stat-cell__val" style="font-size:1.35rem">${s.verify_ms == null ? "—" : fmtMs(s.verify_ms)}</span></div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;border-top:1px solid var(--grid);padding-top:10px;font:400 12px var(--font-mono)">
+            <div><span class="muted">PK:</span> <b>${fmtNum(s.pk_bytes)} B</b></div>
+            <div><span class="muted">Sig:</span> <b>${fmtNum(s.sig_bytes)} B</b></div>
+            <div><span class="muted">PK+Sig:</span> <b>${fmtB(s.bytes)}</b></div>
+            <div><span class="muted">Verify:</span> <b>${fmtMs(s.verify_ms)}</b></div>
+            <div><span class="muted">Sign:</span> <b>${fmtMs(s.sign_ms)}</b></div>
+            <div><span class="muted">Source:</span> <b>${E(s.src)}</b></div>
           </div>
-          <div style="font-size:0.82rem;display:grid;gap:6px">
-            <div><b>Total Wire:</b> ${fmtBytes(tot)} · <b>NIST:</b> ${E(s.nist_status)}</div>
-            <div><b>ZK / Agg:</b> ${E(s.zk_friendliness)} · Agg: ${E(s.native_aggregation)}</div>
-            <div><b>Adoption:</b> ${E(s.blockchain_adoption_or_viability)}</div>
-            <div class="muted">${E(s.why_used_or_rejected)}</div>
-          </div>`;
+          <div style="font:400 13px/1.5 var(--font-sans);color:var(--ink-soft)">${E(s.why)}</div>
+          <div class="sandstone-note" style="padding:10px 12px;font-size:12.5px">${E(s.adoption)}</div>
+          <div class="mono muted" style="font-size:11px">Click any dot on the chart to lock · ${s.bytes <= 1232 ? "Fits Solana 1,232 B MTU" : "Exceeds 1,232 B Solana MTU"}</div>
+        `;
+        svg.querySelectorAll(".scatter-dot").forEach((c) => {
+          c.setAttribute("r", c.dataset.sid === s.id ? "8" : "5.5");
+        });
       }
-      scSvg.addEventListener("mouseover", (ev) => {
-        const pt = ev.target.closest(".sc-pt");
-        if (pt) showScheme(pt.dataset.id);
+
+      svg.addEventListener("mouseover", (ev) => {
+        const dot = ev.target.closest(".scatter-dot");
+        if (dot) showScheme(dot.dataset.sid);
       });
-      scSvg.addEventListener("click", (ev) => {
-        const pt = ev.target.closest(".sc-pt");
-        if (pt) showScheme(pt.dataset.id);
+      svg.addEventListener("click", (ev) => {
+        const dot = ev.target.closest(".scatter-dot");
+        if (dot) showScheme(dot.dataset.sid);
       });
       showScheme("fn_dsa_512");
     }
+  }
 
-    // 2. Apple M3 Pro Measured Sweeps Visual Bar Chart
-    const m3Btns = document.getElementById("m3-metric-btns");
-    const m3Host = document.getElementById("m3-bars-host");
-    if (m3Btns && m3Host && d.m3_sweeps) {
-      function renderM3(metric) {
-        const valid = d.m3_sweeps.filter((r) => r[metric] !== null && r[metric] !== undefined);
-        const maxLog = Math.log10(Math.max(...valid.map((r) => r[metric]), 10));
-        const unit = metric === "verify_us" || metric === "sign_us" ? "µs" : metric === "batch1000_11t_ms" ? "ms" : "B";
-        m3Host.innerHTML = d.m3_sweeps
-          .map((r) => {
-            const v = r[metric];
-            const pct = v == null ? 0 : Math.min(100, Math.max(4, (Math.log10(Math.max(v, 1)) / maxLog) * 100));
-            const labelVal = v == null ? "N/A (see note)" : metric === "wire_bytes" ? fmtBytes(v) : `${fmtNum(v)} ${unit}`;
-            const col = !r.pq ? "var(--muted)" : pct > 80 ? "var(--amber)" : "var(--cobalt)";
-            return `<div class="bar-row" style="grid-template-columns:195px 1fr 125px">
-              <span><code>${E(r.label)}</code> ${r.pq ? "" : '<span class="badge r">Classical</span>'}</span>
-              <div class="bar-track" style="height:12px"><i style="width:${pct.toFixed(1)}%;--c:${col}"></i></div>
-              <span class="n num"><b>${E(labelVal)}</b></span>
-            </div>`;
-          })
-          .join("");
-      }
-      m3Btns.addEventListener("click", (ev) => {
-        const b = ev.target.closest("button[data-m3]");
-        if (!b) return;
-        m3Btns.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
-        renderM3(b.dataset.m3);
-      });
-      renderM3("verify_us");
-    }
-
-    // 3. Clean 40-Scheme Table with Expandable Rationale Drawer
-    const btns = document.getElementById("fam-btns");
-    const inp = document.getElementById("sig-search");
-    const tbody = document.getElementById("sig-tbody");
-    const cnt = document.getElementById("sig-count");
-    if (!btns || !inp || !tbody) return;
-
-    let activeFam = "ALL";
-    const expanded = new Set();
-
-    function render() {
-      const q = inp.value.trim().toLowerCase();
-      const rows = d.schemes.filter((s) => {
-        if (activeFam !== "ALL" && s.family !== activeFam) return false;
-        if (!q) return true;
-        return [s.name, s.family, s.assumption, s.nist_status, s.why_used_or_rejected, s.blockchain_adoption_or_viability]
-          .join(" ")
-          .toLowerCase()
-          .includes(q);
-      });
-      if (cnt) cnt.textContent = `${rows.length} of ${d.schemes.length} schemes · Click any row to read full rationale`;
-
-      const out = [];
-      for (const s of rows) {
-        const tot = s.pk_plus_sig_bytes ?? (s.pk_bytes || 0) + (s.sig_bytes || 0);
-        const pq = s.pq_secure ? '<span class="badge g">PQ Safe</span>' : '<span class="badge r">Broken</span>';
-        const st = s.stateful ? '<span class="badge a">Stateful</span>' : '<span class="badge">Stateless</span>';
-        const prov = `<span class="badge ${s.timing_provenance === "measured_m3_pro" ? "b" : ""}">${E(fmtProv(s.timing_provenance))}</span>`;
-        const isOpen = expanded.has(s.id);
-        out.push(`<tr class="clickable sig-row" data-sid="${E(s.id)}">
-          <td><b>${E(s.name)}</b></td>
-          <td class="muted">${E(shortWords(s.family, 3))}</td>
-          <td>${E(shortWords(s.nist_status, 3))}</td>
-          <td class="n">${fmtNum(s.pk_bytes)}</td>
-          <td class="n">${fmtNum(s.sig_bytes)}</td>
-          <td class="n"><b>${fmtBytes(tot)}</b></td>
-          <td class="n">${s.sign_ms == null ? "—" : fmtMs(s.sign_ms)}</td>
-          <td class="n">${s.verify_ms == null ? "—" : fmtMs(s.verify_ms)}</td>
-          <td>${pq} ${st} ${prov}</td>
-        </tr>`);
-        if (isOpen) {
-          out.push(`<tr class="drawer-row"><td colspan="9">
-            <div style="display:grid;gap:6px;font-size:0.83rem">
-              <div><b>Assumption:</b> ${E(s.assumption)} · <b>Native Aggregation:</b> ${E(s.native_aggregation)} · <b>ZK Friendliness:</b> ${E(s.zk_friendliness)}</div>
-              <div><b>Blockchain Adoption / Viability:</b> ${E(s.blockchain_adoption_or_viability)}</div>
-              <div class="muted"><b>Engineering Rationale:</b> ${E(s.why_used_or_rejected)}</div>
-            </div>
-          </td></tr>`);
-        }
-      }
-      tbody.innerHTML = out.join("");
-
-      document.querySelectorAll(".sc-pt").forEach((el) => {
-        el.style.opacity = activeFam === "ALL" || el.dataset.fam === activeFam ? "1" : "0.14";
-      });
-    }
-
-    btns.addEventListener("click", (ev) => {
-      const b = ev.target.closest("button[data-fam]");
-      if (!b) return;
-      activeFam = b.dataset.fam;
-      btns.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
-      render();
-    });
-    inp.addEventListener("input", render);
-    tbody.addEventListener("click", (ev) => {
-      const tr = ev.target.closest("tr.sig-row");
-      if (!tr) return;
-      const id = tr.dataset.sid;
-      if (expanded.has(id)) expanded.delete(id);
-      else expanded.add(id);
-      render();
-    });
-    render();
-  };
-
-  /* ==========================================================================
-     PAGE 5: chains-impact.html (17-Chain Workbench + 10-Chain Network Impact)
-     ========================================================================== */
-  window.initChainsImpact = function () {
+  // ---------------- PAGE: CHAINS IMPACT ----------------
+  function initChainsImpact() {
     const d = window.PQ_CHAINS_DATA;
     if (!d) return;
 
-    const rBtns = document.getElementById("res-chain-btns");
-    const rHost = document.getElementById("res-chain-detail");
-    if (rBtns && rHost) {
-      function renderRes(cid) {
-        const c = d.resource_chains.find((x) => x.chain_id === cid) || d.resource_chains[0];
-        const keys = ["falcon_512", "ml_dsa_44", "ml_dsa_65", "slh_dsa_128s", "lean_xmss", "mayo_1", "sqisign", "lemur", "stark_agg"];
-        const trs = keys
-          .map((k) => {
-            const s = c.schemes[k];
-            if (!s) return "";
-            const sevCls = s.composite_domino_severity >= 65 ? "r" : s.composite_domino_severity >= 40 ? "a" : "g";
-            const mtuWarn = s.packet_or_mtu_blocked_note ? `<br><span class="badge r">${E(s.packet_or_mtu_blocked_note)}</span>` : "";
-            return `<tr>
-              <td><b>${E(s.scheme_label)}</b><br><span class="muted" style="font-size:0.75rem">${E(fmtProv(s.provenance))}</span></td>
-              <td class="n" style="white-space:normal;max-width:320px"><b>${fmtNum(s.native_verify_cost)}</b><br><span class="muted" style="font-size:0.75rem">${E(s.native_breakdown)}${mtuWarn}</span></td>
-              <td class="n">${s.tx_footprint_x.toFixed(2)}×</td>
-              <td class="n">${s.block_compute_pct.toFixed(1)}%</td>
-              <td class="n">${s.effective_tps_multiplier.toFixed(2)}×</td>
-              <td class="n">${s.consensus_bw_storage_x.toFixed(1)}×</td>
-              <td class="n"><span class="badge ${sevCls}">${s.composite_domino_severity}</span></td>
-            </tr>`;
-          })
-          .join("");
+    const resBtns = document.getElementById("res-chain-btns");
+    const resDetail = document.getElementById("res-chain-detail");
+    const SCHEME_ORDER = [
+      "falcon_512",
+      "ml_dsa_44",
+      "ml_dsa_65",
+      "slh_dsa_128s",
+      "lean_xmss",
+      "mayo_1",
+      "sqisign",
+      "lemur",
+      "stark_agg",
+    ];
 
-        const bars = keys
-          .map((k) => {
-            const s = c.schemes[k];
-            if (!s) return "";
-            const col = s.composite_domino_severity >= 65 ? "var(--crimson)" : s.composite_domino_severity >= 40 ? "var(--amber)" : "var(--emerald)";
-            return `<div class="bar-row" style="grid-template-columns:150px 1fr 64px">
-              <span>${E(s.scheme_label)}</span>
-              <div class="bar-track" style="height:10px"><i style="width:${s.composite_domino_severity}%;--c:${col}"></i></div>
-              <span class="n num"><b>${s.composite_domino_severity}</b>/100</span>
-            </div>`;
-          })
-          .join("");
+    function renderResChain(cid) {
+      const c = d.resource_chains.find((x) => x.chain_id === cid) || d.resource_chains[0];
+      const rows = SCHEME_ORDER.map((sk) => {
+        const s = c.schemes[sk];
+        if (!s) return "";
+        const sev = Number(s.composite_domino_severity || 0);
+        const sevCol = sev >= 75 ? "#FF5A1F" : sev >= 45 ? "#C99A1A" : "#1E7A4F";
+        const mtuNote = s.packet_or_mtu_blocked_note
+          ? `<div style="color:var(--orange-dark);font:500 11px var(--font-mono);margin-top:3px">▲ ${E(s.packet_or_mtu_blocked_note)}</div>`
+          : "";
+        return `<tr>
+          <td>
+            <div style="font:600 13px var(--font-mono)">${E(s.scheme_label)}</div>
+            <div style="font:400 11.5px var(--font-sans);color:var(--muted)">${E(s.native_breakdown || "")}</div>
+            ${mtuNote}
+          </td>
+          <td class="mono r">${fmtNum(s.native_verify_cost)}</td>
+          <td class="mono r">${fmtNum(s.tx_footprint_x)}×</td>
+          <td class="mono r">${fmtNum(s.block_compute_pct)}%</td>
+          <td class="mono r">${fmtNum(s.effective_tps_multiplier)}×</td>
+          <td class="mono r">${fmtNum(s.consensus_bw_storage_x)}×</td>
+          <td>
+            <div class="sev-track"><div class="sev-fill" style="--sev-w:${Math.min(100, sev)}%;background:${sevCol}"></div></div>
+            <span class="mono" style="font-weight:600">${sev}</span>
+          </td>
+        </tr>`;
+      }).join("");
 
-        rHost.innerHTML = `
-          <div class="stat-strip" style="margin-top:0;margin-bottom:20px">
-            <div class="stat-cell"><span class="stat-cell__label">Native Unit</span><span class="stat-cell__val" style="font-size:1.35rem">${E(c.native_resource_unit.split("+")[0])}</span><span class="stat-cell__sub">${E(c.native_resource_unit)}</span></div>
-            <div class="stat-cell"><span class="stat-cell__label">Block Ceiling</span><span class="stat-cell__val" style="font-size:1.35rem">${c.block_time_s} s</span><span class="stat-cell__sub">${E(c.block_resource_ceiling_label)}</span></div>
-            <div class="stat-cell"><span class="stat-cell__label">Classical Baseline</span><span class="stat-cell__val" style="font-size:1.35rem">${fmtBytes(c.current_sig_bytes)}</span><span class="stat-cell__sub">${E(c.current_sig_scheme)}</span></div>
-            <div class="stat-cell"><span class="stat-cell__label">Binding Ceiling</span><span class="stat-cell__val" style="font-size:1.35rem">Hard Limit</span><span class="stat-cell__sub">${E(c.packet_or_cell_constraint)}</span></div>
-          </div>
-          <div class="callout-line amber"><b>${E(c.name)} Bottleneck:</b> ${E(c.domino_bottleneck_summary)}</div>
-          <div class="grid-asymmetric" style="margin-top:18px">
-            <div class="card">
-              <span class="eyebrow">Domino Severity (0 Benign → 100 Saturated)</span>
-              <div class="bar-list">${bars}</div>
-            </div>
-            <div class="card card--subtle">
-              <span class="eyebrow">4-Axis Normalization Key</span>
-              <ul class="drawer-bullets" style="margin-top:8px">
-                <li><b>Footprint ×:</b> Wire bytes (Sig+PK) vs classical tx auth.</li>
-                <li><b>Block %:</b> Block capacity used by 100 PQ verifications.</li>
-                <li><b>TPS Mult:</b> Sustainable throughput vs baseline (1.00× = parity).</li>
-                <li><b>Cons BW ×:</b> Daily vote &amp; archival growth vs baseline.</li>
-              </ul>
-            </div>
-          </div>
-          <div class="table-wrap" style="margin-top:18px"><table>
-            <thead><tr><th>PQ Scheme</th><th class="n">Native Verification Cost</th><th class="n">Footprint ×</th><th class="n">Block %</th><th class="n">TPS Mult</th><th class="n">Cons BW ×</th><th class="n">Severity</th></tr></thead>
-            <tbody>${trs}</tbody>
-          </table></div>`;
-      }
-      rBtns.addEventListener("click", (ev) => {
+      resDetail.innerHTML = `<div class="workbench-panel">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">
+          <h3 style="margin:0;font:600 22px var(--font-sans);letter-spacing:-0.02em">${E(c.name)} <span class="mono muted" style="font-size:13px">(${E(c.category)})</span></h3>
+          <span class="mono muted" style="font-size:12px">Block time: ${c.block_time_s} s · Current: ${E(c.current_sig_scheme)} (${c.current_sig_bytes} B)</span>
+        </div>
+        <div class="wb-summary-grid">
+          <div class="wb-stat"><span class="mono-kicker">Native Resource Unit</span><span style="font:500 13.5px/1.4 var(--font-sans)">${E(c.native_resource_unit)}</span></div>
+          <div class="wb-stat"><span class="mono-kicker">Block / Tx Ceiling</span><span style="font:500 13.5px/1.4 var(--font-mono)">${E(c.block_resource_ceiling_label)}</span></div>
+          <div class="wb-stat"><span class="mono-kicker">Packet / Cell Constraint</span><span style="font:500 13.5px/1.4 var(--font-sans)">${E(c.packet_or_cell_constraint)}</span></div>
+        </div>
+        <div class="sandstone-note" style="padding:12px 14px"><span class="sand-kicker">DOMINO BOTTLENECK SUMMARY</span><p>${E(c.domino_bottleneck_summary)}</p></div>
+        <div class="wb-table-wrap">
+          <table class="wb-table">
+            <thead>
+              <tr>
+                <th>PQ Scheme &amp; Native Breakdown</th>
+                <th class="r">Verify Cost</th>
+                <th class="r">Tx Size ×</th>
+                <th class="r">Block %</th>
+                <th class="r">TPS Mult</th>
+                <th class="r">Cons BW ×</th>
+                <th>Severity (0–100)</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+
+      // Animate severity bars
+      requestAnimationFrame(() => {
+        resDetail.querySelectorAll(".sev-fill").forEach((el) => el.classList.add("is-visible"));
+      });
+    }
+
+    if (resBtns && resDetail) {
+      resBtns.addEventListener("click", (ev) => {
         const b = ev.target.closest("button[data-cid]");
         if (!b) return;
-        rBtns.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
-        renderRes(b.dataset.cid);
+        resBtns.querySelectorAll("button").forEach((x) => x.classList.toggle("is-active", x === b));
+        renderResChain(b.dataset.cid);
       });
-      renderRes(d.resource_chains[0].chain_id);
+      renderResChain(d.resource_chains[0].chain_id);
     }
 
-    const nBtns = document.getElementById("net-chain-btns");
-    const nHost = document.getElementById("net-chain-detail");
-    if (nBtns && nHost) {
-      function renderNet(nid) {
-        const c = d.network_chains.find((x) => x.id === nid) || d.network_chains[0];
-        const trs = c.methods
-          .map((m) => {
-            if (!m.applicable) {
-              return `<tr><td><b>${E(m.label)}</b><br><span class="muted">${E(m.category)}</span></td><td colspan="6" class="muted">${E(m.note)}</td></tr>`;
-            }
-            const stCls = m.schedule_status === "fits" ? "g" : m.schedule_status === "tight" ? "a" : "r";
-            return `<tr>
-              <td><b>${E(m.label)}</b><br><span class="muted" style="font-size:0.76rem">${E(m.category)} · ${E(m.pq_rating)}</span></td>
-              <td class="n">${fmtBytes(m.cert_bytes)}<br><span class="muted" style="font-size:0.75rem">${fmtNum(m.vs_today_cert_x)}×</span></td>
-              <td class="n">${fmtNum(m.node_bw_gb_day)} GB/d<br><span class="muted" style="font-size:0.75rem">${fmtNum(m.node_bw_tb_year)} TB/yr</span></td>
-              <td class="n">${fmtNum(m.raw_cert_storage_gb_year)} GB/yr<br><span class="muted" style="font-size:0.75rem">pruned: ${fmtNum(m.pruned_epoch_storage_gb_year)} GB</span></td>
-              <td class="n">${fmtMs(m.hot_path_ms)}<br><span class="muted" style="font-size:0.75rem">${fmtNum(m.hot_pct_of_budget)}% budget</span></td>
-              <td><span class="badge ${stCls}">${E(fmtSched(m.schedule_status))}</span></td>
-              <td style="font-size:0.8rem">${E(m.note)}</td>
-            </tr>`;
-          })
-          .join("");
-        nHost.innerHTML = `<p class="muted" style="margin-bottom:10px"><b>${E(c.name)}</b> (${E(c.family)} · n=${c.n.toLocaleString()}, k=${c.k.toLocaleString()} · budget: ${E(c.budget_label)} · baseline cert: ${fmtBytes(c.today_cert_bytes)})</p>
-          <div class="table-wrap"><table>
-            <thead><tr><th>Consensus Scheme</th><th class="n">Cert Size</th><th class="n">Node Bandwidth</th><th class="n">Archival / Yr</th><th class="n">Hot Latency</th><th>Schedule</th><th>Impact Notes</th></tr></thead>
-            <tbody>${trs}</tbody>
-          </table></div>`;
-      }
-      nBtns.addEventListener("click", (ev) => {
-        const b = ev.target.closest("button[data-nid]");
-        if (!b) return;
-        nBtns.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
-        renderNet(b.dataset.nid);
-      });
-      renderNet(d.network_chains[0].id);
-    }
-  };
+    // 3C: 10-chain Network Implications Explorer
+    const netBtns = document.getElementById("net-chain-btns");
+    const netDetail = document.getElementById("net-chain-detail");
+    const SCHED_LABELS = { fits: "Fits", tight: "Tight", breaks: "Over Budget" };
 
-  /* ==========================================================================
-     PAGE 6: playbook.html (4-Role Action Playbook)
-     ========================================================================== */
-  window.initPlaybook = function () {
-    const d = window.PQ_PLAYBOOK_DATA;
-    if (!d) return;
-    const btns = document.getElementById("role-btns");
-    const host = document.getElementById("role-detail");
-    if (!btns || !host) return;
-
-    function renderRole(id) {
-      const r = d.roles.find((x) => x.id === id) || d.roles[0];
-      const items = r.actions
-        .map((a) => {
-          const priCls = a.priority === "NOW" ? "r" : a.priority === "NEXT" ? "a" : "g";
-          return `<div class="action-item">
-            <div><span class="badge ${priCls}">${E(a.priority)}</span></div>
-            <div>
-              <h3 style="margin-bottom:4px">${E(a.title)}</h3>
-              <p class="muted" style="margin:0">${E(a.detail)}</p>
-            </div>
-          </div>`;
+    function renderNetChain(nid) {
+      const n = d.network_chains.find((x) => x.id === nid) || d.network_chains[0];
+      const rows = n.methods
+        .filter((m) => m.applicable !== false)
+        .map((m) => {
+          const st = m.schedule_status || "fits";
+          const stCls = st === "fits" ? "is-std" : st === "tight" ? "is-res" : "is-bad";
+          return `<tr>
+            <td>
+              <div style="font:600 13px var(--font-mono)">${E(m.label)}</div>
+              <div style="font:400 11.5px var(--font-sans);color:var(--muted)">${E(m.note || "")}</div>
+            </td>
+            <td class="mono r">${fmtB(m.cert_bytes)} <span class="muted">(${fmtNum(m.vs_today_cert_x)}×)</span></td>
+            <td class="mono r">${fmtNum(m.node_bw_tb_year)} TB/yr</td>
+            <td class="mono r">${fmtNum(m.raw_cert_storage_gb_year)} GB/yr</td>
+            <td class="mono r">${fmtMs(m.hot_path_ms)} <span class="muted">(${fmtNum(m.hot_pct_of_budget)}%)</span></td>
+            <td><span class="st-badge ${stCls}">${E(SCHED_LABELS[st] || st)}</span></td>
+            <td style="font:400 12px var(--font-sans)">${E(m.pq_rating || "")}</td>
+          </tr>`;
         })
         .join("");
-      host.innerHTML = `<div class="callout-line ${r.accent}"><b>${E(r.title)}:</b> ${E(r.summary)}</div><div class="action-list">${items}</div>`;
+
+      netDetail.innerHTML = `<div class="workbench-panel">
+        <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">
+          <h3 style="margin:0;font:600 22px var(--font-sans)">${E(n.name)} <span class="mono muted" style="font-size:13px">(${n.n.toLocaleString()} validators · k=${n.k.toLocaleString()})</span></h3>
+          <span class="mono muted" style="font-size:12px">${E(n.budget_label)} · Today: ${E(n.today_scheme)}</span>
+        </div>
+        <div class="wb-summary-grid">
+          <div class="wb-stat"><span class="mono-kicker">Recommended Trustless PQ</span><span style="font:500 13.5px/1.4 var(--font-sans)">${E(n.recommended_trustless_pq)}</span></div>
+          <div class="wb-stat"><span class="mono-kicker">Recommended Hybrid</span><span style="font:500 13.5px/1.4 var(--font-sans)">${E(n.recommended_hybrid)}</span></div>
+          <div class="wb-stat"><span class="mono-kicker">Baseline Cert &amp; Disk</span><span style="font:500 13.5px/1.4 var(--font-mono)">${fmtB(n.today_cert_bytes)} · ${fmtNum(n.today_annual_storage_gb)} GB/yr</span></div>
+        </div>
+        <div class="wb-table-wrap">
+          <table class="wb-table">
+            <thead>
+              <tr>
+                <th>Aggregation / Signature Method</th>
+                <th class="r">Cert Size</th>
+                <th class="r">Node BW</th>
+                <th class="r">Cert Storage</th>
+                <th class="r">Hot Latency</th>
+                <th>Schedule</th>
+                <th>PQ Rating</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
     }
 
-    btns.addEventListener("click", (ev) => {
+    if (netBtns && netDetail) {
+      netBtns.addEventListener("click", (ev) => {
+        const b = ev.target.closest("button[data-nid]");
+        if (!b) return;
+        netBtns.querySelectorAll("button").forEach((x) => x.classList.toggle("is-active", x === b));
+        renderNetChain(b.dataset.nid);
+      });
+      renderNetChain(d.network_chains[0].id);
+    }
+  }
+
+  // ---------------- PAGE: READINESS ----------------
+  function initReadiness() {
+    const rd = window.PQ_READINESS_DATA;
+    if (rd) initChainTable(rd.chains, rd.rubric);
+  }
+
+  // ---------------- PAGE: PLAYBOOK ----------------
+  function initPlaybook() {
+    const d = window.PQ_PLAYBOOK_DATA;
+    if (!d) return;
+
+    const btnsHost = document.getElementById("pb-role-btns");
+    const boxHost = document.getElementById("pb-checklist-box");
+    const STORAGE_KEY = "pq-ready-checklist-v1";
+
+    let checked = {};
+    try {
+      checked = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
+    } catch (_) {
+      checked = {};
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    let activeRole = params.get("role") || d.roles[0].id;
+    if (!d.roles.some((r) => r.id === activeRole)) activeRole = d.roles[0].id;
+
+    function save() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(checked));
+      } catch (_) {}
+    }
+
+    function render() {
+      const role = d.roles.find((r) => r.id === activeRole) || d.roles[0];
+      btnsHost.querySelectorAll("button[data-rid]").forEach((b) => {
+        b.classList.toggle("is-active", b.dataset.rid === role.id);
+      });
+
+      const doneCount = role.items.filter((it) => !!checked[it.id]).length;
+      const itemsHtml = role.items
+        .map((it) => {
+          const isDone = !!checked[it.id];
+          const priCls = it.priority === "NOW" ? "is-bad" : it.priority === "NEXT" ? "is-std" : "is-res";
+          return `<label class="pb-check-item${isDone ? " is-done" : ""}" data-item-id="${E(it.id)}">
+            <input type="checkbox" ${isDone ? "checked" : ""}>
+            <div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px">
+                <span class="st-badge ${priCls}">${E(it.priority)}</span>
+                <span class="pb-item-title" style="font:500 15.5px/1.4 var(--font-sans)">${E(it.title)}</span>
+                <span class="mono muted" style="font-size:11.5px">· ${E(it.src)}</span>
+              </div>
+              <div style="font:400 13.5px/1.5 var(--font-sans);color:var(--ink-soft)">${E(it.detail)}</div>
+            </div>
+          </label>`;
+        })
+        .join("");
+
+      boxHost.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+          <span class="mono-kicker">${E(role.k)} · ${E(role.label)} · PRIORITIZED CHECKLIST</span>
+          <div style="display:flex;gap:12px;align-items:center">
+            <span class="mono" style="font-size:12px;font-weight:600">${doneCount} / ${role.items.length} completed</span>
+            <button type="button" id="pb-reset" class="sm-rules-toggle">Reset checks</button>
+          </div>
+        </div>
+        <p style="margin:0 0 8px;font:400 14px/1.5 var(--font-sans);color:var(--muted)">${E(role.summary)}</p>
+        ${itemsHtml}
+      `;
+    }
+
+    btnsHost?.addEventListener("click", (ev) => {
       const b = ev.target.closest("button[data-rid]");
       if (!b) return;
-      btns.querySelectorAll("button").forEach((x) => x.classList.toggle("active", x === b));
-      renderRole(b.dataset.rid);
+      activeRole = b.dataset.rid;
+      render();
     });
-    renderRole(d.roles[0].id);
-  };
+
+    boxHost?.addEventListener("change", (ev) => {
+      const lbl = ev.target.closest(".pb-check-item");
+      if (!lbl) return;
+      checked[lbl.dataset.itemId] = !!ev.target.checked;
+      save();
+      render();
+    });
+
+    boxHost?.addEventListener("click", (ev) => {
+      if (ev.target.id === "pb-reset") {
+        const role = d.roles.find((r) => r.id === activeRole);
+        if (role) role.items.forEach((it) => delete checked[it.id]);
+        save();
+        render();
+      }
+    });
+
+    render();
+  }
 
   document.addEventListener("DOMContentLoaded", () => {
-    initTheme();
+    initHeader();
+    initInfoPopovers();
+    initToolkit();
+    initScoreMethods();
+
     const page = document.body.dataset.page;
-    if (page === "home" && window.initHome) window.initHome();
-    if (page === "readiness" && window.initReadiness) window.initReadiness();
-    if (page === "stark-zk" && window.initStarkZk) window.initStarkZk();
-    if (page === "signatures" && window.initSignatures) window.initSignatures();
-    if (page === "chains-impact" && window.initChainsImpact) window.initChainsImpact();
-    if (page === "playbook" && window.initPlaybook) window.initPlaybook();
+    if (page === "overview") initHome();
+    if (page === "starks") initStarks();
+    if (page === "signatures") initSignatures();
+    if (page === "impact") initChainsImpact();
+    if (page === "readiness") initReadiness();
+    if (page === "playbook") initPlaybook();
   });
 })();
