@@ -220,6 +220,11 @@ def short_sig_name(name: str) -> str:
         "SDitH (SDitH3-L1-gf2-short)": ("SDitH", "SDitH3-L1-gf2-short"),
         "MQOM (MQOM2-L1-gf2-short)": ("MQOM", "MQOM2-L1-gf2-short"),
         "SQIsign / SQIsign2D-West (Level 1)": ("SQIsign", "SQIsign2D-West L1"),
+        "SLH-DSA-SHAKE-128-24 (SP 800-230)": ("SLH-DSA-128-24", "SP 800-230 · 2^24 sig cap"),
+        "SPHINCS+C (128f)": ("SPHINCS+C-128f", "Fast compressed · WOTS+C/FORS+C"),
+        "SPHINCS-α (SHAKE-128s)": ("SPHINCS-α-128s", "CS-WOTS+ rank encoding"),
+        "CAPSS (F64 Anemoi)": ("CAPSS-Anemoi", "SmallWood PSS · ePrint 2025/061"),
+        "MAYO-2": ("MAYO-2", "Compact 239 B sig · Level 1"),
         "BLS12-381 (Classical Reference, min_pk)": ("BLS12-381", "min_pk · classical reference"),
     }
     if name in aliases:
@@ -243,6 +248,8 @@ def short_status_badge(s: dict[str, Any]) -> str:
         return "FIPS 206"
     if "SP 800-208" in st:
         return "SP 800-208"
+    if "SP 800-230" in st:
+        return "SP 800-230"
     if "Round 3" in st:
         return "NIST R3"
     if "Round 2" in st:
@@ -385,7 +392,7 @@ def build_toolkit_shell() -> str:
   </div>
   <div class="tk-tabs" role="tablist">
     <button type="button" class="tk-tab is-active" data-tk-tab="visuals" role="tab" aria-selected="true">Visual Key</button>
-    <button type="button" class="tk-tab" data-tk-tab="glossary" role="tab" aria-selected="false">Glossary (16)</button>
+    <button type="button" class="tk-tab" data-tk-tab="glossary" role="tab" aria-selected="false">Glossary (18)</button>
     <button type="button" class="tk-tab" data-tk-tab="jump" role="tab" aria-selected="false">Jump &amp; Raw</button>
   </div>
   <div class="tk-body">
@@ -3012,6 +3019,8 @@ def write_app_js() -> None:
     ["Poseidon2 vs. BLAKE2s", INFO_TOPICS["Poseidon2 vs. Blake2s"].body],
     ["Pedersen (EC Hash)", "Elliptic-curve Pedersen commitment over the STARK curve; collisions reduce to ECDLP (Shor-broken). Being phased out toward BLAKE2s/Poseidon across modern Starknet tries."],
     ["What-If PQ L1 Score", INFO_TOPICS["What-If PQ L1"].body],
+    ["SP 800-230 (Constrained SLH-DSA)", "NIST draft limited-use stateless hash-based signature capping keys to 2^24 signatures; cuts SLH-DSA-128s signatures in half (7,856 B -> 3,856 B) while keeping pure hash security and zero leaf-state tracking."],
+    ["CAPSS (SNARK-Based Signatures)", "SmallWood post-quantum signature framework (IACR ePrint 2025/061) built from arithmetization-oriented permutations like Anemoi; stateless and friendly to recursive ZK aggregation, though standalone verifier arithmetic is heavy."],
   ];
 
   // ---------------- HEADER MOBILE MENU ----------------
@@ -4626,7 +4635,7 @@ def write_all() -> None:
         "window.PQ_READINESS_DATA = " + json.dumps(readiness_bundle, separators=(",", ":")) + ";\n"
     )
 
-    # Signatures bundle (40 schemes)
+    # Signatures bundle (45 schemes)
     sig_rows = []
     for s in enc["schemes"]:
         short, alias = short_sig_name(s["name"])
@@ -4913,7 +4922,7 @@ def write_all() -> None:
       <div class="home-hero-copy">
         <div class="hero-tag-row">
           <span class="ink-pill">PQ Observatory</span>
-          <span>100 chains · 40 schemes · 1 M3 Pro {info_btn('M3 Pro Provenance')}</span>
+          <span>100 chains · 45 schemes · 1 M3 Pro {info_btn('M3 Pro Provenance')}</span>
         </div>
         <h1>Who survives <button type="button" class="hero-hl hero-hl--qday" data-info="Q-Day" title="The day a quantum computer runs Shor’s algorithm at scale">Q-day</button>?</h1>
         <p>65-byte signatures become 1.5–8 KB. We measured what that does to gas, packets, blocks and blobs, and scored the <strong style="font-weight:600;color:var(--ink)">top 100 L1s &amp; L2s</strong> on how ready they are.</p>
@@ -4945,7 +4954,7 @@ def write_all() -> None:
       </div>
       <div class="hl-cell">
         <span class="mono-kicker">PQ Schemes Catalogued</span>
-        <span class="hl-val">40 <span class="hl-sub-unit">Schemes</span></span>
+        <span class="hl-val">45 <span class="hl-sub-unit">Schemes</span></span>
         <span class="hl-desc">Across all 6 mathematical families (10 measured on M3 Pro)</span>
       </div>
       <div class="hl-cell">
@@ -5406,6 +5415,9 @@ def write_all() -> None:
         for lbl, col in legend_items
     )
 
+    plotted_sig_count = sum(1 for r in sig_rows if r.get("bytes") is not None and r.get("verify_ms") is not None)
+    total_sig_count = len(sig_rows)
+
     signatures_body = f"""
     <section class="page-hero">
       <span class="section-kicker">MODULE 02 · COMPLETE 6-FAMILY POST-QUANTUM SIGNATURE ENCYCLOPEDIA</span>
@@ -5435,7 +5447,7 @@ def write_all() -> None:
           {sec_tab('2B', 'SIZE VS. LATENCY LANDSCAPE', info_btn('Solana 1,232 B MTU'))}
           <h2>PK + signature footprint vs. single verification latency</h2>
         </div>
-        <p>Shaded band marks Solana's legacy 1,232 B UDP packet limit; only BLS and SQIsign fit natively without Tx v1 (4,096 B). Ringed dots are M3 Pro measurements (36 schemes with single-verify timings plotted; all 40 in table below).</p>
+        <p>Shaded band marks Solana's legacy 1,232 B UDP packet limit; only BLS and SQIsign fit natively without Tx v1 (4,096 B). Ringed dots are M3 Pro measurements ({plotted_sig_count} schemes with single-verify timings plotted; all {total_sig_count} in table below).</p>
       </div>
       <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px;font:400 12px var(--font-mono);color:var(--ink-soft)">{legend_html}</div>
       <div class="scatter-layout">
@@ -5447,9 +5459,13 @@ def write_all() -> None:
     <section class="band band--last">
       <div class="band-head-title" style="margin-bottom:24px">
         {sec_tab('2C', 'FILTERABLE SCHEME DATABASE')}
-        <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Complete 6-family comparison (40 schemes)</h2>
+        <h2 style="margin:0;font:500 clamp(24px,3vw,36px)/1.1 var(--font-sans);letter-spacing:-0.03em">Complete 6-family comparison ({total_sig_count} schemes)</h2>
       </div>
       {render_sig_table_shell(featured=False, show_search=True)}
+      <div class="sandstone-note" style="margin-top:20px">
+        <span class="sand-kicker">DESIGN TAKEAWAYS · BEYOND RAW WIRE SIZE</span>
+        <p>Wire bytes alone do not predict on-chain viability: (1) constrained-use stateless hash signatures (<code class="mono">SP 800-230 SLH-DSA-128-24</code>) cut wire size in half (7.86 → 3.86 KB) and sharply reduce verification hashing while avoiding stateful leaf-index hazards; (2) swapping legacy Keccak/SHA-2 for VM- or ZK-native hashes (BLAKE2s, Poseidon) lowers on-chain verification work by ~60%–94% across hash-based schemes (subject to independent security review); and (3) compact signatures (<code class="mono">MAYO-2</code> 239 B) or SNARK-based signatures (<code class="mono">CAPSS</code>) can still saturate smart-contract VM budgets from dense finite-field or polynomial verifier arithmetic unless accelerated by native precompiles or off-chain recursion.</p>
+      </div>
     </section>
     """
     (SITE_ROOT / "signatures.html").write_text(
@@ -5660,12 +5676,12 @@ def write_all() -> None:
 
     readme = """# PQ-Ready Research Observatory
 
-Static, zero-framework research observatory implementing the archival editorial design system backed by verified Post-Quantum Cryptography (PQ) benchmarks on Apple M3 Pro, STARK vs. ZK/TEE consensus aggregation studies, 40 PQ signature schemes across 6 families, 17-chain native resource domino models, and a deterministic Top-100 blockchain PQ Readiness Index.
+Static, zero-framework research observatory implementing the archival editorial design system backed by verified Post-Quantum Cryptography (PQ) benchmarks on Apple M3 Pro, STARK vs. ZK/TEE consensus aggregation studies, 45 PQ signature schemes across 6 families, 17-chain native resource domino models, and a deterministic Top-100 blockchain PQ Readiness Index.
 
 ## Pages
 - `index.html` — Overview, interactive Fig. 0 wire footprint, featured Top-100 & Signature tables, 6-stage domino cascade & role entry points
 - `stark-zk.html` — 5-prover comparison, Ethereum & BNB slot budgets, interactive committee crossover slider (`N = 21..26,414`), hash matrix & ZK/TEE placement explorer
-- `signatures.html` — Apple M3 Pro measured baselines, interactive log-log scatter plot + scheme inspector, and full 40-scheme filterable database
+- `signatures.html` — Apple M3 Pro measured baselines, interactive log-log scatter plot + scheme inspector, and full 45-scheme filterable database
 - `chains-impact.html` — 6-stage propagation cascade, 17-chain native resource workbench, and 10-chain consensus bandwidth/storage explorer
 - `readiness.html` — Top-100 PQ Readiness Leaderboard (`Copy Markdown` / `Download CSV`), 100-point rubric methodology, and constructive L2 stack transition notes
 - `playbook.html` — 4-role interactive action checklists (`localStorage` persistence) and all 11 raw JSON research artifacts (`data/raw/`)

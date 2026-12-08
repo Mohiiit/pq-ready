@@ -113,6 +113,8 @@
     ["Poseidon2 vs. BLAKE2s", INFO_TOPICS["Poseidon2 vs. Blake2s"].body],
     ["Pedersen (EC Hash)", "Elliptic-curve Pedersen commitment over the STARK curve; collisions reduce to ECDLP (Shor-broken). Being phased out toward BLAKE2s/Poseidon across modern Starknet tries."],
     ["What-If PQ L1 Score", INFO_TOPICS["What-If PQ L1"].body],
+    ["SP 800-230 (Constrained SLH-DSA)", "NIST draft limited-use stateless hash-based signature capping keys to 2^24 signatures; cuts SLH-DSA-128s signatures in half (7,856 B -> 3,856 B) while keeping pure hash security and zero leaf-state tracking."],
+    ["CAPSS (SNARK-Based Signatures)", "SmallWood post-quantum signature framework (IACR ePrint 2025/061) built from arithmetization-oriented permutations like Anemoi; stateless and friendly to recursive ZK aggregation, though standalone verifier arithmetic is heavy."],
   ];
 
   // ---------------- HEADER MOBILE MENU ----------------
